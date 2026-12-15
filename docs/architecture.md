@@ -10,6 +10,7 @@ sms-football/
 │   │   ├── equipes.json         familles + équipes (niveau, widget, encadrement)
 │   │   ├── organigrammes.json   bureau, commissions, sportif
 │   │   ├── sponsors.json        nom + fichier du logo
+│   │   ├── supabase.json        URL + clé publique Supabase (vide = comptes désactivés)
 │   │   └── benevoles.json
 │   ├── templates/       # Jinja2
 │   │   ├── base.html            squelette commun (head, header, footer)
@@ -17,9 +18,11 @@ sms-football/
 │   │   └── pages/               une page = un template (equipe.html est instancié par équipe)
 │   └── assets/
 │       ├── css/                 base, header, hero, components, footer, responsive
-│       ├── js/site.js
+│       ├── js/                  site.js (menu, photos de profil), compte.js (page Mon compte)
+│       ├── vendor/              supabase.js 2.120.1 (copie figée, aucun CDN)
 │       ├── img/                 logo, favicon, photos, organigrammes d'origine
 │       └── sponsors/            logos
+├── supabase/schema.sql   # tables, règles de sécurité et stockage des photos (voir docs/supabase.md)
 ├── builder/build.py     # charge les données, rend les templates, assemble dist/
 ├── tests/test_site.py   # pages présentes, liens et ancres valides, logos présents
 ├── dist/                # sortie générée (ignorée par git)

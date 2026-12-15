@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block content %}<div class="wrap">
+<header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Mon compte</p><h1>Mon compte</h1><p>Membres du club : créez votre compte pour mettre à jour votre photo de profil sur le site.</p></header>
+<div class="acct">
+{% if not (supabase.url and supabase.cle_publique) %}<p class="empty">Les comptes ne sont pas encore activés sur ce site.</p>{% else %}
+<p class="msg" id="msg" role="status" hidden></p>
+<section id="v-auth" class="card" hidden>
+<div class="tabs"><button type="button" class="on" data-mode="login">Se connecter</button><button type="button" data-mode="signup">Créer un compte</button></div>
+<form id="f-auth" class="form"><label>E-mail<input type="email" name="email" required autocomplete="email"></label>
+<label>Mot de passe<input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+<div class="row"><button class="btn" type="submit" id="b-auth">Se connecter</button><button type="button" class="lnk" id="b-oubli">Mot de passe oublié ?</button></div></form></section>
+<section id="v-reset" class="card" hidden><h3>Nouveau mot de passe</h3><form id="f-reset" class="form"><label>Nouveau mot de passe<input type="password" name="password" required minlength="8" autocomplete="new-password"></label><div class="row"><button class="btn" type="submit">Enregistrer</button></div></form></section>
+<section id="v-moi" hidden>
+<div class="me"><span>Connecté : <b id="moi-email"></b></span><button type="button" class="lnk" id="b-logout">Se déconnecter</button></div>
+<div id="v-choix" class="card" hidden><h3>Qui êtes-vous ?</h3><p class="muted">Choisissez votre nom dans la liste des membres du club. Un administrateur validera votre demande.</p>
+<p id="refuse" class="warn" hidden>Votre précédente demande a été refusée. Vérifiez le nom choisi ou contactez le bureau.</p>
+<form id="f-choix" class="form"><label>Votre nom<select id="i-membre" required><option value="">Choisir…</option></select></label><div class="row"><button class="btn" type="submit">Envoyer la demande</button></div></form>
+<p class="muted small">Vous n'êtes pas dans la liste ? Contactez le bureau du club.</p></div>
+<div id="v-attente" class="card" hidden><h3>Demande en attente</h3><p>Vous avez demandé à être reconnu comme <b id="att-nom"></b>. Un administrateur doit valider votre demande.</p><button type="button" class="lnk" id="b-annuler">Annuler la demande</button></div>
+<div id="v-profil" class="card profil" hidden><span class="av xl" id="p-av"></span><div><h3 id="p-nom">Mon profil</h3><ul class="roles" id="p-roles"></ul>
+<div class="row"><label class="btn" for="i-photo">Changer ma photo</label><input type="file" id="i-photo" accept="image/*" hidden><button type="button" class="lnk" id="b-suppr" hidden>Supprimer ma photo</button></div>
+<p class="muted small">La photo est recadrée en carré et réduite automatiquement avant l'envoi.</p></div></div>
+<div id="v-admin" class="card" hidden><h3>Administration</h3><h4>Demandes à valider</h4><ul class="adm" id="adm-attente"></ul><h4>Comptes validés</h4><ul class="adm" id="adm-valides"></ul></div>
+</section>
+<div id="membres-data" hidden data-json="{{ membres_json }}"></div>
+{% endif %}</div></div>{% endblock %}
+{% block scripts %}{% if supabase.url and supabase.cle_publique %}<script src="assets/vendor/supabase.js"></script><script src="assets/compte.js"></script>{% endif %}{% endblock %}

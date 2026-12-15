@@ -1,18 +1,34 @@
-{% extends "base.html" %}{% block content %}
-<section class="hero"><div class="wrap hero-in">
-<div><p class="kicker">Club de football · {{ club.ville }}</p><h1>Ensemble, <em>pour le maillot</em>.</h1>
+{% extends "base.html" %}{% import "partials/icons.html" as i %}{% block content %}
+<section class="hero"><img class="hero-bg" src="assets/img/1-1024x743.jpg" alt="" width="1024" height="743">
+<div class="wrap hero-in"><div><p class="kicker">Club de football · {{ club.ville }}</p><h1>Ensemble,<br><em>pour le maillot</em></h1>
 <p class="lead">Séniors, jeunes, école de foot et bénévoles : retrouvez les matchs, les résultats et les visages de la SMS.</p>
-<div class="actions"><a class="btn" href="equipes.html">Voir les équipes</a><a class="btn ghost" href="#matchs">Matchs de la semaine</a></div></div>
+<div class="actions"><a class="btn" href="equipes.html">Nos équipes</a><a class="btn ghost" href="#matchs">Matchs de la semaine</a></div></div>
 <img class="crest" src="assets/img/logo.png" alt="Écusson SMS Football L'Herbergement" width="205" height="250"></div></section>
-<section class="wrap sec" id="matchs"><h2>Les matchs de la semaine</h2>
-<div class="frame"><iframe src="{{ club.semaine_widget }}" title="Matchs de la semaine" loading="lazy" height="500"></iframe></div>
-<p class="note">Données fournies par <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>.</p></section>
-<section class="wrap sec"><h2>Nos équipes</h2><div class="grid3">
-{% for f in familles %}<a class="card fam" href="equipes.html#{{ f.id }}"><h3>{{ f.nom }}</h3><p>{{ f.description }}</p><span class="chips">{% for t in equipes if t.famille==f.id %}<i>{{ t.nom }}</i>{% endfor %}</span></a>{% endfor %}
+
+<section class="wrap mc" id="matchs"><div class="mc-box">
+{% with sh_titre="Les matchs de la semaine", sh_lien=club.scorenco, sh_texte="+ de résultats" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="mc-grid"><div><div class="frame"><iframe src="{{ club.semaine_widget }}" title="Matchs de la semaine" loading="lazy" height="460"></iframe></div>
+<p class="note">Données fournies par <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>.</p></div>
+<aside class="mc-side"><h3>Classements</h3><ul>{% for t in (equipes|selectattr('widget')|list)[:8] %}<li><a href="equipe-{{ t.slug }}.html"><span>{{ t.nom }}</span>{% if t.niveau %}<em>{{ t.niveau }}</em>{% endif %}</a></li>{% endfor %}</ul>
+<a class="more" href="equipes.html">Toutes les équipes</a></aside></div></div></section>
+
+<section class="wrap sec">{% with sh_titre="Nos équipes", sh_lien="equipes.html", sh_texte="+ d'équipes" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="grid3">{% for f in familles %}{% set n = equipes|selectattr('famille','equalto',f.id)|list|length %}<a class="fam" href="equipes.html#{{ f.id }}"><span class="num" aria-hidden="true">{{ '%02d'|format(n) }}</span>
+<small>{{ n }} équipe{{ 's' if n > 1 }}</small><h3>{{ f.nom }}</h3><p>{{ f.description }}</p><span class="chips">{% for t in equipes if t.famille==f.id %}<i>{{ t.nom }}</i>{% endfor %}</span></a>{% endfor %}</div></section>
+
+<section class="promo"><div class="wrap promo-in"><div><p class="kicker dark">Boutique officielle</p><h2>Portez les couleurs<br>de la SMS</h2><p>Maillots, survêtements et accessoires du club sont disponibles sur la boutique en ligne.</p></div>
+<a class="btn dark" href="{{ club.boutique }}" target="_blank" rel="noopener">{{ i.bag() }} Accéder à la boutique</a></div></section>
+
+<section class="wrap sec">{% with sh_titre="La vie du club", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="news">
+<a class="nc" href="benevoles.html"><span class="img"><img src="assets/img/2-1024x709.jpg" alt="" loading="lazy" width="1024" height="709"></span><span class="tag">Bénévoles</span><span class="bd"><h3>{{ benevoles.titre }}</h3><p>Les travailleurs de l'ombre qui entretiennent le terrain et font vivre le club.</p><b>Lire la suite</b></span></a>
+<a class="nc" href="organigrammes.html"><span class="img"><img src="assets/img/3-1024x734.jpg" alt="" loading="lazy" width="1024" height="734"></span><span class="tag">Le club</span><span class="bd"><h3>Qui fait quoi à la SMS ?</h3><p>Bureau, commissions et encadrement sportif : tous les contacts du club.</p><b>Voir les organigrammes</b></span></a>
+<a class="nc" href="sponsors.html"><span class="img logos">{% for s in sponsors[:6] %}<img src="assets/sponsors/{{ s.fichier }}" alt="" loading="lazy">{% endfor %}</span><span class="tag">Partenaires</span><span class="bd"><h3>{{ sponsors|length }} partenaires à nos côtés</h3><p>Commerçants et entreprises qui soutiennent le club toute la saison.</p><b>Découvrir nos partenaires</b></span></a>
 </div></section>
-<section class="band"><div class="wrap sec"><h2>Merci à nos partenaires</h2>{% include "partials/sponsors_strip.html" %}
-<p class="center"><a class="btn ghost light" href="sponsors.html">Tous les sponsors</a></p></div></section>
-<section class="wrap sec grid2">
-<a class="card link" href="benevoles.html"><h3>Les bénévoles</h3><p>Les travailleurs de l'ombre qui entretiennent le terrain et font vivre le club.</p></a>
-<a class="card link" href="{{ club.boutique }}" target="_blank" rel="noopener"><h3>La boutique</h3><p>Équipez-vous aux couleurs du club sur la boutique officielle ↗</p></a></section>
+
+<section class="social"><div class="wrap social-in"><div><p class="kicker">Restez connectés</p><h2>Suivez la SMS<br>au quotidien</h2><p>Résultats, photos et coulisses du club sur nos réseaux.</p></div>
+<div class="social-btns"><a href="{{ club.facebook }}" target="_blank" rel="noopener">{{ i.fb() }}<span><b>Facebook</b>SMSFOOTBALL85</span></a><a href="{{ club.instagram }}" target="_blank" rel="noopener">{{ i.ig() }}<span><b>Instagram</b>@smsfootball85</span></a></div></div></section>
+
+<section class="partners"><div class="wrap sec">{% with sh_titre="Merci à nos partenaires", sh_lien="sponsors.html", sh_texte="+ de partenaires" %}{% include "partials/sh.html" %}{% endwith %}
+{% include "partials/sponsors_strip.html" %}</div></section>
 {% endblock %}

@@ -1,5 +1,7 @@
-{% extends "base.html" %}{% block content %}<div class="wrap">
-<header class="ph"><h1>Organigrammes</h1><p>Le club de la SMS remercie tous les bénévoles qui œuvrent chaque jour à son bon fonctionnement. Saison {{ organigrammes.saison }}.</p></header>
-{% for k, o in organigrammes.items() if k != 'saison' %}<section id="{{ k }}" class="sec"><h2>{{ o.titre }} <small>{{ organigrammes.saison }}</small></h2><div class="grid3">
-{% for g in o.groupes %}<div class="card"><h3>{{ g.titre }}</h3>{% with membres=g.membres %}{% include "partials/people.html" %}{% endwith %}</div>{% endfor %}</div>
-<p class="note"><a href="assets/img/{{ o.image }}" target="_blank" rel="noopener">Voir l'organigramme d'origine (image)</a></p></section>{% endfor %}</div>{% endblock %}
+{% extends "base.html" %}{% from "partials/avatar.html" import avatar %}{% block content %}<div class="wrap">
+<header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Le club</p><h1>Organigrammes</h1><p>Le club de la SMS remercie tous les bénévoles qui œuvrent chaque jour à son bon fonctionnement. Saison {{ organigrammes.saison }}.</p></header>
+<p class="tip">Vous êtes membre du club ? <a href="compte.html">Créez votre compte</a> pour ajouter votre photo.</p>
+{% for k, o in organigrammes.items() if k != 'saison' %}<section id="{{ k }}" class="sec">{% with sh_titre=o.titre, sh_lien=("assets/img/" ~ o.image) if o.get('image') else "", sh_texte="Image d'origine" %}{% include "partials/sh.html" %}{% endwith %}
+{% for g in o.groupes %}<div class="tg"><h3>{{ g.titre }} <small>{{ g.membres|length }}</small></h3><div class="trombi">
+{% for p in g.membres %}<div class="pc{% if p.role == 'Responsable' %} resp{% endif %}">{{ avatar(p.nom, "lg") }}<b>{{ p.nom }}</b>{% if p.role and p.role != 'Responsable' %}<span>{{ p.role }}</span>{% endif %}{% if p.tel %}<a class="tel" href="tel:{{ p.tel|replace(' ','') }}">{{ p.tel }}</a>{% endif %}</div>{% endfor %}
+</div></div>{% endfor %}</section>{% endfor %}</div>{% endblock %}

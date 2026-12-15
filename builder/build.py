@@ -1,6 +1,8 @@
 """Génère le site statique dans dist/ à partir de src/ (python -m builder.build)."""
 import json
+import re
 import shutil
+import unicodedata
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
@@ -17,8 +19,41 @@ PAGES = [
     ("organigrammes.html", "organigrammes.html", "Organigrammes — SMS Football L'Herbergement", "org"),
     ("sponsors.html", "sponsors.html", "Nos sponsors — SMS Football L'Herbergement", "sponsors"),
     ("benevoles.html", "benevoles.html", "Bénévoles — SMS Football L'Herbergement", "ben"),
+    ("compte.html", "compte.html", "Mon compte — SMS Football L'Herbergement", "compte"),
     ("404.html", "404.html", "Page introuvable — SMS Football", ""),
 ]
+
+
+def slug(nom):
+    """Identifiant stable d'une personne : « Émilie DAHERON » -> « emilie-daheron »."""
+    ascii_ = unicodedata.normalize("NFKD", nom).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", ascii_).strip("-")
+
+
+def initiales(nom):
+    mots = [m for m in re.split(r"[\s-]+", nom) if m]
+    return (mots[0][0] + (mots[-1][0] if len(mots) > 1 else "")).upper() if mots else "?"
+
+
+def collect_membres(data):
+    """Toutes les personnes citées (organigrammes + encadrement), dédoublonnées par slug."""
+    membres = {}
+
+    def add(p, contexte):
+        m = membres.setdefault(slug(p["nom"]), {"nom": p["nom"], "initiales": initiales(p["nom"]), "roles": []})
+        role = f'{contexte} · {p["role"]}' if p["role"] else contexte
+        if role not in m["roles"]:
+            m["roles"].append(role)
+
+    for k, o in data["organigrammes"].items():
+        if k != "saison":
+            for g in o["groupes"]:
+                for p in g["membres"]:
+                    add(p, g["titre"])
+    for t in data["equipes"]:
+        for p in t["encadrement"]:
+            add(p, t["nom"])
+    return dict(sorted(membres.items(), key=lambda kv: kv[0]))
 
 
 def load_data():
@@ -33,6 +68,7 @@ def load_data():
         "organigrammes": read("organigrammes"),
         "sponsors": read("sponsors"),
         "benevoles": read("benevoles"),
+        "supabase": read("supabase"),
     }
 
 
@@ -44,6 +80,10 @@ def build():
         undefined=StrictUndefined,
     )
     env.loader.searchpath.append(str(SRC / "templates"))
+    env.filters["slug"] = slug
+    env.filters["initiales"] = initiales
+    # JSON placé dans un attribut data-json : l'échappement automatique de Jinja suffit
+    data["membres_json"] = json.dumps(collect_membres(data), ensure_ascii=False)
     if DIST.exists():
         shutil.rmtree(DIST)
     (DIST / "assets").mkdir(parents=True)
@@ -63,7 +103,9 @@ def build():
 
     css = "\n".join((SRC / "assets" / "css" / f"{n}.css").read_text(encoding="utf-8") for n in CSS_ORDER)
     (DIST / "assets" / "style.css").write_text(css, encoding="utf-8")
-    shutil.copy(SRC / "assets" / "js" / "site.js", DIST / "assets" / "site.js")
+    for js in (SRC / "assets" / "js").glob("*.js"):
+        shutil.copy(js, DIST / "assets" / js.name)
+    shutil.copytree(SRC / "assets" / "vendor", DIST / "assets" / "vendor")
     shutil.copytree(SRC / "assets" / "img", DIST / "assets" / "img")
     shutil.copytree(SRC / "assets" / "sponsors", DIST / "assets" / "sponsors")
     (DIST / ".nojekyll").touch()

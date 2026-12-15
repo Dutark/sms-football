@@ -2,6 +2,8 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ title }}</title><meta name="description" content="{{ description or club.description }}">
 <meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ description or club.description }}"><meta property="og:type" content="website">
+<meta name="theme-color" content="#101114">
+{% if supabase.url and supabase.cle_publique %}<meta name="sb-url" content="{{ supabase.url }}"><meta name="sb-key" content="{{ supabase.cle_publique }}">{% endif %}
 <link rel="icon" href="assets/img/favicon.png"><link rel="stylesheet" href="assets/style.css"></head>
-<body>{% include "partials/header.html" %}<main>{% block content %}{% endblock %}</main>{% include "partials/footer.html" %}
-<script src="assets/site.js"></script></body></html>
+<body id="top">{% include "partials/header.html" %}<main>{% block content %}{% endblock %}</main>{% include "partials/footer.html" %}
+<script src="assets/site.js"></script>{% block scripts %}{% endblock %}</body></html>

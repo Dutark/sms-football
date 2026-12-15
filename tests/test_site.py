@@ -4,7 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from builder.build import SRC, build, load_data
+import json
+
+from builder.build import ROOT, SRC, build, collect_membres, load_data, slug
 
 DIST = None
 
@@ -16,7 +18,7 @@ def dist():
 
 def test_toutes_les_pages_existent(dist):
     data = load_data()
-    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "404"}
+    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "404"}
     attendues |= {f'equipe-{t["slug"]}' for t in data["equipes"]}
     assert attendues <= {p.stem for p in dist.glob("*.html")}
 
@@ -49,3 +51,28 @@ def test_slugs_equipes_uniques_et_familles_connues():
 def test_pas_de_variable_non_rendue(dist):
     for page in dist.glob("*.html"):
         assert "{{" not in page.read_text(encoding="utf-8"), page.name
+
+
+def test_slug_unifie_les_variantes_d_ecriture():
+    assert slug("Émilie DAHERON") == slug("Emilie DAHERON") == "emilie-daheron"
+    assert slug("Jean Michel SOULARD") == slug("Jean-Michel SOULARD") == "jean-michel-soulard"
+
+
+def test_avatars_pointent_vers_des_membres_connus(dist):
+    membres = collect_membres(load_data())
+    assert all(m["nom"] and m["roles"] for m in membres.values())
+    for page in dist.glob("*.html"):
+        for s in re.findall(r'data-membre="([^"]*)"', page.read_text(encoding="utf-8")):
+            assert s in membres and re.fullmatch(r"[a-z0-9-]+", s), f"{page.name} : {s}"
+
+
+def test_schema_supabase_protege_les_tables():
+    sql = (ROOT / "supabase" / "schema.sql").read_text(encoding="utf-8")
+    for table in ("comptes", "admins", "avatars"):
+        assert f"alter table public.{table}" in sql and "enable row level security" in sql, table
+
+
+def test_config_supabase_complete():
+    cfg = json.loads((SRC / "data" / "supabase.json").read_text(encoding="utf-8"))
+    assert set(cfg) == {"url", "cle_publique"}
+    assert bool(cfg["url"]) == bool(cfg["cle_publique"]), "url et cle_publique vont ensemble"

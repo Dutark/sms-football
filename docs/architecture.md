@@ -8,7 +8,7 @@ sms-football/
 │   ├── data/            # contenu éditable par un non-développeur
 │   │   ├── club.json            liens, saison, description
 │   │   ├── equipes.json         familles + équipes (niveau, widget, encadrement)
-│   │   ├── organigrammes.json   bureau, commissions, sportif
+│   │   ├── organigrammes.json   bureau, commissions, sportif (affichés en arbre, voir arbre() dans build.py)
 │   │   ├── sponsors.json        nom + fichier du logo
 │   │   ├── supabase.json        URL + clé publique Supabase (vide = comptes désactivés)
 │   │   └── benevoles.json
@@ -58,3 +58,13 @@ Le bloc de l'accueil est rendu par `src/assets/js/matchs.js`, qui lit les matchs
 - **Correspondance des équipes** : chaque équipe de `equipes.json` liste ses identifiants Score'n'co dans `scorenco` (la carte du match renvoie alors vers sa page) ; les équipes sans page ont un nom dans `club.json → scorenco_noms`. Pour trouver un identifiant : ouvrir l'URL de l'API sur une période large et lire `teams[].team_id` / `name_in_club`.
 - **Pages d'équipe** : bilan, prochains matchs, derniers résultats et tableau de classement (`scorenco_api_classement`). Le classement est trouvé grâce au `team_in_season_id` du match le plus récent de l'équipe : rien à configurer d'une saison à l'autre. En cas d'échec, le widget de l'équipe (`widget` dans `equipes.json`) est affiché à la place.
 - **API non officielle** : l'adresse contient un code interne de Score'n'co qui peut changer. En cas d'échec, le bloc affiche automatiquement le widget officiel (`semaine_widget`). Pour réparer : ouvrir `https://widgets.scorenco.com/week-events/39059`, chercher dans ses scripts `cache/30/getweekevents/…` et reporter le nouveau chemin dans `club.json`.
+
+## Organigrammes en arbre
+
+Chaque groupe est affiché du haut vers le bas, avec des flèches : le titre du pôle, puis les responsables, puis les membres.
+
+- **Niveau d'un responsable :** il est lu dans le champ `"niveau"` du membre (0 = tout en haut). Sans ce champ, il est déduit du rôle : Président et Responsable valent 0, Vice-président vaut 1.
+- **Branches :** les autres membres sont regroupés par équipe à partir de leur rôle. Par exemple, « U18 A · dirigeant » va dans la branche U18 A, et un rôle « U8/U9 » donne la branche U8/U9.
+- **Groupe sans équipe :** les membres sont affichés en grille sous les responsables.
+
+Pour placer quelqu'un en tête d'un groupe, il suffit d'ajouter `"niveau": 0` à sa fiche.

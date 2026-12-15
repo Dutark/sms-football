@@ -139,3 +139,8 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 .mt-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-top:1px solid var(--line);font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .badge{padding:3px 8px;color:#fff;background:var(--ink);font:700 .78rem var(--fd);letter-spacing:.08em}
 .badge.v{background:#1f9d55}.badge.n{background:#e0a100}.badge.d{background:var(--red)}.badge.live{background:var(--grad)}.badge.to_come{background:var(--ink3)}.badge.postponed,.badge.withdrawal{background:var(--mut)}
+.sec-in{margin-top:40px}
+.bilan{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:8px}
+.bl{background:var(--ink);color:#fff;padding:12px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.bl b{font:700 1.9rem/1 var(--fd);font-stretch:condensed}.bl span{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:#b8bcc4}
+.bl.v b{color:#3ddc84}.bl.n b{color:#f5c542}.bl.d b{color:#ff5a5f}

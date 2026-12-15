@@ -6,7 +6,7 @@
  .mm{display:block!important;position:static;background:transparent;box-shadow:none;padding:4px 0 8px 14px;border:0}.mm-col{margin-bottom:8px}
  .menu .cta{margin:16px 0 0;justify-content:center;text-align:center;padding:14px}
  .hero-in{grid-template-columns:1fr;padding:56px 20px 30px}.crest{width:120px;order:-1;justify-self:start}
- .mc-grid,.split{grid-template-columns:1fr}.staff{position:static}.foot{grid-template-columns:1fr 1fr}
+ .mc-grid,.split{grid-template-columns:1fr}.bilan{grid-template-columns:repeat(3,1fr)}.staff{position:static}.foot{grid-template-columns:1fr 1fr}
 }
 @media(max-width:600px){
  .util-in>span,.util a span{display:none}.util-in{justify-content:flex-end}

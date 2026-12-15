@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block content %}<div class="wrap">
-<header class="ph"><p class="crumb"><a href="equipes.html">Équipes</a> / <a href="equipes.html#{{ equipe.famille }}">{{ famille.nom }}</a></p>
-<h1>{{ equipe.nom }}{% if equipe.niveau %} <span class="lvl">{{ equipe.niveau }}</span>{% endif %}</h1></header>
-{% if equipe.get('photos') %}{% with photos=equipe.photos, saison=club.saison %}{% include "partials/photos.html" %}{% endwith %}{% endif %}
+{% set photos = equipe.get('photos', []) %}{% set une = photos[0] if photos|length == 1 else none %}<header class="ph{% if une %} ph-img{% endif %}">{% if une %}<img class="ph-bg" src="assets/img/{{ une.src }}" alt="" width="1400" height="1050">{% endif %}<p class="crumb"><a href="equipes.html">Équipes</a> / <a href="equipes.html#{{ equipe.famille }}">{{ famille.nom }}</a></p>
+<h1>{{ equipe.nom }}{% if equipe.niveau %} <span class="lvl">{{ equipe.niveau }}</span>{% endif %}</h1>{% if une %}<a class="ph-voir" href="assets/img/{{ une.src }}" target="_blank" rel="noopener">Voir la photo d'équipe {{ club.saison }} <span aria-hidden="true">→</span></a>{% endif %}</header>
+{% if photos|length > 1 %}{% with saison=club.saison %}{% include "partials/photos.html" %}{% endwith %}{% endif %}
 <div class="split"><section>
 {% if equipe.slug == club.pronos.equipe %}<a class="pr-banner" href="pronostics.html"><b>Pronos {{ equipe.nom }}</b><span>Pronostiquez le score du prochain match et défiez les supporters !</span><i aria-hidden="true">→</i></a>{% endif %}
 {% if equipe.scorenco %}{% with sh_titre="Matchs de la saison", sh_lien=club.scorenco, sh_texte="Score'n'co" %}{% include "partials/sh.html" %}{% endwith %}

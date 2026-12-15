@@ -9,8 +9,9 @@ on:
 permissions:
   contents: read
 
+# Un groupe par branche : un nouveau push annule seulement le build précédent de la même branche
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -36,6 +37,10 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    # Déploiements GitHub Pages en file, jamais interrompus en cours de route
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -1,9 +1,9 @@
 {% extends "base.html" %}{% import "partials/icons.html" as i %}{% block content %}
-<section class="hero"><img class="hero-bg" src="assets/img/1-1024x743.jpg" alt="" width="1024" height="743">
+<section class="hero"><img class="hero-bg" src="assets/img/accueil-equipe.jpg" alt="" width="1709" height="651">
 <div class="wrap hero-in"><div><p class="kicker">Club de football · {{ club.ville }}</p><h1>Ensemble,<br><em>pour le maillot</em></h1>
 <p class="lead">Séniors, jeunes, école de foot et bénévoles : retrouvez les matchs, les résultats et les visages de la SMS.</p>
 <div class="actions"><a class="btn" href="equipes.html">Nos équipes</a><a class="btn ghost" href="#matchs">Matchs de la semaine</a></div></div>
-<img class="crest" src="assets/img/logo.png" alt="Écusson SMS Football L'Herbergement" width="205" height="250"></div></section>
+</div></section>
 
 <section class="wrap mc" id="matchs"><div class="mc-box">
 {% with sh_titre="Les matchs de la semaine", sh_lien=club.scorenco, sh_texte="+ de résultats" %}{% include "partials/sh.html" %}{% endwith %}

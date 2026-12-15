@@ -2,6 +2,7 @@
 //  - #matchs-app (accueil) : les matchs du club, semaine par semaine ;
 //    en cas d'échec, le widget officiel Score'n'co est affiché à la place.
 //  - #equipe-matchs (page d'équipe) : bilan de la saison, prochains matchs et derniers résultats.
+//  - #equipes-app (page Équipes) : classement, prochain match et forme de chaque équipe.
 (function () {
   'use strict';
   var TZ = 'Europe/Paris';
@@ -178,6 +179,95 @@
     aller(Number.isFinite(demande) && Math.abs(demande) <= 52 ? demande : 0);
   }
 
+  // Saison en cours : du 1er juillet au 30 juin
+  function saison() {
+    var auj = new Date(), an = auj.getMonth() >= 6 ? auj.getFullYear() : auj.getFullYear() - 1;
+    return [new Date(an, 6, 1, 12), new Date(an + 1, 5, 30, 12)];
+  }
+
+  // Classement d'une équipe : {comp, lignes} lus sur Score'n'co
+  function lireClassement(api, tis) {
+    return fetch(api + '?teamId=' + encodeURIComponent(tis)).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var t = d && d.teams_team_detail_by_pk && d.teams_team_detail_by_pk[0];
+      var comp = t && t.team_in_season && t.team_in_season.last_competition_with_ranking && t.team_in_season.last_competition_with_ranking[0];
+      if (!comp || !Array.isArray(comp.rankings) || !comp.rankings.length) throw new Error('pas de classement');
+      return { nom: comp.name.replace(/\s+/g, ' ').replace(/ - \d+$/, ''), lignes: comp.rankings.slice().sort(function (a, b) { return a.rank - b.rank; }) };
+    });
+  }
+
+  // --- Page Équipes : un résumé en direct sur chaque carte ---
+  function listeEquipes(root) {
+    var cartes = Array.prototype.slice.call(root.querySelectorAll('.tc[data-ids]'));
+    if (!cartes.length) return;
+    var s = saison(), aujourdhui = iso(new Date());
+    function ligne(parent, label, valeur) {
+      var r = el('div', 'tc-row');
+      r.appendChild(el('span', 'tc-l', label));
+      if (typeof valeur === 'string') r.appendChild(el('span', 'tc-v', valeur)); else r.appendChild(valeur);
+      parent.appendChild(r);
+      return r;
+    }
+    function adversaire(e, estNous) {
+      var eux = e.teams.filter(function (t) { return !estNous(t); })[0];
+      return eux ? (eux.name_in_competition || eux.name_in_club || '?') : '?';
+    }
+    function remplir(carte, liste) {
+      var ids = carte.dataset.ids.split(',');
+      function estNous(t) { return t.is_team_of_club && ids.indexOf(String(t.team_id)) !== -1; }
+      var miens = liste.filter(function (e) { return e.teams.some(estNous); })
+        .sort(function (x, y) { return quand(x).localeCompare(quand(y)); });
+      var live = carte.querySelector('.tc-live');
+      live.textContent = '';
+      if (!miens.length) { live.appendChild(el('p', 'tc-note', 'Pas de match cette saison sur Score\'n\'co.')); return; }
+
+      var rang = ligne(live, 'Classement', '…');
+      var prochain = miens.filter(function (e) {
+        return e.status === 'live' || ((e.status === 'to_come' || e.status === 'postponed') && e.date >= aujourdhui);
+      })[0];
+      if (prochain) {
+        var nous = prochain.teams.filter(estNous)[0];
+        ligne(live, 'Prochain match', fmt(jourDe(prochain.date), { weekday: 'short', day: 'numeric', month: 'short' }) +
+          (nous && nous.role === 'home' ? ' · reçoit ' : ' · à ') + adversaire(prochain, estNous)).classList.add('col');
+      } else {
+        ligne(live, 'Prochain match', 'Aucun de prévu');
+      }
+      var forme = el('span', 'tc-v fo-in');
+      miens.filter(function (e) { return e.status === 'finish'; }).slice(-5).forEach(function (e) {
+        var n = e.teams.filter(estNous)[0], eux = e.teams.filter(function (t) { return t !== n; })[0];
+        var r = resultat(e, n, eux);
+        if (!r) return;
+        var f = el('i', 'f ' + r, { v: 'V', n: 'N', d: 'D' }[r]);
+        f.title = RESULTATS[r] + ' ' + n.score + '-' + eux.score + ' contre ' + adversaire(e, estNous);
+        forme.appendChild(f);
+      });
+      if (forme.childNodes.length) ligne(live, 'Forme', forme);
+
+      // Classement : identifiant de l'équipe pour la saison, lu sur son match le plus récent
+      var tis = null;
+      miens.slice().reverse().some(function (e) { var t = e.teams.filter(estNous)[0]; tis = t && t.team_in_season_id; return !!tis; });
+      var v = rang.querySelector('.tc-v');
+      if (!tis) { v.textContent = '–'; return; }
+      lireClassement(root.dataset.classement, tis).then(function (c) {
+        var l = c.lignes.filter(function (x) { return x.team_in_season_id === tis; })[0];
+        if (!l) throw new Error('équipe absente du classement');
+        v.textContent = '';
+        v.appendChild(el('b', 'tc-rang', l.rank + (l.rank === 1 ? 'er' : 'e')));
+        v.appendChild(document.createTextNode(' sur ' + c.lignes.length + ' · ' + l.pts + ' pts'));
+        if (l.rank === 1) carte.classList.add('lead');
+        carte.querySelector('.tc-niv').title = c.nom;
+      }).catch(function () { v.textContent = '–'; });
+    }
+    charger(root, s[0], s[1]).then(function (liste) {
+      cartes.forEach(function (c) { remplir(c, liste); });
+    }).catch(function (err) {
+      console.warn('Score\'n\'co indisponible :', err);
+      cartes.forEach(function (c) { var l = c.querySelector('.tc-live'); l.textContent = ''; l.appendChild(el('p', 'tc-note', 'Résultats et classement sur la page de l\'équipe.')); });
+    });
+  }
+
   // --- Page d'équipe : bilan, prochains matchs, derniers résultats de la saison ---
   function equipe(root) {
     var EQUIPES = JSON.parse(root.dataset.equipes || '{}');
@@ -191,8 +281,7 @@
       lien: function (e) { return typeof e.url === 'string' && e.url.charAt(0) === '/' ? 'https://scorenco.com' + e.url : ''; }
     };
     // Saison : du 1er juillet au 30 juin
-    var auj = new Date(), an = auj.getMonth() >= 6 ? auj.getFullYear() : auj.getFullYear() - 1;
-    var debut = new Date(an, 6, 1, 12), fin = new Date(an + 1, 5, 30, 12);
+    var s = saison(), debut = s[0], fin = s[1];
 
     function grille(titre, liste) {
       root.appendChild(el('h4', 'mw-day', titre));
@@ -275,16 +364,10 @@
 
   // --- Tableau de classement de la compétition de l'équipe ---
   function classement(cible, tis) {
-    return fetch(cible.dataset.api + '?teamId=' + encodeURIComponent(tis)).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (d) {
-      var t = d && d.teams_team_detail_by_pk && d.teams_team_detail_by_pk[0];
-      var comp = t && t.team_in_season && t.team_in_season.last_competition_with_ranking && t.team_in_season.last_competition_with_ranking[0];
-      if (!comp || !Array.isArray(comp.rankings) || !comp.rankings.length) throw new Error('pas de classement');
-      var lignes = comp.rankings.slice().sort(function (a, b) { return a.rank - b.rank; });
+    return lireClassement(cible.dataset.api, tis).then(function (c) {
+      var lignes = c.lignes;
       cible.textContent = '';
-      cible.appendChild(el('h4', 'mw-day', comp.name.replace(/\s+/g, ' ').replace(/ - \d+$/, '')));
+      cible.appendChild(el('h4', 'mw-day', c.nom));
       var wrap = el('div', 'rk-wrap'), table = el('table', 'rk');
       var cols = [['#', ''], ['Équipe', 'eq'], ['Pts', 'pts'], ['J', ''], ['G', 'm'], ['N', 'm'], ['P', 'm'], ['BP', 'm'], ['BC', 'm'], ['Diff', ''], ['Forme', 'fo']];
       var thead = el('thead'), tr = el('tr');
@@ -319,4 +402,6 @@
   if (accueilRoot) accueil(accueilRoot);
   var equipeRoot = document.getElementById('equipe-matchs');
   if (equipeRoot) equipe(equipeRoot);
+  var equipesRoot = document.getElementById('equipes-app');
+  if (equipesRoot) listeEquipes(equipesRoot);
 })();

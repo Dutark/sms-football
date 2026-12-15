@@ -7,7 +7,7 @@ Site statique, sans dépendance : HTML + CSS + un peu de JS, responsive (mobile 
 ## Démarrage
 
 ```bash
-make install   # jinja2 + pytest
+make install   # jinja2 + pytest (versions figées, voir requirements.txt)
 make test      # tests de cohérence du site
 make serve     # génère dist/ et sert sur http://localhost:8000
 ```

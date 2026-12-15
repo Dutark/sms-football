@@ -24,7 +24,7 @@ sms-football/
 ├── tests/test_site.py   # pages présentes, liens et ancres valides, logos présents
 ├── dist/                # sortie générée (ignorée par git)
 ├── .github/workflows/deploy.yml   # tests + build, déploiement GitHub Pages depuis main
-├── Makefile · requirements.txt
+├── Makefile · requirements.in (dépendances directes) · requirements.txt (verrouillé avec empreintes)
 └── docs/architecture.md
 ```
 
@@ -43,3 +43,7 @@ sms-football/
 | une équipe | `src/data/equipes.json` (la page `equipe-<slug>.html` est créée automatiquement) |
 | un sponsor | logo dans `src/assets/sponsors/` + entrée dans `src/data/sponsors.json` |
 | une page | template dans `src/templates/pages/` + ligne dans `PAGES` de `builder/build.py` |
+
+## Dépendances
+
+`requirements.txt` est généré (`pip-compile --generate-hashes requirements.in`) et installé avec `--require-hashes --only-binary :all:` : aucune version flottante, aucun script de build exécuté.

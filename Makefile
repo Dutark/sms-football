@@ -1,6 +1,6 @@
 .PHONY: install build test serve clean
 install:
-	pip install -r requirements.txt
+	pip install --require-hashes --only-binary :all: -r requirements.txt
 build:
 	python3 -m builder.build
 test:

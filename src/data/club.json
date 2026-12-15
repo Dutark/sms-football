@@ -11,10 +11,6 @@
   "scorenco_club_id": 111863,
   "scorenco_api_semaine": "https://cache.scorenco.com/api/rest/cache/30/getweekevents/11a5b8b225efdc",
   "scorenco_noms": {
-    "480648": "U13 C",
-    "22122": "U17 A",
-    "51177": "U17 B",
-    "29005": "U18",
-    "548229": "U18 F"
+    "480648": "U13 C"
   }
 }

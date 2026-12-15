@@ -140,49 +140,48 @@
       ]
     },
     {
-      "slug": "u18-a",
-      "nom": "U18 A",
+      "slug": "u18",
+      "nom": "U18",
       "niveau": "D2",
       "famille": "groupement",
-      "widget": "https://scorenco.com/widget/63626c1452c47d090c59b40f/?auto_height=true",
-      "encadrement": [
-        {
-          "nom": "Cyril DELACOUR",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Jean-Michel SOULARD",
-          "role": "Éducateur",
-          "tel": ""
-        }
-      ],
-      "scorenco": []
+      "widget": "",
+      "encadrement": [],
+      "scorenco": [
+        29005
+      ]
     },
     {
-      "slug": "u18-b",
-      "nom": "U18 B",
+      "slug": "u18-f",
+      "nom": "U18 F",
+      "niveau": "D1",
+      "famille": "groupement",
+      "widget": "",
+      "encadrement": [],
+      "scorenco": [
+        548229
+      ]
+    },
+    {
+      "slug": "u17-a",
+      "nom": "U17 A",
+      "niveau": "D2",
+      "famille": "groupement",
+      "widget": "",
+      "encadrement": [],
+      "scorenco": [
+        22122
+      ]
+    },
+    {
+      "slug": "u17-b",
+      "nom": "U17 B",
       "niveau": "D3",
       "famille": "groupement",
-      "widget": "https://scorenco.com/widget/636ea9bf787d6209d3ff9f7c/?auto_height=true",
-      "encadrement": [
-        {
-          "nom": "Martin CLOCHARD",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Manoël GALLOT",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Temes LATOUCHE",
-          "role": "Éducateur",
-          "tel": ""
-        }
-      ],
-      "scorenco": []
+      "widget": "",
+      "encadrement": [],
+      "scorenco": [
+        51177
+      ]
     },
     {
       "slug": "u15-a",

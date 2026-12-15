@@ -18,7 +18,7 @@ def dist():
 
 def test_toutes_les_pages_existent(dist):
     data = load_data()
-    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "404"}
+    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "appli", "404"}
     attendues |= {f'equipe-{t["slug"]}' for t in data["equipes"]}
     assert attendues <= {p.stem for p in dist.glob("*.html")}
 
@@ -145,3 +145,17 @@ def test_pronos_securite_sql():
     assert "revoke all on function public.pronos_sync() from public, anon" in sql
     # Les matchs ne sont modifiables que par la synchro : aucune écriture accordée aux visiteurs
     assert "grant select on public.pronos_equipes, public.pronos_matchs to anon, authenticated;" in sql
+
+
+def test_page_appli(dist):
+    """Page de téléchargement : QR code présent, lien public cohérent, installable (manifeste + service worker)."""
+    club = load_data()["club"]
+    assert club["site_url"].startswith("https://") and club["site_url"].endswith("/")
+    html = (dist / "appli.html").read_text(encoding="utf-8")
+    assert f'{club["site_url"]}appli.html' in html
+    assert 'rel="manifest"' in html and "assets/appli.js" in html
+    assert (dist / "assets" / "img" / "qr-appli.svg").exists()
+    manifeste = json.loads((dist / "manifest.webmanifest").read_text(encoding="utf-8"))
+    for raccourci in manifeste.get("shortcuts", []):
+        assert (dist / raccourci["url"].split("#")[0]).exists()
+    assert 'href="appli.html"' in (dist / "index.html").read_text(encoding="utf-8")  # lien dans le pied de page

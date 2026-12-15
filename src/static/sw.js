@@ -2,8 +2,8 @@
 // (dernière version vue), sans jamais servir une page périmée quand le réseau répond.
 // Seules les ressources du site sont gérées ; Supabase et Score'n'co passent toujours par le réseau.
 'use strict';
-var CACHE = 'sms-pronos-v1';
-var COQUILLE = ['pronostics.html', 'assets/style.css', 'assets/pronos.js', 'assets/site.js', 'assets/vendor/supabase.js', 'assets/img/logo.png', 'assets/img/app-192.png'];
+var CACHE = 'sms-pronos-v2';
+var COQUILLE = ['pronostics.html', 'assets/style.css', 'assets/pronos.js', 'assets/site.js', 'assets/vendor/supabase.js', 'assets/img/logo.png', 'assets/img/app-192.png', 'appli.html', 'assets/appli.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(COQUILLE); }).then(function () { return self.skipWaiting(); }));

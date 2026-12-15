@@ -1,14 +1,13 @@
 {
-  "saison": "2022-23",
+  "saison": "2026-27",
   "bureau": {
     "titre": "Bureau",
-    "image": "Organigramme-Bureau.jpg",
     "groupes": [
       {
-        "titre": "Présidence",
+        "titre": "Bureau exécutif",
         "membres": [
           {
-            "nom": "Corentin MERIEAU",
+            "nom": "Corentin MÉRIEAU",
             "role": "Président",
             "tel": "06 10 26 51 70"
           },
@@ -16,70 +15,100 @@
             "nom": "Frédéric BELOIN",
             "role": "Vice-président",
             "tel": "06 22 62 24 05"
-          }
-        ]
-      },
-      {
-        "titre": "Secrétariat",
-        "membres": [
+          },
           {
-            "nom": "Emilie DAHERON",
+            "nom": "Vincent RAVELEAU",
+            "role": "Trésorier",
+            "tel": ""
+          },
+          {
+            "nom": "Émilie DAHERON",
             "role": "Secrétaire",
             "tel": "06 29 61 21 66"
           },
           {
             "nom": "Hélène BOISSEAU",
             "role": "Secrétaire adjointe",
-            "tel": ""
+            "tel": "06 30 92 38 28"
           }
         ]
       },
       {
-        "titre": "Trésorerie",
-        "membres": [
-          {
-            "nom": "Vincent RAVELEAU",
-            "role": "Trésorier",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Membres",
+        "titre": "Membres du bureau",
         "membres": [
           {
             "nom": "Logane CRABEIL",
-            "role": "Membre",
+            "role": "Responsable communication",
+            "tel": "06 78 71 21 09"
+          },
+          {
+            "nom": "Lilian CHEREL",
+            "role": "Responsable commission fête",
+            "tel": "06 65 90 55 99"
+          },
+          {
+            "nom": "Jean-Michel SOULARD",
+            "role": "Commission fête",
+            "tel": ""
+          },
+          {
+            "nom": "Manon DENOUE",
+            "role": "Commission fête",
+            "tel": ""
+          },
+          {
+            "nom": "Ronan BLAIN",
+            "role": "Commission emploi",
             "tel": ""
           },
           {
             "nom": "Martin CLOCHARD",
-            "role": "Membre",
+            "role": "Commission sponsors",
             "tel": ""
           },
           {
-            "nom": "Lilian CHEREL",
-            "role": "Membre",
+            "nom": "Edwige MOUNEREAU",
+            "role": "Membre du bureau",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Conseil d'administration",
+        "membres": [
+          {
+            "nom": "Jean-Yves LAURENT",
+            "role": "Membre du conseil d'administration",
             "tel": ""
           },
           {
-            "nom": "Alexis DOUAUD",
-            "role": "Membre",
+            "nom": "Laurie GAUTHIER",
+            "role": "Membre du conseil d'administration",
             "tel": ""
           },
           {
-            "nom": "Romain DENIEUL",
-            "role": "Membre",
+            "nom": "Amandine JOLY",
+            "role": "Membre du conseil d'administration",
             "tel": ""
           },
           {
-            "nom": "Benoit PAVAGEAU",
-            "role": "Membre",
+            "nom": "Mickaël RIVAUD",
+            "role": "Membre du conseil d'administration",
             "tel": ""
           },
           {
-            "nom": "Jean-Michel SOULARD",
-            "role": "Membre",
+            "nom": "Frédéric BERNARD",
+            "role": "Membre du conseil d'administration",
+            "tel": ""
+          },
+          {
+            "nom": "Simon FINOT",
+            "role": "Membre du conseil d'administration",
+            "tel": ""
+          },
+          {
+            "nom": "Pierre TOURNEUX",
+            "role": "Membre du conseil d'administration",
             "tel": ""
           }
         ]
@@ -88,10 +117,214 @@
   },
   "commissions": {
     "titre": "Commissions",
-    "image": "Organigramme-Comissions.jpg",
     "groupes": [
       {
-        "titre": "Com' Traceurs",
+        "titre": "Secrétariat",
+        "membres": [
+          {
+            "nom": "Émilie DAHERON",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Hélène BOISSEAU",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Emploi et formation",
+        "membres": [
+          {
+            "nom": "Ronan BLAIN",
+            "role": "Responsable",
+            "tel": ""
+          },
+          {
+            "nom": "Corentin MÉRIEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Vincent RAVELEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Émilie DAHERON",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Partenaires",
+        "membres": [
+          {
+            "nom": "Samuel MOUNEREAU",
+            "role": "Responsable",
+            "tel": ""
+          },
+          {
+            "nom": "Frédéric BELOIN",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Martin CLOCHARD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Manoël GALLOT",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Simon FINOT",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Corentin MÉRIEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Logane CRABEIL",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Communication",
+        "membres": [
+          {
+            "nom": "Logane CRABEIL",
+            "role": "Responsable",
+            "tel": "06 78 71 21 09"
+          },
+          {
+            "nom": "Mylan RICHARD",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Fête",
+        "membres": [
+          {
+            "nom": "Laurie GAUTHIER",
+            "role": "Responsable",
+            "tel": ""
+          },
+          {
+            "nom": "Amandine JOLY",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Fabien GROLLEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Manon DENOUE",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Christophe BRAMIN",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Mickaël RIVAUD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Cyril EPAULAIS",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Tom POTIER",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Romain GIRAUD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Antoine GAUTIER",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Romain MOCQUET",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Simon ROUSSEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Théo DAVIET",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Jean-Michel SOULARD",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Arbitrage",
+        "membres": [
+          {
+            "nom": "Sébastien BOISSEAU",
+            "role": "Responsable",
+            "tel": "06 24 61 45 78"
+          },
+          {
+            "nom": "Johann JODET",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Ethan BOISSEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Frédéric BERTRAND",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Théo DAVIET",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Émilie DAHERON",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Traceurs",
         "membres": [
           {
             "nom": "Marcel BELOIN",
@@ -104,7 +337,7 @@
             "tel": ""
           },
           {
-            "nom": "Joël BAREAU",
+            "nom": "Patrick MÉRIEAU",
             "role": "",
             "tel": ""
           },
@@ -135,181 +368,6 @@
           },
           {
             "nom": "Pierre LOIRET",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Jean-Louis PAVAGEAU",
-            "role": "",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Com' Arbitrage",
-        "membres": [
-          {
-            "nom": "Sébastien BOISSEAU",
-            "role": "Responsable",
-            "tel": "06 24 61 45 78"
-          },
-          {
-            "nom": "Ethan BOISSEAU",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Emilie DAHERON",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Myriam BROCHARD",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Dimitri BRAMIN",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Bruno GOURAUD",
-            "role": "",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Com' Sponsors",
-        "membres": [
-          {
-            "nom": "Frédéric BELOIN",
-            "role": "Responsable",
-            "tel": "06 22 62 24 05"
-          },
-          {
-            "nom": "Patrice CHAPELEAU",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Christophe ROBERT",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Manoël GALLOT",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Florent BRAUD",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Martin CLOCHARD",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Simon FINOT",
-            "role": "",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Com' Com",
-        "membres": [
-          {
-            "nom": "Logane CRABEIL",
-            "role": "Responsable",
-            "tel": "06 78 71 21 09"
-          },
-          {
-            "nom": "Benoit PAVAGEAU",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Carla PAVAGEAU",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Pauline SIMONNEAU",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Tom POTIER",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Elodie DELAVAUD",
-            "role": "",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Com' Fête",
-        "membres": [
-          {
-            "nom": "Lilian CHEREL",
-            "role": "Responsable",
-            "tel": "06 65 90 55 99"
-          },
-          {
-            "nom": "Amandine JOUINEAU",
-            "role": "Responsable bar",
-            "tel": "06 30 59 57 89"
-          },
-          {
-            "nom": "Mickael RIVAUD",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Cyril Epaulais",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Tom POTIER",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Romain GIRAUD",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Gaëtan MANGONE",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Samuel MACE",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Jean-Michel SOULARD",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Christophe BRAMIN",
-            "role": "",
-            "tel": ""
-          },
-          {
-            "nom": "Samuel AIRIEAU",
             "role": "",
             "tel": ""
           }

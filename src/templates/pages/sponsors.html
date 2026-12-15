@@ -1,3 +1,3 @@
 {% extends "base.html" %}{% block content %}<div class="wrap">
-<header class="ph"><h1>Nos sponsors</h1><p>La SMS Football remercie ses partenaires :</p></header>
+<header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Partenaires</p><h1>Nos partenaires</h1><p>La SMS Football remercie les {{ sponsors|length }} entreprises et commerçants qui la soutiennent.</p></header>
 <div class="sponsors">{% for s in sponsors %}<figure class="sp"><img src="assets/sponsors/{{ s.fichier }}" alt="{{ s.nom }}" loading="lazy"><figcaption>{{ s.nom }}</figcaption></figure>{% endfor %}</div></div>{% endblock %}

@@ -1,0 +1,1 @@
+{% macro avatar(nom, taille="") %}<span class="av{{ ' ' ~ taille if taille }}" data-membre="{{ nom|slug }}" aria-hidden="true">{{ nom|initiales }}</span>{% endmacro %}

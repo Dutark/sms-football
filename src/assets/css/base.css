@@ -1,7 +1,8 @@
-:root{--red:#e21e22;--red-d:#b3141a;--ink:#14161a;--ink2:#1e2127;--mut:#5d6470;--bg:#f6f5f3;--card:#fff;--line:#e4e2de;--r:16px}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-img{max-width:100%;height:auto}a{color:var(--red-d)}
-.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
-h1,h2,h3,h4{line-height:1.15;margin:0 0 .5em;letter-spacing:-.01em}
-h1{font-size:clamp(2rem,5vw,3.4rem)}h2{font-size:clamp(1.4rem,3vw,2rem)}h2 small{font-size:.5em;color:var(--mut);font-weight:500;margin-left:.4em}
+:root{--red:#e21e22;--red-d:#b3141a;--orange:#f26522;--grad:linear-gradient(100deg,var(--orange),var(--red));--ink:#101114;--ink2:#1a1c21;--ink3:#262930;--mut:#5d6470;--bg:#f3f2f0;--card:#fff;--line:#e2e0dc;--r:4px;
+--fd:"Bahnschrift SemiBold Condensed","Bahnschrift Condensed","Bahnschrift","Arial Narrow","Roboto Condensed",sans-serif-condensed,system-ui,sans-serif;--cut:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden}
+img{max-width:100%;height:auto}a{color:var(--red-d)}:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+h1,h2,h3,h4{font-family:var(--fd);font-stretch:condensed;font-weight:700;line-height:1;margin:0 0 .5em;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:clamp(2.6rem,7vw,5.4rem)}h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}h3{font-size:1.5rem}

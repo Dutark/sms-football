@@ -148,13 +148,14 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 .rk-wrap{overflow-x:auto;background:#fff;border-top:4px solid var(--ink)}
 .rk{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
 .rk th{background:var(--ink);color:#fff;font:700 .8rem var(--fd);text-transform:uppercase;letter-spacing:.08em;padding:10px 8px;text-align:center}
-.rk td{padding:8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
-.rk th.eq,.rk td.eq{text-align:left}.rk td.eq{display:flex;align-items:center;gap:10px;white-space:normal;min-width:170px}
+.rk td{padding:8px;text-align:center;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+.rk th.eq,.rk td.eq{text-align:left}.rk td.eq{white-space:normal;min-width:170px}
+.rk .eq-in{display:flex;align-items:center;gap:10px}
 .rk td.eq .mt-logo{width:30px;height:30px;flex:none;background:var(--bg);font-size:.85rem}.rk td.eq .mt-logo img{width:24px;height:24px}
 .rk td.pos{font:700 1.05rem var(--fd);color:var(--mut);width:36px}.rk td.pts{font:700 1.15rem var(--fd)}
 .rk tbody tr:hover{background:var(--bg)}
 .rk tr.nous{background:linear-gradient(90deg,#e21e2214,transparent 70%)}.rk tr.nous td{font-weight:700}.rk tr.nous td.pos{color:var(--red);box-shadow:inset 4px 0 var(--red)}
-.rk .fo{display:flex;gap:3px;justify-content:center}.rk td.fo{border-bottom:1px solid var(--line)}
+.rk .fo-in{display:inline-flex;gap:3px}
 .rk .f{display:inline-grid;place-items:center;width:20px;height:20px;font:700 .7rem/1 var(--fd);font-style:normal;color:#fff;border-radius:3px}
 .rk .f.v{background:#1f9d55}.rk .f.n{background:#e0a100}.rk .f.d{background:var(--red)}
 @media(max-width:600px){.rk .m,.rk .fo{display:none}.rk td.eq{min-width:0}}

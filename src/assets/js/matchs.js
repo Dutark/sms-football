@@ -294,20 +294,21 @@
       lignes.forEach(function (l) {
         var row = el('tr', l.team_in_season_id === tis ? 'nous' : '');
         row.appendChild(el('td', 'pos', String(l.rank)));
-        var nom = el('td', 'eq'), lg = el('span', 'mt-logo');
+        // Les cellules restent des cellules de tableau : la mise en page flex est dans un élément intérieur
+        var nom = el('td', 'eq'), inNom = el('span', 'eq-in'), lg = el('span', 'mt-logo');
         if (logoSur(l.logo)) { var img = new Image(); img.alt = ''; img.loading = 'lazy'; img.src = l.logo; lg.appendChild(img); }
         else lg.textContent = (l.name_in_competition || '?').charAt(0);
-        nom.appendChild(lg); nom.appendChild(el('span', '', l.name_in_competition || '?'));
-        row.appendChild(nom);
+        inNom.appendChild(lg); inNom.appendChild(el('span', '', l.name_in_competition || '?'));
+        nom.appendChild(inNom); row.appendChild(nom);
         row.appendChild(el('td', 'pts', String(l.pts)));
         [l.played, l.win, l.even, l.lost, l.gf, l.ga].forEach(function (v, i) { row.appendChild(el('td', i ? 'm' : '', String(v != null ? v : '–'))); });
         row.appendChild(el('td', '', (l.gd > 0 ? '+' : '') + (l.gd != null ? l.gd : '–')));
-        var forme = el('td', 'fo');
+        var forme = el('td', 'fo'), inForme = el('span', 'fo-in');
         (Array.isArray(l.serie) ? l.serie : []).forEach(function (x) {
           var r = { 2: 'v', 1: 'n', 0: 'd' }[x];
-          if (r) { var s = el('i', 'f ' + r, { v: 'V', n: 'N', d: 'D' }[r]); s.title = RESULTATS[r]; forme.appendChild(s); }
+          if (r) { var s = el('i', 'f ' + r, { v: 'V', n: 'N', d: 'D' }[r]); s.title = RESULTATS[r]; inForme.appendChild(s); }
         });
-        row.appendChild(forme);
+        forme.appendChild(inForme); row.appendChild(forme);
         tbody.appendChild(row);
       });
       table.appendChild(tbody); wrap.appendChild(table); cible.appendChild(wrap);

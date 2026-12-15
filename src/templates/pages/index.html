@@ -7,7 +7,7 @@
 
 <section class="wrap mc" id="matchs"><div class="mc-box">
 {% with sh_titre="Les matchs de la semaine", sh_lien=club.scorenco, sh_texte="+ de résultats" %}{% include "partials/sh.html" %}{% endwith %}
-<div class="mc-grid"><div><div class="mw" id="matchs-app" data-api="{{ club.scorenco_api_semaine }}" data-club="{{ club.scorenco_club_id }}" data-equipes="{{ scorenco_json }}" data-secours="{{ club.semaine_widget }}">
+<div class="mc-grid"><div><div class="mw" id="matchs-app" data-api="{{ club.scorenco_api_semaine }}" data-club="{{ scorenco_clubs }}" data-equipes="{{ scorenco_json }}" data-secours="{{ club.semaine_widget }}">
 <p class="mw-msg">Chargement des matchs…</p>
 <noscript><div class="frame"><iframe src="{{ club.semaine_widget }}" title="Matchs de la semaine" height="460"></iframe></div></noscript></div>
 <p class="note">Données fournies par <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>.</p></div>

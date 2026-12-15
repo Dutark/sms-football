@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "partials/avatar.html" import avatar %}{% block content %}<div class="wrap">
 <header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Équipes</p><h1>Nos équipes</h1><p>{{ equipes|length }} équipes, des U6 aux Séniors. Cliquez sur une équipe pour voir ses résultats, son classement et son encadrement.</p></header>
 <nav class="fam-nav" aria-label="Catégories">{% for f in familles %}<a href="#{{ f.id }}"><b>{{ f.nom }}</b><span>{{ equipes|selectattr('famille', 'equalto', f.id)|list|length }} équipes</span></a>{% endfor %}</nav>
-<div id="equipes-app" data-api="{{ club.scorenco_api_semaine }}" data-club="{{ club.scorenco_club_id }}" data-classement="{{ club.scorenco_api_classement }}">
+<div id="equipes-app" data-api="{{ club.scorenco_api_semaine }}" data-club="{{ scorenco_clubs }}" data-classement="{{ club.scorenco_api_classement }}">
 {% for f in familles %}{% set liste = equipes|selectattr('famille', 'equalto', f.id)|list %}<section id="{{ f.id }}" class="sec fam-sec">
 <div class="fam-h"><span class="num" aria-hidden="true">{{ '%02d'|format(liste|length) }}</span><h2>{{ f.nom }}</h2><p>{{ f.description }}</p></div>
 <div class="tcs">{% for t in liste %}{% set mots = t.nom.split(' ') %}{% set suffixe = mots[-1] if mots|length > 1 and mots[-1]|length == 1 else '' %}

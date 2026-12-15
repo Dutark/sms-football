@@ -22,6 +22,7 @@
 <a class="btn dark" href="{{ club.boutique }}" target="_blank" rel="noopener">{{ i.bag() }} Accéder à la boutique</a></div></section>
 
 <section class="wrap sec">{% with sh_titre="La vie du club", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="agenda" id="agenda" hidden></div>
 <div class="news">
 <a class="nc" href="benevoles.html"><span class="img"><img src="assets/img/2-1024x709.jpg" alt="" loading="lazy" width="1024" height="709"></span><span class="tag">Bénévoles</span><span class="bd"><h3>{{ benevoles.titre }}</h3><p>Les travailleurs de l'ombre qui entretiennent le terrain et font vivre le club.</p><b>Lire la suite</b></span></a>
 <a class="nc" href="organigrammes.html"><span class="img"><img src="assets/img/3-1024x734.jpg" alt="" loading="lazy" width="1024" height="734"></span><span class="tag">Le club</span><span class="bd"><h3>Qui fait quoi à la SMS ?</h3><p>Bureau, commissions et encadrement sportif : tous les contacts du club.</p><b>Voir les organigrammes</b></span></a>
@@ -34,4 +35,4 @@
 <section class="partners"><div class="wrap sec">{% with sh_titre="Merci à nos partenaires", sh_lien="sponsors.html", sh_texte="+ de partenaires" %}{% include "partials/sh.html" %}{% endwith %}
 {% include "partials/sponsors_strip.html" %}</div></section>
 {% endblock %}
-{% block scripts %}<script src="assets/matchs.js"></script>{% endblock %}
+{% block scripts %}<script src="assets/matchs.js"></script>{% if supabase.url and supabase.cle_publique %}<script src="assets/agenda.js"></script>{% endif %}{% endblock %}

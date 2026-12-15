@@ -67,7 +67,8 @@
     if (statut === 'en_attente') $('att-nom').textContent = nomDe(compte.membre);
     if (statut === 'valide') await renderProfil(compte.membre);
     show('v-admin', admin);
-    if (admin) await renderAdmin();
+    show('v-agenda', admin);
+    if (admin) await Promise.all([renderAdmin(), renderAffiches()]);
   }
 
   async function renderProfil(slug) {
@@ -104,6 +105,72 @@
     if (!attente.children.length) attente.appendChild(el('li', 'Aucune demande en attente.', 'muted'));
     if (!valides.children.length) valides.appendChild(el('li', 'Aucun compte validé.', 'muted'));
   }
+
+  // --- Agenda : affiches (admins) ---
+  function afficheUrl(path) { return SB_URL + '/storage/v1/object/public/affiches/' + encodeURI(path); }
+  function aujourdhui() { return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date()); } // AAAA-MM-JJ
+  async function renderAffiches() {
+    var rows = ok(await sb.from('affiches').select('id,titre,date_evenement,path').order('date_evenement', { ascending: false }));
+    var ul = $('aff-liste'), auj = aujourdhui();
+    ul.textContent = '';
+    if (!rows.length) ul.appendChild(el('li', 'Aucune affiche pour l\'instant.', 'muted'));
+    rows.forEach(function (r) {
+      var li = el('li', '', r.date_evenement < auj ? 'passee' : '');
+      var img = new Image(); img.src = afficheUrl(r.path); img.alt = ''; img.loading = 'lazy'; img.className = 'aff-mini';
+      var txt = el('span');
+      txt.appendChild(el('b', r.titre));
+      txt.appendChild(el('small', new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(r.date_evenement + 'T12:00:00')) + (r.date_evenement < auj ? ' · passée, plus affichée' : '')));
+      var b = el('button', 'Supprimer', 'mini ghost'); b.type = 'button';
+      b.onclick = function () {
+        if (!confirm('Supprimer l\'affiche « ' + r.titre + ' » ?')) return;
+        void action(null, async function () {
+          ok(await sb.from('affiches').delete().eq('id', r.id));
+          await sb.storage.from('affiches').remove([r.path]);
+          msg('Affiche supprimée.', 'ok'); await renderAffiches();
+        });
+      };
+      li.appendChild(img); li.appendChild(txt); li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  // Réduit une image à 1600 px de côté maximum (JPEG), sans la recadrer : le texte de l'affiche reste lisible
+  function reduireJpeg(file, max) {
+    return new Promise(function (resolve, reject) {
+      var u = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); // fond blanc pour les PNG transparents
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? resolve({ blob: b, largeur: c.width, hauteur: c.height }) : reject(new Error('conversion impossible')); }, 'image/jpeg', 0.88);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); reject(new Error('« ' + file.name + ' » n\'est pas une image lisible')); };
+      img.src = u;
+    });
+  }
+
+  $('f-affiche').onsubmit = function (ev) {
+    ev.preventDefault();
+    var f = ev.target, fichiers = Array.prototype.slice.call(f.fichiers.files);
+    if (!fichiers.length) return;
+    void action(f, async function () {
+      for (var i = 0; i < fichiers.length; i++) {
+        msg('Envoi de l\'affiche ' + (i + 1) + ' sur ' + fichiers.length + '…');
+        var r = await reduireJpeg(fichiers[i], 1600);
+        var path = f.date.value + '/' + Date.now() + '-' + i + '.jpg';
+        ok(await sb.storage.from('affiches').upload(path, r.blob, { contentType: 'image/jpeg', cacheControl: '31536000' }));
+        var ins = await sb.from('affiches').insert({ titre: f.titre.value.trim(), date_evenement: f.date.value, path: path, largeur: r.largeur, hauteur: r.hauteur });
+        if (ins.error) { await sb.storage.from('affiches').remove([path]); throw ins.error; }
+      }
+      f.reset();
+      msg(fichiers.length > 1 ? fichiers.length + ' affiches publiées sur la page d\'accueil.' : 'Affiche publiée sur la page d\'accueil.', 'ok');
+      await renderAffiches();
+    });
+  };
 
   // Recadre au centre en carré et réduit à 512 px (JPEG), pour des fichiers légers
   function carreJpeg(file, taille) {

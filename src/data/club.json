@@ -10,6 +10,7 @@
   "saison": "2022-23",
   "scorenco_club_id": 111863,
   "scorenco_clubs_associes": [2137629],
+  "pronos": {"team_id": 20721, "equipe": "seniors-a"},
   "scorenco_api_semaine": "https://cache.scorenco.com/api/rest/cache/30/getweekevents/11a5b8b225efdc",
   "scorenco_noms": {
     "5175825": "U18 F (à 8)",

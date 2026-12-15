@@ -12,6 +12,7 @@
 </div></div>
 <div class="dd"><a href="organigrammes.html"{% if active=='org' %} aria-current="page"{% endif %}>Le club</a><div class="mm small"><div class="mm-col"><h4>Organigrammes</h4>
 {% for k, o in organigrammes.items() if k != 'saison' %}<a href="organigrammes.html#{{ k }}">{{ o.titre }}</a>{% endfor %}<a href="benevoles.html">Bénévoles</a></div></div></div>
+<a class="nav-pr" href="pronostics.html"{% if active=='pronos' %} aria-current="page"{% endif %}>Pronos</a>
 <a href="sponsors.html"{% if active=='sponsors' %} aria-current="page"{% endif %}>Partenaires</a>
 <a href="benevoles.html"{% if active=='ben' %} aria-current="page"{% endif %}>Bénévoles</a>
 <a class="cta" href="{{ club.boutique }}" target="_blank" rel="noopener">Boutique</a>

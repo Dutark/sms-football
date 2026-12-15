@@ -20,6 +20,7 @@ PAGES = [
     ("sponsors.html", "sponsors.html", "Nos sponsors — SMS Football L'Herbergement", "sponsors"),
     ("benevoles.html", "benevoles.html", "Bénévoles — SMS Football L'Herbergement", "ben"),
     ("compte.html", "compte.html", "Mon compte — SMS Football L'Herbergement", "compte"),
+    ("pronostics.html", "pronostics.html", "Pronos Séniors A — SMS Football L'Herbergement", "pronos"),
     ("404.html", "404.html", "Page introuvable — SMS Football", ""),
 ]
 
@@ -159,6 +160,9 @@ def build():
     shutil.copytree(SRC / "assets" / "vendor", DIST / "assets" / "vendor")
     shutil.copytree(SRC / "assets" / "img", DIST / "assets" / "img")
     shutil.copytree(SRC / "assets" / "sponsors", DIST / "assets" / "sponsors")
+    # Fichiers servis à la racine (appli installable : manifeste et service worker)
+    for f in (SRC / "static").iterdir():
+        shutil.copy(f, DIST / f.name)
     (DIST / ".nojekyll").touch()
     return DIST
 

@@ -14,6 +14,6 @@
 {% elif not equipe.scorenco %}{% with sh_titre="Résultats & classement", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
 <p class="empty">Pas de résultats en ligne pour cette équipe. Retrouvez l'actualité du club sur <a href="{{ club.facebook }}" target="_blank" rel="noopener">Facebook</a> et <a href="{{ club.instagram }}" target="_blank" rel="noopener">Instagram</a>.</p>{% endif %}
 </section>
-{% if equipe.encadrement %}<aside class="card staff"><h3>Encadrement · {{ equipe.get('saison', club.saison) }}</h3>{% with membres=equipe.encadrement %}{% include "partials/people.html" %}{% endwith %}</aside>{% endif %}</div>
+{% if equipe.encadrement %}<aside class="card staff"><h3>Encadrement · {{ club.saison }}</h3>{% with membres=equipe.encadrement %}{% include "partials/people.html" %}{% endwith %}</aside>{% endif %}</div>
 <section class="sec">{% with sh_titre="Nos partenaires", sh_lien="sponsors.html", sh_texte="+ de partenaires" %}{% include "partials/sh.html" %}{% endwith %}{% include "partials/sponsors_strip.html" %}</section></div>{% endblock %}
 {% block scripts %}{% if equipe.scorenco %}<script src="assets/matchs.js"></script>{% endif %}{% endblock %}

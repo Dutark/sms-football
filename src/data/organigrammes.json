@@ -4,17 +4,23 @@
     "titre": "Bureau",
     "groupes": [
       {
-        "titre": "Bureau exécutif",
+        "titre": "Bureau",
         "membres": [
           {
-            "nom": "Corentin MÉRIEAU",
-            "role": "Président",
-            "tel": "06 10 26 51 70"
+            "nom": "Ronan BLAIN",
+            "role": "Président · responsable commission emploi",
+            "niveau": 0,
+            "tel": "06 46 11 63 00"
           },
           {
             "nom": "Frédéric BELOIN",
             "role": "Vice-président",
             "tel": "06 22 62 24 05"
+          },
+          {
+            "nom": "Corentin MÉRIEAU",
+            "role": "Vice-président",
+            "tel": "06 10 26 51 70"
           },
           {
             "nom": "Vincent RAVELEAU",
@@ -28,87 +34,37 @@
           },
           {
             "nom": "Hélène BOISSEAU",
-            "role": "Secrétaire adjointe",
+            "role": "Vice-secrétaire",
             "tel": "06 30 92 38 28"
-          }
-        ]
-      },
-      {
-        "titre": "Membres du bureau",
-        "membres": [
+          },
           {
             "nom": "Logane CRABEIL",
-            "role": "Membre du bureau",
+            "role": "Responsable boutique",
             "tel": "06 78 71 21 09"
           },
           {
-            "nom": "Lilian CHEREL",
-            "role": "Membre du bureau",
-            "tel": "06 65 90 55 99"
-          },
-          {
-            "nom": "Jean-Michel SOULARD",
-            "role": "Commission fête",
-            "tel": ""
-          },
-          {
             "nom": "Manon DENOUE",
-            "role": "Commission fête",
-            "tel": ""
-          },
-          {
-            "nom": "Ronan BLAIN",
-            "role": "Commission emploi",
-            "tel": ""
-          },
-          {
-            "nom": "Martin CLOCHARD",
-            "role": "Commission sponsors",
+            "role": "Référente commission fête",
             "tel": ""
           },
           {
             "nom": "Edwige MOUNEREAU",
-            "role": "Membre du bureau",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Conseil d'administration",
-        "membres": [
-          {
-            "nom": "Jean-Yves LAURENT",
-            "role": "Membre du conseil d'administration",
+            "role": "Responsable groupement féminin",
             "tel": ""
           },
           {
-            "nom": "Laurie GAUTHIER",
-            "role": "Membre du conseil d'administration",
+            "nom": "Martin CLOCHARD",
+            "role": "Responsable groupement jeunes masculins",
             "tel": ""
           },
           {
-            "nom": "Amandine JOLY",
-            "role": "Membre du conseil d'administration",
+            "nom": "Nathan DENIS",
+            "role": "Responsable adjoint groupement jeunes masculins",
             "tel": ""
           },
           {
-            "nom": "Mickaël RIVAUD",
-            "role": "Membre du conseil d'administration",
-            "tel": ""
-          },
-          {
-            "nom": "Frédéric BERNARD",
-            "role": "Membre du conseil d'administration",
-            "tel": ""
-          },
-          {
-            "nom": "Simon FINOT",
-            "role": "Membre du conseil d'administration",
-            "tel": ""
-          },
-          {
-            "nom": "Pierre TOURNEUX",
-            "role": "Membre du conseil d'administration",
+            "nom": "Lilian CHEREL",
+            "role": "Référent bureau séniors masculins",
             "tel": ""
           }
         ]
@@ -402,20 +358,319 @@
   },
   "sportif": {
     "titre": "Organigramme sportif",
-    "image": "Organigramme-Sportif.jpg",
     "groupes": [
       {
         "titre": "Direction",
         "membres": [
           {
-            "nom": "Corentin MERIEAU",
+            "nom": "Ronan BLAIN",
             "role": "Président",
-            "tel": "06 10 26 51 70"
+            "tel": "06 46 11 63 00"
           },
           {
             "nom": "Frédéric BELOIN",
             "role": "Vice-président",
             "tel": "06 22 62 24 05"
+          },
+          {
+            "nom": "Corentin MÉRIEAU",
+            "role": "Vice-président",
+            "tel": "06 10 26 51 70"
+          }
+        ]
+      },
+      {
+        "titre": "Séniors masculins",
+        "membres": [
+          {
+            "nom": "Thibaud MOUCHET",
+            "role": "Responsable Séniors · entraîneur principal",
+            "niveau": 0,
+            "tel": "06 67 62 78 09"
+          },
+          {
+            "nom": "Thibaud MOUCHET",
+            "role": "Séniors A · coach principal",
+            "tel": ""
+          },
+          {
+            "nom": "Ronan BLAIN",
+            "role": "Séniors A",
+            "tel": ""
+          },
+          {
+            "nom": "Mickaël RIVAUD",
+            "role": "Séniors A · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Jérôme COLIN",
+            "role": "Séniors B · coach principal",
+            "tel": ""
+          },
+          {
+            "nom": "Didier TINTAUD",
+            "role": "Séniors B",
+            "tel": ""
+          },
+          {
+            "nom": "Lilian CHEREL",
+            "role": "Séniors B · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Romain MOCQUET",
+            "role": "Séniors B · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Geoffrey BABIN",
+            "role": "Séniors C · coach principal",
+            "tel": ""
+          },
+          {
+            "nom": "Yvan DAVIET",
+            "role": "Séniors C",
+            "tel": ""
+          },
+          {
+            "nom": "Arnaud BOUDAUD",
+            "role": "Loisirs · référent principal",
+            "tel": "06 73 35 92 52"
+          }
+        ]
+      },
+      {
+        "titre": "Groupement jeunes masculins SMS - USSAM",
+        "membres": [
+          {
+            "nom": "Martin CLOCHARD",
+            "role": "Responsable (SMS)",
+            "niveau": 0,
+            "tel": ""
+          },
+          {
+            "nom": "Samuel POTIER",
+            "role": "Responsable (USSAM)",
+            "niveau": 0,
+            "tel": ""
+          },
+          {
+            "nom": "Jean-François MARTIN",
+            "role": "Coordinateur technique jeunes (BEF)",
+            "niveau": 1,
+            "tel": "06 12 16 75 06"
+          },
+          {
+            "nom": "Cyril DELACOUR",
+            "role": "U15 A · référent catégorie U15",
+            "tel": "06 11 28 56 47"
+          },
+          {
+            "nom": "Vincent RAVELEAU",
+            "role": "U15 A",
+            "tel": ""
+          },
+          {
+            "nom": "Marc COLLET",
+            "role": "U15 A",
+            "tel": ""
+          },
+          {
+            "nom": "David PRIOUL",
+            "role": "U15 B",
+            "tel": ""
+          },
+          {
+            "nom": "François PERRENEC",
+            "role": "U15 B",
+            "tel": ""
+          },
+          {
+            "nom": "Mickaël BIBART",
+            "role": "U15 C",
+            "tel": ""
+          },
+          {
+            "nom": "Jean-François GUIBERT",
+            "role": "U15 C",
+            "tel": ""
+          },
+          {
+            "nom": "Sébastien JAUNET",
+            "role": "U17 A · coach principal",
+            "tel": "06 29 68 24 93"
+          },
+          {
+            "nom": "Arthur BOSSIS",
+            "role": "U17 B · coach principal",
+            "tel": ""
+          },
+          {
+            "nom": "Nathan DENIS",
+            "role": "U17 B",
+            "tel": ""
+          },
+          {
+            "nom": "Lucas JADEAU",
+            "role": "U18 · coach principal",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Groupement jeunes féminin SMS - ESD - FOX",
+        "membres": [
+          {
+            "nom": "Mathis MABIT",
+            "role": "Référent Herbergement",
+            "niveau": 0,
+            "tel": "07 71 86 44 48"
+          },
+          {
+            "nom": "Jean-François MARTIN",
+            "role": "Coordinateur technique jeunes (BEF)",
+            "niveau": 1,
+            "tel": "06 12 16 75 06"
+          },
+          {
+            "nom": "Kylian COUMAILLEAU",
+            "role": "U13 F · coach principal",
+            "tel": "07 57 49 13 53"
+          },
+          {
+            "nom": "Chloé ROBUCHON",
+            "role": "U13 F · dirigeante",
+            "tel": ""
+          },
+          {
+            "nom": "Manon DENOUE",
+            "role": "U15 F A · coach principal",
+            "tel": "06 51 20 78 04"
+          },
+          {
+            "nom": "Mathis GABORIEAU",
+            "role": "U15 F B · coach principal",
+            "tel": ""
+          },
+          {
+            "nom": "Erwan BARREAU",
+            "role": "U15 F B · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Elie GUILBAUD",
+            "role": "U18 F · coach principal",
+            "tel": "06 83 98 33 68"
+          },
+          {
+            "nom": "Stéphane COUMAILLEAU",
+            "role": "U18 F · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Sylvain PROUTIERE",
+            "role": "U18 F · dirigeant",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Groupement féminin SMS - FOX - ESD",
+        "membres": [
+          {
+            "nom": "Fabien GROLLEAU",
+            "role": "Référent Herbergement",
+            "niveau": 0,
+            "tel": "06 35 20 97 60"
+          },
+          {
+            "nom": "Fabien GROLLEAU",
+            "role": "Foot à 11 · entraîneur principal",
+            "tel": "06 35 20 97 60"
+          },
+          {
+            "nom": "Temes LATOUCHE",
+            "role": "Foot à 11 · entraîneur adjoint",
+            "tel": ""
+          },
+          {
+            "nom": "Léo PRYZWANSKA",
+            "role": "Foot à 8 · entraîneur principal",
+            "tel": "06 06 79 57 77"
+          },
+          {
+            "nom": "Erwan BARREAU",
+            "role": "Foot à 8 · entraîneur adjoint",
+            "tel": ""
+          },
+          {
+            "nom": "Mattéo PIVETEAU",
+            "role": "Foot à 8 · entraîneur adjoint",
+            "tel": ""
+          },
+          {
+            "nom": "Malvin PIVETEAU",
+            "role": "Foot à 8 · entraîneur adjoint",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "École de foot",
+        "membres": [
+          {
+            "nom": "Mathis MABIT",
+            "role": "Responsable technique jeunes (BMF)",
+            "niveau": 0,
+            "tel": "07 71 86 44 48"
+          },
+          {
+            "nom": "Jean-François MARTIN",
+            "role": "Coordinateur technique jeunes (BEF)",
+            "niveau": 1,
+            "tel": "06 12 16 75 06"
+          },
+          {
+            "nom": "Milan LECLAIR",
+            "role": "Apprenti (BPJEPS)",
+            "niveau": 1,
+            "tel": "06 49 57 67 64"
+          },
+          {
+            "nom": "Mathis MABIT",
+            "role": "U6/U7 · référent technique",
+            "tel": "07 71 86 44 48"
+          },
+          {
+            "nom": "Charlène DENIEUL",
+            "role": "U6/U7 · référente administrative",
+            "tel": "07 78 15 42 32"
+          },
+          {
+            "nom": "Milan LECLAIR",
+            "role": "U8/U9 · référent technique",
+            "tel": "06 49 57 67 64"
+          },
+          {
+            "nom": "Charlène DENIEUL",
+            "role": "U8/U9 · référente administrative",
+            "tel": "07 78 15 42 32"
+          },
+          {
+            "nom": "Milan LECLAIR",
+            "role": "U10/U11 · référent technique",
+            "tel": "06 49 57 67 64"
+          },
+          {
+            "nom": "Audrey DOUSSAIN",
+            "role": "U10/U11 · référente administrative",
+            "tel": "06 37 96 58 85"
+          },
+          {
+            "nom": "Mathis MABIT",
+            "role": "U12/U13 · référent technique et administratif",
+            "tel": "07 71 86 44 48"
           }
         ]
       },
@@ -446,281 +701,6 @@
           {
             "nom": "Dimitri BRAMIN",
             "role": "Arbitre",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Séniors",
-        "membres": [
-          {
-            "nom": "Thibaud MOUCHET",
-            "role": "Séniors A · responsable Séniors et coach",
-            "niveau": 0,
-            "tel": "06 67 62 78 09"
-          },
-          {
-            "nom": "Ronan BLAIN",
-            "role": "Séniors A",
-            "tel": ""
-          },
-          {
-            "nom": "Mickaël RIVAUD",
-            "role": "Séniors A · dirigeant",
-            "tel": ""
-          },
-          {
-            "nom": "Jérome",
-            "role": "Séniors B",
-            "tel": ""
-          },
-          {
-            "nom": "Lilian CHEREL",
-            "role": "Séniors B · dirigeant",
-            "tel": ""
-          },
-          {
-            "nom": "Romain MOCQUET",
-            "role": "Séniors B · dirigeant",
-            "tel": ""
-          },
-          {
-            "nom": "Didier TINTAUD",
-            "role": "Séniors B · coach",
-            "tel": ""
-          },
-          {
-            "nom": "Geoffrey BABIN",
-            "role": "Séniors C",
-            "tel": ""
-          },
-          {
-            "nom": "Julien GRELIER",
-            "role": "Loisirs · responsable",
-            "tel": ""
-          },
-          {
-            "nom": "Fabien GROLLEAU",
-            "role": "Féminines · responsable et coach",
-            "tel": "06 35 20 97 60"
-          },
-          {
-            "nom": "Temes LATOUCHE",
-            "role": "Féminines · coach adjoint",
-            "tel": ""
-          },
-          {
-            "nom": "Jonathan LOISEAU",
-            "role": "Féminines · dirigeant",
-            "tel": ""
-          },
-          {
-            "nom": "Manon DENOUE",
-            "role": "Féminines · dirigeante",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Jeunes — direction technique",
-        "membres": [
-          {
-            "nom": "Jean-François MARTIN",
-            "role": "Responsable technique jeunes",
-            "niveau": 0,
-            "tel": "06 12 16 75 06"
-          },
-          {
-            "nom": "Mathis MABIT",
-            "role": "Stagiaire BPJEPS APT",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Foot à 11",
-        "membres": [
-          {
-            "nom": "Hélène BOISSEAU",
-            "role": "Responsable administrative",
-            "niveau": 0,
-            "tel": "06 30 92 38 28"
-          },
-          {
-            "nom": "Frédéric BELOIN",
-            "role": "Responsable Herbergement",
-            "niveau": 0,
-            "tel": "06 22 62 24 05"
-          },
-          {
-            "nom": "Yohan GUILLOTON",
-            "role": "Responsable technique",
-            "niveau": 0,
-            "tel": ""
-          },
-          {
-            "nom": "Cyril DELACOUR",
-            "role": "U18 A",
-            "tel": ""
-          },
-          {
-            "nom": "Jean-Michel SOULARD",
-            "role": "U18 A",
-            "tel": ""
-          },
-          {
-            "nom": "Martin CLOCHARD",
-            "role": "U18 B",
-            "tel": ""
-          },
-          {
-            "nom": "Manoël GALLOT",
-            "role": "U18 B",
-            "tel": ""
-          },
-          {
-            "nom": "Temes LATOUCHE",
-            "role": "U18 B",
-            "tel": ""
-          },
-          {
-            "nom": "Thibaud VERDON",
-            "role": "Responsable technique · U15 A",
-            "tel": "06 10 56 13 83"
-          },
-          {
-            "nom": "Geoffrey BABIN",
-            "role": "U15 A",
-            "tel": ""
-          },
-          {
-            "nom": "David PRIOUL",
-            "role": "U15 B",
-            "tel": ""
-          },
-          {
-            "nom": "Emmanuel CLEMENT",
-            "role": "U15 B",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Foot à 8",
-        "membres": [
-          {
-            "nom": "Sébastien BROHON",
-            "role": "U13 garçons",
-            "tel": ""
-          },
-          {
-            "nom": "Emmanuel CLEMENT",
-            "role": "U13 garçons",
-            "tel": ""
-          },
-          {
-            "nom": "Benoit PAVAGEAU",
-            "role": "U13 garçons",
-            "tel": ""
-          },
-          {
-            "nom": "Sébastien DAHERON",
-            "role": "U13 féminines",
-            "tel": "06 22 04 51 37"
-          },
-          {
-            "nom": "Lisa GUILLOTON",
-            "role": "U13 féminines",
-            "tel": ""
-          },
-          {
-            "nom": "Basile POTIER",
-            "role": "U10/U11",
-            "tel": ""
-          },
-          {
-            "nom": "Romain DENIEUL",
-            "role": "U10/U11",
-            "tel": ""
-          },
-          {
-            "nom": "Benoit PORTIER",
-            "role": "U10/U11",
-            "tel": ""
-          },
-          {
-            "nom": "Stéphane COUILLAUD",
-            "role": "U10/U11",
-            "tel": ""
-          },
-          {
-            "nom": "Anthony MOINARD",
-            "role": "U10/U11",
-            "tel": ""
-          },
-          {
-            "nom": "Éric PETIOT",
-            "role": "U10/U11",
-            "tel": ""
-          },
-          {
-            "nom": "Clovis BOUTET",
-            "role": "U10/U11",
-            "tel": ""
-          }
-        ]
-      },
-      {
-        "titre": "Foot à 5 et à 3",
-        "membres": [
-          {
-            "nom": "Mathis MABIT",
-            "role": "U8/U9",
-            "tel": ""
-          },
-          {
-            "nom": "Lorenzo BROHON",
-            "role": "U8/U9",
-            "tel": ""
-          },
-          {
-            "nom": "Nathan DENIS",
-            "role": "U8/U9",
-            "tel": ""
-          },
-          {
-            "nom": "Maxime MACE",
-            "role": "U8/U9",
-            "tel": ""
-          },
-          {
-            "nom": "Julien MINGUET",
-            "role": "U8/U9",
-            "tel": ""
-          },
-          {
-            "nom": "Mathis MABIT",
-            "role": "U6/U7",
-            "tel": ""
-          },
-          {
-            "nom": "Romain DENIEUL",
-            "role": "U6/U7",
-            "tel": ""
-          },
-          {
-            "nom": "Pauline SIMONNEAU",
-            "role": "U6/U7",
-            "tel": ""
-          },
-          {
-            "nom": "Laurie GAUTHIER",
-            "role": "U6/U7",
-            "tel": ""
-          },
-          {
-            "nom": "Manon DENOUE",
-            "role": "U6/U7",
             "tel": ""
           }
         ]

@@ -19,6 +19,12 @@
 <div id="v-profil" class="card profil" hidden><span class="av xl" id="p-av"></span><div><h3 id="p-nom">Mon profil</h3><ul class="roles" id="p-roles"></ul>
 <div class="row"><label class="btn" for="i-photo">Changer ma photo</label><input type="file" id="i-photo" accept="image/*" hidden><button type="button" class="lnk" id="b-suppr" hidden>Supprimer ma photo</button></div>
 <p class="muted small">La photo est recadrée en carré et réduite automatiquement avant l'envoi.</p></div></div>
+<div id="v-agenda" class="card" hidden><h3>Agenda : les affiches</h3><p class="muted small">Les affiches apparaissent sur la page d'accueil, dans « La vie du club », jusqu'au jour de l'événement inclus. Vous pouvez en choisir plusieurs d'un coup (même titre et même date).</p>
+<form id="f-affiche" class="form"><label>Titre de l'événement<input name="titre" required minlength="2" maxlength="80" placeholder="Ex. : Loto du club"></label>
+<label>Date de l'événement<input type="date" name="date" required></label>
+<label>Affiche(s)<input type="file" name="fichiers" accept="image/*" multiple required></label>
+<div class="row"><button class="btn" type="submit">Publier</button></div></form>
+<h4>Affiches publiées</h4><ul class="adm aff-liste" id="aff-liste"></ul></div>
 <div id="v-admin" class="card" hidden><h3>Administration</h3><h4>Demandes à valider</h4><ul class="adm" id="adm-attente"></ul><h4>Comptes validés</h4><ul class="adm" id="adm-valides"></ul></div>
 </section>
 <div id="membres-data" hidden data-json="{{ membres_json }}"></div>

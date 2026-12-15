@@ -167,3 +167,15 @@ def test_pas_de_debordement_horizontal(dist):
     # (un léger décalage dans un bloc overflow:hidden, comme le filigrane de l'accueil, reste permis)
     assert not re.search(r"(left|right)\s*:\s*-(\d+vmax|\d{2,}vw)", css), "décalage hors écran : utiliser left:50%;width:100vw;transform:translateX(-50%)"
     assert "main{overflow-x:clip}" in css.replace(" ", "")
+
+
+def test_agenda_affiches(dist):
+    """Agenda : bloc présent sur l'accueil, formulaire réservé aux admins, écriture admin seulement côté base."""
+    html = (dist / "index.html").read_text(encoding="utf-8")
+    assert 'id="agenda"' in html and "assets/agenda.js" in html
+    assert 'id="f-affiche"' in (dist / "compte.html").read_text(encoding="utf-8")
+    sql = (ROOT / "supabase" / "agenda.sql").read_text(encoding="utf-8")
+    assert "alter table public.affiches enable row level security" in sql
+    for regle in ("affiches: ajout admin", "affiches: modification admin", "affiches: suppression admin", "affiches: depot admin"):
+        bloc = sql.split(f'"{regle}"')[-1].split(";")[0]
+        assert "public.est_admin()" in bloc, regle

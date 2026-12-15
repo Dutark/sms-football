@@ -1,5 +1,6 @@
 // Agenda de l'accueil : affiches des événements à venir, publiées par les admins (supabase/agenda.sql).
 // Une affiche reste visible jusqu'au jour de l'événement inclus. Un clic l'ouvre en grand.
+// Les affiches de même titre et même date forment un seul événement (ex. recto et verso).
 (function () {
   'use strict';
   function meta(n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : ''; }
@@ -33,7 +34,7 @@
   }
 
   // Visionneuse plein écran
-  var liste = [], courant = 0, dlg = null;
+  var evenements = [], liste = [], courant = 0, dlg = null;
   function visionneuse() {
     dlg = el('dialog', 'ag-dlg');
     dlg.setAttribute('aria-label', 'Affiche en grand');
@@ -56,44 +57,70 @@
     zone.textContent = ''; zone.appendChild(image(a));
     cap.textContent = '';
     cap.appendChild(el('b', '', a.titre));
-    cap.appendChild(el('span', '', dateLongue(a.date_evenement) + ' · ' + dans(a.date_evenement)));
+    cap.appendChild(el('span', '', dateLongue(a.date_evenement) + ' · ' + dans(a.date_evenement) + (liste.length > 1 ? ' · affiche ' + (courant + 1) + '/' + liste.length : '')));
     dlg.querySelectorAll('.ag-nav').forEach(function (b) { b.hidden = liste.length < 2; });
     if (!dlg.open) dlg.showModal();
   }
-  function ouvrir(i) { return function () { if (!dlg) visionneuse(); voir(i); }; }
+  function ouvrir(ev, i) { return function (e) { e.stopPropagation(); liste = ev.affiches; if (!dlg) visionneuse(); voir(i); }; }
 
-  function carte(a, i, une) {
-    var b = el('button', une ? 'ag-une' : 'ag-carte');
-    b.type = 'button';
-    var cadre = el('span', 'ag-cadre');
-    cadre.appendChild(image(a));
-    if (!une) cadre.appendChild(el('span', 'ag-quand', dans(a.date_evenement)));
-    b.appendChild(cadre);
+  // Regroupe les affiches de même date et même titre (casse et espaces ignorés)
+  function regrouper(rows) {
+    var parCle = {}, res = [];
+    rows.forEach(function (a) {
+      var cle = a.date_evenement + '|' + a.titre.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!parCle[cle]) { parCle[cle] = { titre: a.titre.trim(), date_evenement: a.date_evenement, affiches: [] }; res.push(parCle[cle]); }
+      parCle[cle].affiches.push(a);
+    });
+    return res;
+  }
+
+  function carte(ev, une) {
+    var n = ev.affiches.length;
+    var b = el('div', (une ? 'ag-une' : 'ag-carte') + (n > 1 ? ' multi' : ''));
+    var cadres = el('span', 'ag-cadres');
+    // À la une : toutes les affiches côte à côte ; dans la liste : la première, en pile
+    (une ? ev.affiches : ev.affiches.slice(0, 1)).forEach(function (a, i) {
+      var c = el('button', 'ag-cadre'); c.type = 'button';
+      c.setAttribute('aria-label', 'Voir l\'affiche ' + (n > 1 ? (i + 1) + ' sur ' + n + ' ' : '') + 'en grand : ' + ev.titre);
+      c.appendChild(image(a));
+      c.onclick = ouvrir(ev, i);
+      cadres.appendChild(c);
+    });
+    if (!une) {
+      cadres.appendChild(el('span', 'ag-quand', dans(ev.date_evenement)));
+      if (n > 1) cadres.appendChild(el('span', 'ag-nb', n + ' affiches'));
+    }
+    b.appendChild(cadres);
     var txt = el('span', 'ag-txt');
     if (une) txt.appendChild(el('small', '', 'Prochain événement'));
-    txt.appendChild(el('b', '', a.titre));
-    txt.appendChild(el('span', 'ag-date', dateLongue(a.date_evenement)));
-    if (une) { txt.appendChild(el('span', 'ag-compte', dans(a.date_evenement))); txt.appendChild(el('span', 'ag-voir', 'Voir l\'affiche en grand →')); }
+    txt.appendChild(el('b', '', ev.titre));
+    txt.appendChild(el('span', 'ag-date', dateLongue(ev.date_evenement)));
+    if (une) {
+      txt.appendChild(el('span', 'ag-compte', dans(ev.date_evenement)));
+      var voirTout = el('button', 'ag-voir', n > 1 ? 'Voir les ' + n + ' affiches en grand →' : 'Voir l\'affiche en grand →');
+      voirTout.type = 'button'; voirTout.onclick = ouvrir(ev, 0);
+      txt.appendChild(voirTout);
+    }
     b.appendChild(txt);
-    b.onclick = ouvrir(i);
+    b.onclick = ouvrir(ev, 0);
     return b;
   }
 
   fetch(url + '/rest/v1/affiches?select=titre,date_evenement,path,largeur,hauteur&date_evenement=gte.' + auj + '&order=date_evenement.asc,created_at.asc', { headers: { apikey: key } })
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (rows) {
-      liste = Array.isArray(rows) ? rows : [];
-      if (!liste.length) return;
+      evenements = regrouper(Array.isArray(rows) ? rows : []);
+      if (!evenements.length) return;
       root.textContent = '';
       var h = el('div', 'ag-h');
       h.appendChild(el('h3', '', 'À l\'affiche'));
-      h.appendChild(el('span', '', liste.length > 1 ? liste.length + ' événements à venir' : '1 événement à venir'));
+      h.appendChild(el('span', '', evenements.length > 1 ? evenements.length + ' événements à venir' : '1 événement à venir'));
       root.appendChild(h);
-      if (liste.length === 1) {
-        root.appendChild(carte(liste[0], 0, true));
+      if (evenements.length === 1) {
+        root.appendChild(carte(evenements[0], true));
       } else {
         var rail = el('div', 'ag-rail');
-        liste.forEach(function (a, i) { rail.appendChild(carte(a, i, false)); });
+        evenements.forEach(function (ev) { rail.appendChild(carte(ev, false)); });
         root.appendChild(rail);
       }
       root.hidden = false;

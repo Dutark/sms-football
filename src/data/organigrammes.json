@@ -400,6 +400,7 @@
           {
             "nom": "Sébastien BOISSEAU",
             "role": "Référent arbitrage",
+            "niveau": 0,
             "tel": ""
           },
           {
@@ -430,6 +431,7 @@
           {
             "nom": "Thibaud MOUCHET",
             "role": "Séniors A · responsable Séniors et coach",
+            "niveau": 0,
             "tel": "06 67 62 78 09"
           },
           {
@@ -500,6 +502,7 @@
           {
             "nom": "Jean-François MARTIN",
             "role": "Responsable technique jeunes",
+            "niveau": 0,
             "tel": "06 12 16 75 06"
           },
           {
@@ -515,16 +518,19 @@
           {
             "nom": "Hélène BOISSEAU",
             "role": "Responsable administrative",
+            "niveau": 0,
             "tel": "06 30 92 38 28"
           },
           {
             "nom": "Frédéric BELOIN",
             "role": "Responsable Herbergement",
+            "niveau": 0,
             "tel": "06 22 62 24 05"
           },
           {
             "nom": "Yohan GUILLOTON",
             "role": "Responsable technique",
+            "niveau": 0,
             "tel": ""
           },
           {

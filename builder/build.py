@@ -56,6 +56,44 @@ def collect_membres(data):
     return dict(sorted(membres.items(), key=lambda kv: kv[0]))
 
 
+NIVEAUX = {"Président": 0, "Responsable": 0, "Vice-président": 1}
+BRANCHE = re.compile(r"^(U\d|Séniors|Loisirs|Féminines)")
+
+
+def arbre(groupe):
+    """Organise un groupe en arbre : têtes par niveau (en haut), puis branches.
+
+    Niveau : champ « niveau » du membre, sinon déduit du rôle (Président, Responsable…).
+    Branche : partie avant « · » du rôle (« U18 A · dirigeant ») ou rôle d'équipe (« U8/U9 »).
+    """
+    niveaux, reste = {}, []
+    for p in groupe["membres"]:
+        n = p.get("niveau", NIVEAUX.get(p.get("role", "")))
+        if n is None:
+            reste.append(p)
+        else:
+            niveaux.setdefault(n, []).append(p)
+    branches = {}
+    for p in reste:
+        role = p.get("role", "")
+        if " · " in role:
+            titre, sous = role.split(" · ", 1)
+            if not BRANCHE.match(titre) and BRANCHE.match(sous):  # « Responsable technique · U15 A »
+                titre, sous = sous, titre
+        elif BRANCHE.match(role):
+            titre, sous = role, ""
+        else:
+            titre, sous = "", role
+        branches.setdefault(titre, []).append({**p, "role": sous[:1].upper() + sous[1:]})
+    if len(branches) > 1 and "" in branches:
+        branches["Autres"] = branches.pop("")
+    lst = [{"titre": t, "membres": m} for t, m in branches.items()]
+    for b in lst:  # rôle identique pour tous : inutile de le répéter sur chaque carte
+        if len(b["membres"]) > 1 and len({m["role"] for m in b["membres"]}) == 1:
+            b["membres"] = [{**m, "role": ""} for m in b["membres"]]
+    return {"tetes": [niveaux[k] for k in sorted(niveaux)], "branches": lst}
+
+
 def scorenco_equipes(data):
     """Équipe Score'n'co (team_id) -> nom affiché et page du site, pour le bloc des matchs."""
     carte = {tid: {"nom": nom, "href": ""} for tid, nom in data["club"]["scorenco_noms"].items()}
@@ -91,6 +129,7 @@ def build():
     env.loader.searchpath.append(str(SRC / "templates"))
     env.filters["slug"] = slug
     env.filters["initiales"] = initiales
+    env.filters["arbre"] = arbre
     # JSON placé dans un attribut data-json : l'échappement automatique de Jinja suffit
     data["membres_json"] = json.dumps(collect_membres(data), ensure_ascii=False)
     data["scorenco_json"] = json.dumps(scorenco_equipes(data), ensure_ascii=False)

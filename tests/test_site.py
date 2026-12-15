@@ -6,7 +6,7 @@ import pytest
 
 import json
 
-from builder.build import ROOT, SRC, build, collect_membres, load_data, scorenco_equipes, slug
+from builder.build import ROOT, SRC, arbre, build, collect_membres, load_data, scorenco_equipes, slug
 
 DIST = None
 
@@ -88,3 +88,23 @@ def test_correspondance_scorenco():
     assert carte["20721"] == {"nom": "Séniors A", "href": "equipe-seniors-a.html"}
     for cle in ("scorenco_api_semaine", "scorenco_api_classement"):
         assert d["club"][cle].startswith("https://cache.scorenco.com/"), cle
+
+
+def test_arbre_organigramme():
+    """Organigramme en arbre : responsables en haut, membres rangés par équipe, personne perdu."""
+    g = {"titre": "Foot à 11", "membres": [
+        {"nom": "A", "role": "Responsable", "tel": ""},
+        {"nom": "B", "role": "U18 A", "tel": ""},
+        {"nom": "C", "role": "Responsable technique · U15 A", "tel": ""},
+        {"nom": "D", "role": "Séniors A · dirigeant", "tel": ""},
+    ]}
+    a = arbre(g)
+    assert [p["nom"] for p in a["tetes"][0]] == ["A"]
+    assert {b["titre"]: [m["nom"] for m in b["membres"]] for b in a["branches"]} == {
+        "U18 A": ["B"], "U15 A": ["C"], "Séniors A": ["D"]}
+    for k, o in load_data()["organigrammes"].items():
+        if k != "saison":
+            for grp in o["groupes"]:
+                t = arbre(grp)
+                n = sum(map(len, t["tetes"])) + sum(len(b["membres"]) for b in t["branches"])
+                assert n == len(grp["membres"]), grp["titre"]

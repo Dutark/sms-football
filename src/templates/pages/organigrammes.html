@@ -1,7 +1,13 @@
-{% extends "base.html" %}{% from "partials/avatar.html" import avatar %}{% block content %}<div class="wrap">
+{% extends "base.html" %}{% from "partials/avatar.html" import avatar %}
+{% macro carte(p, taille, resp=false) %}<div class="pc{% if resp %} resp{% endif %}">{{ avatar(p.nom, taille) }}<b>{{ p.nom }}</b>{% if p.get('role') %}<span>{{ p.role }}</span>{% endif %}{% if p.get('tel') %}<a class="tel" href="tel:{{ p.tel|replace(' ','') }}">{{ p.tel }}</a>{% endif %}</div>{% endmacro %}
+{% block content %}<div class="wrap">
 <header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Le club</p><h1>Organigrammes</h1><p>Le club de la SMS remercie tous les bénévoles qui œuvrent chaque jour à son bon fonctionnement. Saison {{ organigrammes.saison }}.</p></header>
 <p class="tip">Vous êtes membre du club ? <a href="compte.html">Créez votre compte</a> pour ajouter votre photo.</p>
 {% for k, o in organigrammes.items() if k != 'saison' %}<section id="{{ k }}" class="sec">{% with sh_titre=o.titre, sh_lien=("assets/img/" ~ o.image) if o.get('image') else "", sh_texte="Image d'origine" %}{% include "partials/sh.html" %}{% endwith %}
-{% for g in o.groupes %}<div class="tg"><h3>{{ g.titre }} <small>{{ g.membres|length }}</small></h3><div class="trombi">
-{% for p in g.membres %}<div class="pc{% if p.role == 'Responsable' %} resp{% endif %}">{{ avatar(p.nom, "lg") }}<b>{{ p.nom }}</b>{% if p.role and p.role != 'Responsable' %}<span>{{ p.role }}</span>{% endif %}{% if p.tel %}<a class="tel" href="tel:{{ p.tel|replace(' ','') }}">{{ p.tel }}</a>{% endif %}</div>{% endfor %}
-</div></div>{% endfor %}</section>{% endfor %}</div>{% endblock %}
+{% for g in o.groupes %}{% set a = g|arbre %}<div class="org">
+<h3 class="org-t">{{ g.titre }} <small>{{ g.membres|length }}</small></h3>
+{% for niveau in a.tetes %}<span class="fl" aria-hidden="true"></span><div class="tier">{% for p in niveau %}{{ carte(p, "lg", true) }}{% endfor %}</div>{% endfor %}
+{% if a.branches %}{% set seule = a.branches|length == 1 and not a.branches[0].titre %}<span class="fl{% if not seule %} bus{% endif %}" aria-hidden="true"></span>
+{% if seule %}<div class="trombi">{% for p in a.branches[0].membres %}{{ carte(p, "md") }}{% endfor %}</div>
+{% else %}<div class="brs">{% for b in a.branches %}<div class="br"><h4>{{ b.titre }}</h4><ul class="people">{% for p in b.membres %}<li>{{ avatar(p.nom) }}<span class="who"><span class="n">{{ p.nom }}</span>{% if p.role %}<span class="r">{{ p.role }}</span>{% endif %}{% if p.get('tel') %}<a class="tel" href="tel:{{ p.tel|replace(' ','') }}">{{ p.tel }}</a>{% endif %}</span></li>{% endfor %}</ul></div>{% endfor %}</div>{% endif %}{% endif %}
+</div>{% endfor %}</section>{% endfor %}</div>{% endblock %}

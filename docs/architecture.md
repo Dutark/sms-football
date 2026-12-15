@@ -50,3 +50,10 @@ sms-football/
 ## Dépendances
 
 `requirements.txt` est généré (`pip-compile --generate-hashes requirements.in`) et installé avec `--require-hashes --only-binary :all:` : aucune version flottante, aucun script de build exécuté.
+
+## Matchs de la semaine (Score'n'co)
+
+Le bloc de l'accueil est rendu par `src/assets/js/matchs.js`, qui lit les matchs du club (`scorenco_club_id`) sur le cache public de Score'n'co (`scorenco_api_semaine` dans `club.json`) et les affiche avec le style du site. `?semaine=-1` dans l'adresse ouvre la semaine dernière.
+
+- **Correspondance des équipes** : chaque équipe de `equipes.json` liste ses identifiants Score'n'co dans `scorenco` (la carte du match renvoie alors vers sa page) ; les équipes sans page ont un nom dans `club.json → scorenco_noms`. Pour trouver un identifiant : ouvrir l'URL de l'API sur une période large et lire `teams[].team_id` / `name_in_club`.
+- **API non officielle** : l'adresse contient un code interne de Score'n'co qui peut changer. En cas d'échec, le bloc affiche automatiquement le widget officiel (`semaine_widget`). Pour réparer : ouvrir `https://widgets.scorenco.com/week-events/39059`, chercher dans ses scripts `cache/30/getweekevents/…` et reporter le nouveau chemin dans `club.json`.

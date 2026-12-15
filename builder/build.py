@@ -56,6 +56,15 @@ def collect_membres(data):
     return dict(sorted(membres.items(), key=lambda kv: kv[0]))
 
 
+def scorenco_equipes(data):
+    """Équipe Score'n'co (team_id) -> nom affiché et page du site, pour le bloc des matchs."""
+    carte = {tid: {"nom": nom, "href": ""} for tid, nom in data["club"]["scorenco_noms"].items()}
+    for t in data["equipes"]:
+        for tid in t["scorenco"]:
+            carte[str(tid)] = {"nom": t["nom"], "href": f'equipe-{t["slug"]}.html'}
+    return carte
+
+
 def load_data():
     def read(name):
         return json.loads((SRC / "data" / f"{name}.json").read_text(encoding="utf-8"))
@@ -84,6 +93,7 @@ def build():
     env.filters["initiales"] = initiales
     # JSON placé dans un attribut data-json : l'échappement automatique de Jinja suffit
     data["membres_json"] = json.dumps(collect_membres(data), ensure_ascii=False)
+    data["scorenco_json"] = json.dumps(scorenco_equipes(data), ensure_ascii=False)
     if DIST.exists():
         shutil.rmtree(DIST)
     (DIST / "assets").mkdir(parents=True)

@@ -7,7 +7,9 @@
 
 <section class="wrap mc" id="matchs"><div class="mc-box">
 {% with sh_titre="Les matchs de la semaine", sh_lien=club.scorenco, sh_texte="+ de résultats" %}{% include "partials/sh.html" %}{% endwith %}
-<div class="mc-grid"><div><div class="frame"><iframe src="{{ club.semaine_widget }}" title="Matchs de la semaine" loading="lazy" height="460"></iframe></div>
+<div class="mc-grid"><div><div class="mw" id="matchs-app" data-api="{{ club.scorenco_api_semaine }}" data-club="{{ club.scorenco_club_id }}" data-equipes="{{ scorenco_json }}" data-secours="{{ club.semaine_widget }}">
+<p class="mw-msg">Chargement des matchs…</p>
+<noscript><div class="frame"><iframe src="{{ club.semaine_widget }}" title="Matchs de la semaine" height="460"></iframe></div></noscript></div>
 <p class="note">Données fournies par <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>.</p></div>
 <aside class="mc-side"><h3>Classements</h3><ul>{% for t in (equipes|selectattr('widget')|list)[:8] %}<li><a href="equipe-{{ t.slug }}.html"><span>{{ t.nom }}</span>{% if t.niveau %}<em>{{ t.niveau }}</em>{% endif %}</a></li>{% endfor %}</ul>
 <a class="more" href="equipes.html">Toutes les équipes</a></aside></div></div></section>
@@ -32,3 +34,4 @@
 <section class="partners"><div class="wrap sec">{% with sh_titre="Merci à nos partenaires", sh_lien="sponsors.html", sh_texte="+ de partenaires" %}{% include "partials/sh.html" %}{% endwith %}
 {% include "partials/sponsors_strip.html" %}</div></section>
 {% endblock %}
+{% block scripts %}<script src="assets/matchs.js"></script>{% endblock %}

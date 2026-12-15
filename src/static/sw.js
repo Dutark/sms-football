@@ -18,7 +18,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(fetch(req).then(function (rep) {
-    if (rep.ok) { var copie = rep.clone(); caches.open(CACHE).then(function (c) { return c.put(req, copie); }); }
+    if (rep.ok) { var copie = rep.clone(); void caches.open(CACHE).then(function (c) { return c.put(req, copie); }); }
     return rep;
   }).catch(function () {
     return caches.match(req).then(function (r) { return r || caches.match('pronostics.html'); });

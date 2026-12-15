@@ -133,6 +133,8 @@ def build():
     # JSON placé dans un attribut data-json : l'échappement automatique de Jinja suffit
     data["membres_json"] = json.dumps(collect_membres(data), ensure_ascii=False)
     data["scorenco_json"] = json.dumps(scorenco_equipes(data), ensure_ascii=False)
+    # Notre club + les clubs de groupement (féminines) dont les matchs sont lus avec les nôtres
+    data["scorenco_clubs"] = ",".join(map(str, [data["club"]["scorenco_club_id"], *data["club"].get("scorenco_clubs_associes", [])]))
     if DIST.exists():
         shutil.rmtree(DIST)
     (DIST / "assets").mkdir(parents=True)

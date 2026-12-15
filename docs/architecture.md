@@ -68,3 +68,9 @@ Chaque groupe est affiché du haut vers le bas, avec des flèches : le titre du 
 - **Groupe sans équipe :** les membres sont affichés en grille sous les responsables.
 
 Pour placer quelqu'un en tête d'un groupe, il suffit d'ajouter `"niveau": 0` à sa fiche.
+
+## Clubs de groupement (féminines)
+
+Sur Score'n'co, les équipes féminines (Séniors F, U18 F, U15 F, U13 F) appartiennent au club du groupement **GF Chauchecop-St Denis-Herbergement**, et non au club SMS. Ce club est listé dans `scorenco_clubs_associes` (`club.json`).
+
+Le site lit les matchs de notre club et ceux de ce club de groupement, puis les fusionne sans doublon. Pour relier une équipe du groupement à une page du site, on met son `team_id` dans `scorenco` (`equipes.json`), par exemple 5175818 pour les Séniors F.

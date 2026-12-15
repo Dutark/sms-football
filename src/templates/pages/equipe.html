@@ -3,7 +3,7 @@
 <h1>{{ equipe.nom }}{% if equipe.niveau %} <span class="lvl">{{ equipe.niveau }}</span>{% endif %}</h1></header>
 <div class="split"><section>
 {% if equipe.scorenco %}{% with sh_titre="Matchs de la saison", sh_lien=club.scorenco, sh_texte="Score'n'co" %}{% include "partials/sh.html" %}{% endwith %}
-<div class="mw" id="equipe-matchs" data-api="{{ club.scorenco_api_semaine }}" data-club="{{ club.scorenco_club_id }}" data-equipes="{{ scorenco_json }}" data-ids="{{ equipe.scorenco|join(',') }}" data-scorenco="{{ club.scorenco }}">
+<div class="mw" id="equipe-matchs" data-api="{{ club.scorenco_api_semaine }}" data-club="{{ scorenco_clubs }}" data-equipes="{{ scorenco_json }}" data-ids="{{ equipe.scorenco|join(',') }}" data-scorenco="{{ club.scorenco }}">
 <p class="mw-msg">Chargement des matchs…</p><noscript><p class="mw-msg">Activez JavaScript pour voir les matchs, ou consultez <a href="{{ club.scorenco }}">Score'n'co</a>.</p></noscript></div>
 <p class="note">Données fournies par <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>.</p>{% endif %}
 {% if equipe.scorenco %}<div class="sec-in">{% with sh_titre="Classement", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}

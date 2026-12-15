@@ -27,15 +27,26 @@
   function jourDe(dateStr) { return new Date(dateStr + 'T12:00:00'); }
   function quand(e) { return e.time || e.date; }
 
+  // Matchs de tous les clubs de data-club (notre club et les groupements), sans doublon
   function charger(root, debut, fin) {
-    var url = root.dataset.api + '?clubId=' + encodeURIComponent(root.dataset.club) + '&startDate=' + iso(debut) + '&endDate=' + iso(fin);
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (d) {
-      var liste = d && d.competitions_event_detail_by_club_id_between_dates;
-      if (!Array.isArray(liste)) throw new Error('format inattendu');
-      return liste.filter(function (e) { return Array.isArray(e.teams) && e.teams.length; });
+    var clubs = String(root.dataset.club).split(',');
+    return Promise.all(clubs.map(function (club) {
+      var url = root.dataset.api + '?clubId=' + encodeURIComponent(club) + '&startDate=' + iso(debut) + '&endDate=' + iso(fin);
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        var liste = d && d.competitions_event_detail_by_club_id_between_dates;
+        if (!Array.isArray(liste)) throw new Error('format inattendu');
+        return liste;
+      });
+    })).then(function (listes) {
+      var vus = {};
+      return [].concat.apply([], listes).filter(function (e) {
+        if (!Array.isArray(e.teams) || !e.teams.length || vus[e.id]) return false;
+        vus[e.id] = true;
+        return true;
+      });
     });
   }
 

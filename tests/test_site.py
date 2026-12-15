@@ -108,3 +108,13 @@ def test_arbre_organigramme():
                 t = arbre(grp)
                 n = sum(map(len, t["tetes"])) + sum(len(b["membres"]) for b in t["branches"])
                 assert n == len(grp["membres"]), grp["titre"]
+
+
+def test_clubs_groupement():
+    """Les clubs de groupement sont des identifiants Score'n'co et apparaissent dans les pages de matchs."""
+    club = load_data()["club"]
+    assert all(isinstance(c, int) for c in club.get("scorenco_clubs_associes", []))
+    build()
+    html = (ROOT / "dist" / "equipe-seniors-f.html").read_text(encoding="utf-8")
+    attendu = ",".join(map(str, [club["scorenco_club_id"], *club.get("scorenco_clubs_associes", [])]))
+    assert f'data-club="{attendu}"' in html

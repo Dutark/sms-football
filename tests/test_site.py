@@ -18,7 +18,7 @@ def dist():
 
 def test_toutes_les_pages_existent(dist):
     data = load_data()
-    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "404"}
+    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "404"}
     attendues |= {f'equipe-{t["slug"]}' for t in data["equipes"]}
     assert attendues <= {p.stem for p in dist.glob("*.html")}
 
@@ -118,3 +118,30 @@ def test_clubs_groupement():
     html = (ROOT / "dist" / "equipe-seniors-f.html").read_text(encoding="utf-8")
     attendu = ",".join(map(str, [club["scorenco_club_id"], *club.get("scorenco_clubs_associes", [])]))
     assert f'data-club="{attendu}"' in html
+
+
+def test_pronos_appli_installable(dist):
+    """Appli Pronos : manifeste valide avec ses icônes, service worker à la racine, page reliée au manifeste."""
+    manifeste = json.loads((dist / "manifest.webmanifest").read_text(encoding="utf-8"))
+    assert (dist / manifeste["start_url"]).exists()
+    for icone in manifeste["icons"]:
+        assert (dist / icone["src"]).exists(), icone["src"]
+    assert {i["sizes"] for i in manifeste["icons"]} >= {"192x192", "512x512"}
+    assert (dist / "sw.js").exists()
+    html = (dist / "pronostics.html").read_text(encoding="utf-8")
+    assert 'rel="manifest"' in html and "assets/pronos.js" in html
+    club = load_data()["club"]
+    assert f'data-equipe="{club["pronos"]["team_id"]}"' in html
+    assert 'href="pronostics.html"' in (dist / f'equipe-{club["pronos"]["equipe"]}.html').read_text(encoding="utf-8")
+
+
+def test_pronos_securite_sql():
+    """Le jeu repose sur la base : RLS partout, pronostics fermés au coup d'envoi, synchro réservée."""
+    sql = (ROOT / "supabase" / "pronos.sql").read_text(encoding="utf-8")
+    for table in ("pronos_equipes", "pronos_matchs", "pronos_joueurs", "pronostics"):
+        assert f"alter table public.{table:<14} enable row level security" in sql or f"alter table public.{table} enable row level security" in sql, table
+    assert sql.count("public.pronos_ouvert(match_id)") >= 4  # lecture, ajout, modification, retrait
+    assert "coup_envoi > now()" in sql
+    assert "revoke all on function public.pronos_sync() from public, anon" in sql
+    # Les matchs ne sont modifiables que par la synchro : aucune écriture accordée aux visiteurs
+    assert "grant select on public.pronos_equipes, public.pronos_matchs to anon, authenticated;" in sql

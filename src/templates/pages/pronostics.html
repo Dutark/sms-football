@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block head %}<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/img/app-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pronos SMS">{% endblock %}
+{% block content %}<div class="wrap">
+<header class="ph pr-hero"><p class="crumb"><a href="index.html">Accueil</a> / Pronos</p><h1>Pronos <span class="lvl">Séniors A</span></h1>
+<p>Pronostiquez le score de chaque match des Séniors A avant le coup d'envoi et grimpez au classement. Gratuit, pour le plaisir : <b>3 pts</b> pour le score exact, <b>1 pt</b> pour le bon résultat.</p>
+<div class="pr-install" id="pr-install" hidden><button type="button" class="btn" id="b-install">Installer l'appli</button><span id="pr-ios" hidden>Sur iPhone : bouton <b>Partager</b> puis <b>Sur l'écran d'accueil</b>.</span></div></header>
+{% if not (supabase.url and supabase.cle_publique) %}<p class="empty">Le jeu n'est pas encore activé sur ce site.</p>{% else %}
+<div class="pr" id="pronos-app" data-equipe="{{ club.pronos.team_id }}">
+<p class="msg" id="pr-msg" role="status" hidden></p>
+<section id="pr-auth" class="card pr-card" hidden><h3>Pour jouer, connectez-vous</h3><p class="muted small">Un seul compte pour tout le site. Pas encore inscrit ? Créez un compte en 30 secondes.</p>
+<div class="tabs"><button type="button" class="on" data-mode="login">Se connecter</button><button type="button" data-mode="signup">Créer un compte</button></div>
+<form id="f-pr-auth" class="form"><label>E-mail<input type="email" name="email" required autocomplete="email"></label>
+<label>Mot de passe<input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+<div class="row"><button class="btn" type="submit" id="b-pr-auth">Se connecter</button><a class="lnk" href="compte.html">Mot de passe oublié ?</a></div></form></section>
+<section id="pr-pseudo" class="card pr-card" hidden><h3>Choisissez votre pseudo</h3><p class="muted small">C'est le nom affiché dans le classement (2 à 20 caractères).</p>
+<form id="f-pr-pseudo" class="form"><label>Pseudo<input name="pseudo" required minlength="2" maxlength="20" autocomplete="nickname"></label><div class="row"><button class="btn" type="submit">C'est parti</button></div></form></section>
+<div id="pr-moi" class="pr-moi" hidden><div><span class="muted">Joueur</span><b id="pr-pseudo-nom"></b><button type="button" class="lnk pr-edit" id="b-pr-renommer">Modifier mon pseudo</button></div><div><span class="muted">Points</span><b id="pr-points">0</b></div><div><span class="muted">Rang</span><b id="pr-rang">–</b></div><button type="button" class="lnk" id="b-pr-logout">Se déconnecter</button></div>
+<form id="f-pr-renommer" class="card pr-card form" hidden><label>Nouveau pseudo<input name="pseudo" required minlength="2" maxlength="20" autocomplete="nickname"></label>
+<div class="row"><button class="btn" type="submit">Enregistrer</button><button type="button" class="lnk" id="b-pr-renommer-annuler">Annuler</button></div></form>
+<div class="tabs pr-tabs" role="tablist"><button type="button" class="on" data-vue="jouer" role="tab">À jouer</button><button type="button" data-vue="resultats" role="tab">Résultats</button><button type="button" data-vue="classement" role="tab">Classement</button></div>
+<section id="v-jouer" class="pr-vue"><div class="pr-grid" id="pr-avenir"><p class="mw-msg">Chargement…</p></div></section>
+<section id="v-resultats" class="pr-vue" hidden><div class="pr-grid" id="pr-passes"></div></section>
+<section id="v-classement" class="pr-vue" hidden><div class="rk-wrap"><table class="rk pr-rk"><thead><tr><th scope="col">#</th><th scope="col" class="eq">Joueur</th><th scope="col" class="pts">Pts</th><th scope="col">Exacts</th><th scope="col" class="m">Bons</th><th scope="col" class="m">Joués</th></tr></thead><tbody id="pr-classement"></tbody></table></div></section>
+<p class="muted small pr-regle">Les pronostics se ferment au coup d'envoi. Matchs et scores : <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>, mis à jour toutes les 20 minutes. Jeu gratuit, sans mise ni lot.</p>
+</div>{% endif %}</div>{% endblock %}
+{% block scripts %}{% if supabase.url and supabase.cle_publique %}<script src="assets/vendor/supabase.js"></script><script src="assets/pronos.js"></script>{% endif %}{% endblock %}

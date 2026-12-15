@@ -1,4 +1,5 @@
 :root{--red:#e21e22;--red-d:#b3141a;--orange:#f26522;--grad:linear-gradient(100deg,var(--orange),var(--red));--ink:#101114;--ink2:#1a1c21;--ink3:#262930;--mut:#5d6470;--bg:#f3f2f0;--card:#fff;--line:#e2e0dc;--r:4px;
+[hidden]{display:none!important}
 --fd:"Bahnschrift SemiBold Condensed","Bahnschrift Condensed","Bahnschrift","Arial Narrow","Roboto Condensed",sans-serif-condensed,system-ui,sans-serif;--cut:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}
 body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden}

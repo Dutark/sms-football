@@ -74,3 +74,7 @@ Pour placer quelqu'un en tête d'un groupe, il suffit d'ajouter `"niveau": 0` à
 Sur Score'n'co, les équipes féminines (Séniors F, U18 F, U15 F, U13 F) appartiennent au club du groupement **GF Chauchecop-St Denis-Herbergement**, et non au club SMS. Ce club est listé dans `scorenco_clubs_associes` (`club.json`).
 
 Le site lit les matchs de notre club et ceux de ce club de groupement, puis les fusionne sans doublon. Pour relier une équipe du groupement à une page du site, on met son `team_id` dans `scorenco` (`equipes.json`), par exemple 5175818 pour les Séniors F.
+
+## Jeu de pronostics
+
+Voir [pronos.md](pronos.md) : page `pronostics.html` installable comme une appli, avec ses données dans Supabase (`supabase/pronos.sql`). Les fichiers de `src/static/` (manifeste et service worker) sont copiés à la racine du site.

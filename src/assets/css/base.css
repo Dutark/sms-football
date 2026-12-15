@@ -3,6 +3,7 @@
 --fd:"Bahnschrift SemiBold Condensed","Bahnschrift Condensed","Bahnschrift","Arial Narrow","Roboto Condensed",sans-serif-condensed,system-ui,sans-serif;--cut:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}
 body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden}
+main{overflow-x:clip}
 img{max-width:100%;height:auto}a{color:var(--red-d)}:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
 h1,h2,h3,h4{font-family:var(--fd);font-stretch:condensed;font-weight:700;line-height:1;margin:0 0 .5em;text-transform:uppercase;letter-spacing:.01em}

@@ -413,7 +413,7 @@
           },
           {
             "nom": "Ronan BLAIN",
-            "role": "Séniors A",
+            "role": "Séniors A · dirigeant",
             "tel": ""
           },
           {
@@ -428,7 +428,7 @@
           },
           {
             "nom": "Didier TINTAUD",
-            "role": "Séniors B",
+            "role": "Séniors B · dirigeant",
             "tel": ""
           },
           {
@@ -444,11 +444,6 @@
           {
             "nom": "Geoffrey BABIN",
             "role": "Séniors C · coach principal",
-            "tel": ""
-          },
-          {
-            "nom": "Yvan DAVIET",
-            "role": "Séniors C",
             "tel": ""
           },
           {

@@ -31,7 +31,7 @@
         },
         {
           "nom": "Ronan BLAIN",
-          "role": "",
+          "role": "Dirigeant",
           "tel": ""
         },
         {
@@ -64,7 +64,7 @@
         },
         {
           "nom": "Didier TINTAUD",
-          "role": "",
+          "role": "Dirigeant",
           "tel": ""
         },
         {
@@ -98,11 +98,6 @@
         {
           "nom": "Geoffrey BABIN",
           "role": "Coach principal",
-          "tel": ""
-        },
-        {
-          "nom": "Yvan DAVIET",
-          "role": "",
           "tel": ""
         }
       ],

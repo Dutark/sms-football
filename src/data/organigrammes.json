@@ -202,12 +202,37 @@
         "titre": "Communication",
         "membres": [
           {
-            "nom": "Logane CRABEIL",
+            "nom": "Elise LIMOUZIN",
             "role": "Responsable",
-            "tel": "06 78 71 21 09"
+            "tel": ""
+          },
+          {
+            "nom": "Maeva PICORIT",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Juliette LOIZEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Lilou BARREAU",
+            "role": "",
+            "tel": ""
           },
           {
             "nom": "Mylan RICHARD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Tom POTIER",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Hugo DOUILLARD",
             "role": "",
             "tel": ""
           }

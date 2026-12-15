@@ -173,7 +173,7 @@
         .finally(function () { root.removeAttribute('aria-busy'); });
     }
     // ?semaine=-1 dans l'adresse ouvre directement la semaine dernière (lien partageable)
-    var demande = parseInt(new URLSearchParams(location.search).get('semaine'), 10);
+    var demande = Number.parseInt(new URLSearchParams(location.search).get('semaine'), 10);
     aller(Number.isFinite(demande) && Math.abs(demande) <= 52 ? demande : 0);
   }
 

@@ -673,37 +673,6 @@
             "tel": "07 71 86 44 48"
           }
         ]
-      },
-      {
-        "titre": "Arbitrage",
-        "membres": [
-          {
-            "nom": "Sébastien BOISSEAU",
-            "role": "Référent arbitrage",
-            "niveau": 0,
-            "tel": ""
-          },
-          {
-            "nom": "Sébastien BOISSEAU",
-            "role": "Arbitre",
-            "tel": ""
-          },
-          {
-            "nom": "Ethan BOISSEAU",
-            "role": "Arbitre",
-            "tel": ""
-          },
-          {
-            "nom": "Bruno GOURAUD",
-            "role": "Arbitre",
-            "tel": ""
-          },
-          {
-            "nom": "Dimitri BRAMIN",
-            "role": "Arbitre",
-            "tel": ""
-          }
-        ]
       }
     ]
   }

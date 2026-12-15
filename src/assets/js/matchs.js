@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   var TZ = 'Europe/Paris';
-  var LOGO_OK = 'https://media.scorenco.com/';
+  var LOGOS_OK = ['https://media.scorenco.com/', 'https://assets.scorenco.com/'];
+  function logoSur(url) { return typeof url === 'string' && LOGOS_OK.some(function (p) { return url.indexOf(p) === 0; }); }
   var STATUTS = {
     to_come: 'À venir', live: 'En direct', finish: 'Terminé',
     postponed: 'Reporté', withdrawal: 'Forfait', canceled: 'Annulé', cancelled: 'Annulé', unknown: 'Non renseigné'
@@ -48,7 +49,7 @@
     }
     function logo(t) {
       var w = el('span', 'mt-logo');
-      if (typeof t.logo === 'string' && t.logo.indexOf(LOGO_OK) === 0) {
+      if (logoSur(t.logo)) {
         var img = new Image(); img.alt = ''; img.loading = 'lazy'; img.src = t.logo; w.appendChild(img);
       } else {
         w.textContent = (t.name_in_competition || '?').trim().charAt(0).toUpperCase();
@@ -203,7 +204,7 @@
     function rendre(liste) {
       var miens = liste.filter(function (e) { return e.teams.some(estNous); });
       root.textContent = '';
-      if (!miens.length) { root.appendChild(el('p', 'mw-msg', 'Aucun match trouvé cette saison sur Score\'n\'co.')); return; }
+      if (!miens.length) { root.appendChild(el('p', 'mw-msg', 'Aucun match trouvé cette saison sur Score\'n\'co.')); return miens; }
 
       var b = { v: 0, n: 0, d: 0, bp: 0, bc: 0 };
       miens.forEach(function (e) {
@@ -228,15 +229,89 @@
       var passes = miens.filter(function (e) { return e.status === 'finish' || e.status === 'withdrawal'; }).sort(tri).reverse();
       grille('Prochains matchs', avenir.slice(0, MAX));
       grille('Derniers résultats', passes.slice(0, MAX));
+      return miens;
+    }
+    var cRoot = document.getElementById('equipe-classement');
+    function indispo(cible, texte) {
+      cible.textContent = '';
+      var p = el('p', 'mw-msg', texte + ' ');
+      var a = el('a', '', 'Voir sur Score\'n\'co'); a.href = root.dataset.scorenco; a.target = '_blank'; a.rel = 'noopener';
+      p.appendChild(a); cible.appendChild(p);
     }
     root.setAttribute('aria-busy', 'true');
-    charger(root, debut, fin).then(rendre).catch(function (err) {
+    charger(root, debut, fin).then(function (liste) {
+      var miens = rendre(liste);
+      if (!cRoot) return;
+      // Identifiant de l'équipe pour la saison en cours, lu sur son match le plus récent
+      var tis = null;
+      miens.slice().sort(function (x, y) { return quand(y).localeCompare(quand(x)); }).some(function (e) {
+        var t = e.teams.filter(estNous)[0];
+        tis = t && t.team_in_season_id;
+        return !!tis;
+      });
+      if (!tis) { indispo(cRoot, 'Pas de classement pour cette équipe cette saison.'); return; }
+      return classement(cRoot, tis).catch(function (err) {
+        console.warn('Classement Score\'n\'co indisponible :', err);
+        classementSecours(cRoot, 'Classement momentanément indisponible.');
+      });
+    }).catch(function (err) {
       console.warn('Score\'n\'co indisponible :', err);
-      root.textContent = '';
-      var p = el('p', 'mw-msg', 'Résultats momentanément indisponibles. ');
-      var a = el('a', '', 'Voir sur Score\'n\'co'); a.href = root.dataset.scorenco; a.target = '_blank'; a.rel = 'noopener';
-      p.appendChild(a); root.appendChild(p);
+      indispo(root, 'Résultats momentanément indisponibles.');
+      if (cRoot) classementSecours(cRoot, 'Classement momentanément indisponible.');
     }).finally(function () { root.removeAttribute('aria-busy'); });
+
+    // En cas d'échec : le widget officiel s'il existe, sinon un message
+    function classementSecours(cible, texte) {
+      if (cible.dataset.secours) {
+        cible.textContent = '';
+        var f = el('div', 'frame'), i = document.createElement('iframe');
+        i.src = cible.dataset.secours; i.title = 'Classement'; i.height = 500; i.loading = 'lazy';
+        f.appendChild(i); cible.appendChild(f);
+      } else {
+        indispo(cible, texte);
+      }
+    }
+  }
+
+  // --- Tableau de classement de la compétition de l'équipe ---
+  function classement(cible, tis) {
+    return fetch(cible.dataset.api + '?teamId=' + encodeURIComponent(tis)).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var t = d && d.teams_team_detail_by_pk && d.teams_team_detail_by_pk[0];
+      var comp = t && t.team_in_season && t.team_in_season.last_competition_with_ranking && t.team_in_season.last_competition_with_ranking[0];
+      if (!comp || !Array.isArray(comp.rankings) || !comp.rankings.length) throw new Error('pas de classement');
+      var lignes = comp.rankings.slice().sort(function (a, b) { return a.rank - b.rank; });
+      cible.textContent = '';
+      cible.appendChild(el('h4', 'mw-day', comp.name.replace(/\s+/g, ' ').replace(/ - \d+$/, '')));
+      var wrap = el('div', 'rk-wrap'), table = el('table', 'rk');
+      var cols = [['#', ''], ['Équipe', 'eq'], ['Pts', 'pts'], ['J', ''], ['G', 'm'], ['N', 'm'], ['P', 'm'], ['BP', 'm'], ['BC', 'm'], ['Diff', ''], ['Forme', 'fo']];
+      var thead = el('thead'), tr = el('tr');
+      cols.forEach(function (c) { var th = el('th', c[1], c[0]); th.scope = 'col'; tr.appendChild(th); });
+      thead.appendChild(tr); table.appendChild(thead);
+      var tbody = el('tbody');
+      lignes.forEach(function (l) {
+        var row = el('tr', l.team_in_season_id === tis ? 'nous' : '');
+        row.appendChild(el('td', 'pos', String(l.rank)));
+        var nom = el('td', 'eq'), lg = el('span', 'mt-logo');
+        if (logoSur(l.logo)) { var img = new Image(); img.alt = ''; img.loading = 'lazy'; img.src = l.logo; lg.appendChild(img); }
+        else lg.textContent = (l.name_in_competition || '?').charAt(0);
+        nom.appendChild(lg); nom.appendChild(el('span', '', l.name_in_competition || '?'));
+        row.appendChild(nom);
+        row.appendChild(el('td', 'pts', String(l.pts)));
+        [l.played, l.win, l.even, l.lost, l.gf, l.ga].forEach(function (v, i) { row.appendChild(el('td', i ? 'm' : '', String(v != null ? v : '–'))); });
+        row.appendChild(el('td', '', (l.gd > 0 ? '+' : '') + (l.gd != null ? l.gd : '–')));
+        var forme = el('td', 'fo');
+        (Array.isArray(l.serie) ? l.serie : []).forEach(function (x) {
+          var r = { 2: 'v', 1: 'n', 0: 'd' }[x];
+          if (r) { var s = el('i', 'f ' + r, { v: 'V', n: 'N', d: 'D' }[r]); s.title = RESULTATS[r]; forme.appendChild(s); }
+        });
+        row.appendChild(forme);
+        tbody.appendChild(row);
+      });
+      table.appendChild(tbody); wrap.appendChild(table); cible.appendChild(wrap);
+    });
   }
 
   var accueilRoot = document.getElementById('matchs-app');

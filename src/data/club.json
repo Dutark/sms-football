@@ -12,5 +12,6 @@
   "scorenco_api_semaine": "https://cache.scorenco.com/api/rest/cache/30/getweekevents/11a5b8b225efdc",
   "scorenco_noms": {
     "480648": "U13 C"
-  }
+  },
+  "scorenco_api_classement": "https://cache.scorenco.com/api/rest/cache/120/teamrankingquery/b88712a7e114b"
 }

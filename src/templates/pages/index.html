@@ -11,7 +11,7 @@
 <p class="mw-msg">Chargement des matchs…</p>
 <noscript><div class="frame"><iframe src="{{ club.semaine_widget }}" title="Matchs de la semaine" height="460"></iframe></div></noscript></div>
 <p class="note">Données fournies par <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>.</p></div>
-<aside class="mc-side"><h3>Classements</h3><ul>{% for t in (equipes|selectattr('widget')|list)[:8] %}<li><a href="equipe-{{ t.slug }}.html"><span>{{ t.nom }}</span>{% if t.niveau %}<em>{{ t.niveau }}</em>{% endif %}</a></li>{% endfor %}</ul>
+<aside class="mc-side"><h3>Classements</h3><ul>{% for t in (equipes|selectattr('scorenco')|list)[:8] %}<li><a href="equipe-{{ t.slug }}.html"><span>{{ t.nom }}</span>{% if t.niveau %}<em>{{ t.niveau }}</em>{% endif %}</a></li>{% endfor %}</ul>
 <a class="more" href="equipes.html">Toutes les équipes</a></aside></div></div></section>
 
 <section class="wrap sec">{% with sh_titre="Nos équipes", sh_lien="equipes.html", sh_texte="+ d'équipes" %}{% include "partials/sh.html" %}{% endwith %}

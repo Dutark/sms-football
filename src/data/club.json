@@ -7,5 +7,14 @@
   "scorenco": "https://scorenco.com/football/clubs/sms-football-l-herbergement/",
   "semaine_widget": "https://widgets.scorenco.com/week-events/39059",
   "description": "Site officiel du club de football SMS L'Herbergement : équipes, résultats, organigrammes, sponsors et bénévoles.",
-  "saison": "2022-23"
+  "saison": "2022-23",
+  "scorenco_club_id": 111863,
+  "scorenco_api_semaine": "https://cache.scorenco.com/api/rest/cache/30/getweekevents/11a5b8b225efdc",
+  "scorenco_noms": {
+    "480648": "U13 C",
+    "22122": "U17 A",
+    "51177": "U17 B",
+    "29005": "U18",
+    "548229": "U18 F"
+  }
 }

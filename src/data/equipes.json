@@ -49,6 +49,9 @@
           "role": "Dirigeant",
           "tel": ""
         }
+      ],
+      "scorenco": [
+        20721
       ]
     },
     {
@@ -73,6 +76,9 @@
           "role": "Dirigeant",
           "tel": ""
         }
+      ],
+      "scorenco": [
+        48816
       ]
     },
     {
@@ -81,7 +87,10 @@
       "niveau": "D5",
       "famille": "seniors",
       "widget": "https://widgets.scorenco.com/team/37232",
-      "encadrement": []
+      "encadrement": [],
+      "scorenco": [
+        471582
+      ]
     },
     {
       "slug": "seniors-f",
@@ -110,7 +119,8 @@
           "role": "Dirigeante",
           "tel": ""
         }
-      ]
+      ],
+      "scorenco": []
     },
     {
       "slug": "loisirs",
@@ -124,6 +134,9 @@
           "role": "Responsable",
           "tel": ""
         }
+      ],
+      "scorenco": [
+        51071
       ]
     },
     {
@@ -143,7 +156,8 @@
           "role": "Éducateur",
           "tel": ""
         }
-      ]
+      ],
+      "scorenco": []
     },
     {
       "slug": "u18-b",
@@ -167,7 +181,8 @@
           "role": "Éducateur",
           "tel": ""
         }
-      ]
+      ],
+      "scorenco": []
     },
     {
       "slug": "u15-a",
@@ -186,6 +201,9 @@
           "role": "Éducateur",
           "tel": ""
         }
+      ],
+      "scorenco": [
+        50767
       ]
     },
     {
@@ -205,6 +223,9 @@
           "role": "Éducateur",
           "tel": ""
         }
+      ],
+      "scorenco": [
+        49451
       ]
     },
     {
@@ -213,7 +234,10 @@
       "niveau": "D1",
       "famille": "groupement",
       "widget": "https://scorenco.com/widget/63d910a1852c8909c412f2f7/?auto_height=true",
-      "encadrement": []
+      "encadrement": [],
+      "scorenco": [
+        548276
+      ]
     },
     {
       "slug": "u13-f",
@@ -232,6 +256,9 @@
           "role": "Éducatrice",
           "tel": ""
         }
+      ],
+      "scorenco": [
+        548273
       ]
     },
     {
@@ -256,6 +283,9 @@
           "role": "Éducateur",
           "tel": ""
         }
+      ],
+      "scorenco": [
+        48824
       ]
     },
     {
@@ -280,6 +310,9 @@
           "role": "Éducateur",
           "tel": ""
         }
+      ],
+      "scorenco": [
+        48848
       ]
     },
     {
@@ -324,7 +357,8 @@
           "role": "Éducateur U10/U11",
           "tel": ""
         }
-      ]
+      ],
+      "scorenco": []
     },
     {
       "slug": "u11-b",
@@ -368,7 +402,8 @@
           "role": "Éducateur U10/U11",
           "tel": ""
         }
-      ]
+      ],
+      "scorenco": []
     },
     {
       "slug": "u8-u9",
@@ -402,7 +437,8 @@
           "role": "Éducateur",
           "tel": ""
         }
-      ]
+      ],
+      "scorenco": []
     },
     {
       "slug": "u6-u7",
@@ -436,7 +472,8 @@
           "role": "Éducatrice",
           "tel": ""
         }
-      ]
+      ],
+      "scorenco": []
     }
   ]
 }

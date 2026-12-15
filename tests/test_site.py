@@ -6,7 +6,7 @@ import pytest
 
 import json
 
-from builder.build import ROOT, SRC, build, collect_membres, load_data, slug
+from builder.build import ROOT, SRC, build, collect_membres, load_data, scorenco_equipes, slug
 
 DIST = None
 
@@ -76,3 +76,14 @@ def test_config_supabase_complete():
     cfg = json.loads((SRC / "data" / "supabase.json").read_text(encoding="utf-8"))
     assert set(cfg) == {"url", "cle_publique"}
     assert bool(cfg["url"]) == bool(cfg["cle_publique"]), "url et cle_publique vont ensemble"
+
+
+def test_correspondance_scorenco():
+    d = load_data()
+    ids = [i for t in d["equipes"] for i in t["scorenco"]]
+    assert all(isinstance(i, int) for i in ids)
+    assert len(ids) == len(set(ids)), "une équipe Score'n'co reliée à deux pages"
+    assert not set(map(str, ids)) & set(d["club"]["scorenco_noms"]), "équipe à la fois reliée et nommée à part"
+    carte = scorenco_equipes(d)
+    assert carte["20721"] == {"nom": "Séniors A", "href": "equipe-seniors-a.html"}
+    assert d["club"]["scorenco_api_semaine"].startswith("https://cache.scorenco.com/")

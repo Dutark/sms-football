@@ -130,7 +130,7 @@
 
   function carteResultat(m, stats) {
     var p = etat.mes[m.id], pts = points(p, m);
-    var c = el('article', 'pm res' + (pts === 3 ? ' exact' : pts === 1 ? ' bon' : ''));
+    var c = el('article', 'pm res' + ({ 3: ' exact', 1: ' bon', 0: ' rate' }[pts] || ''));
     c.appendChild(entete(m));
     function score(v) { return el('b', 'pm-score', v == null ? '–' : String(v)); }
     c.appendChild(ligne(m.dom_nom, m.dom_logo, m.sms_dom, score(m.score_dom)));

@@ -59,7 +59,7 @@ def collect_membres(data):
 
 
 NIVEAUX = {"Président": 0, "Responsable": 0, "Vice-président": 1}
-BRANCHE = re.compile(r"^(U\d|Séniors|Loisirs|Féminines)")
+BRANCHE = re.compile(r"^(U\d|Séniors|Loisirs|Féminines|Foot à)")
 
 
 def arbre(groupe):

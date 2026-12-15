@@ -6,6 +6,7 @@
 {% for k, o in organigrammes.items() if k != 'saison' %}<section id="{{ k }}" class="sec">{% with sh_titre=o.titre, sh_lien=("assets/img/" ~ o.image) if o.get('image') else "", sh_texte="Image d'origine" %}{% include "partials/sh.html" %}{% endwith %}
 {% for g in o.groupes %}{% set a = g|arbre %}<div class="org">
 <h3 class="org-t">{{ g.titre }} <small>{{ g.membres|length }}</small></h3>
+{% if g.get('photos') %}{% with photos=g.photos, saison=organigrammes.saison %}{% include "partials/photos.html" %}{% endwith %}{% endif %}
 {% for niveau in a.tetes %}<span class="fl" aria-hidden="true"></span><div class="tier">{% for p in niveau %}{{ carte(p, "lg", true) }}{% endfor %}</div>{% endfor %}
 {% if a.branches %}{% set seule = a.branches|length == 1 and not a.branches[0].titre %}<span class="fl{% if not seule %} bus{% endif %}" aria-hidden="true"></span>
 {% if seule %}<div class="trombi">{% for p in a.branches[0].membres %}{{ carte(p, "md") }}{% endfor %}</div>

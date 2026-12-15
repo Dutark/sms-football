@@ -26,32 +26,28 @@
       "encadrement": [
         {
           "nom": "Thibaud MOUCHET",
-          "role": "Responsable Séniors et coach",
+          "role": "Responsable Séniors et coach principal",
           "tel": "06 67 62 78 09"
         },
         {
-          "nom": "Lilian CHEREL",
-          "role": "Dirigeant",
+          "nom": "Ronan BLAIN",
+          "role": "",
           "tel": ""
         },
         {
           "nom": "Mickaël RIVAUD",
           "role": "Dirigeant",
           "tel": ""
-        },
-        {
-          "nom": "Lucien ORIEUX",
-          "role": "Dirigeant",
-          "tel": ""
-        },
-        {
-          "nom": "Pierre TOURNEUX",
-          "role": "Dirigeant",
-          "tel": ""
         }
       ],
       "scorenco": [
         20721
+      ],
+      "photos": [
+        {
+          "src": "photos/seniors-a.jpg",
+          "titre": "Séniors masculins A"
+        }
       ]
     },
     {
@@ -62,23 +58,34 @@
       "widget": "https://widgets.scorenco.com/team/56079",
       "encadrement": [
         {
+          "nom": "Jérôme COLIN",
+          "role": "Coach principal",
+          "tel": ""
+        },
+        {
           "nom": "Didier TINTAUD",
-          "role": "Coach",
+          "role": "",
+          "tel": ""
+        },
+        {
+          "nom": "Lilian CHEREL",
+          "role": "Dirigeant",
           "tel": ""
         },
         {
           "nom": "Romain MOCQUET",
           "role": "Dirigeant",
           "tel": ""
-        },
-        {
-          "nom": "Sébastien BROHON",
-          "role": "Dirigeant",
-          "tel": ""
         }
       ],
       "scorenco": [
         48816
+      ],
+      "photos": [
+        {
+          "src": "photos/seniors-b.jpg",
+          "titre": "Séniors masculins B"
+        }
       ]
     },
     {
@@ -87,9 +94,26 @@
       "niveau": "D5",
       "famille": "seniors",
       "widget": "https://widgets.scorenco.com/team/37232",
-      "encadrement": [],
+      "encadrement": [
+        {
+          "nom": "Geoffrey BABIN",
+          "role": "Coach principal",
+          "tel": ""
+        },
+        {
+          "nom": "Yvan DAVIET",
+          "role": "",
+          "tel": ""
+        }
+      ],
       "scorenco": [
         471582
+      ],
+      "photos": [
+        {
+          "src": "photos/seniors-c.jpg",
+          "titre": "Séniors masculins C"
+        }
       ]
     },
     {
@@ -101,27 +125,27 @@
       "encadrement": [
         {
           "nom": "Fabien GROLLEAU",
-          "role": "Responsable et coach",
+          "role": "Référent Herbergement et entraîneur principal",
           "tel": "06 35 20 97 60"
         },
         {
           "nom": "Temes LATOUCHE",
-          "role": "Coach adjoint",
-          "tel": ""
-        },
-        {
-          "nom": "Jonathan LOISEAU",
-          "role": "Dirigeant",
-          "tel": ""
-        },
-        {
-          "nom": "Manon DENOUE",
-          "role": "Dirigeante",
+          "role": "Entraîneur adjoint",
           "tel": ""
         }
       ],
       "scorenco": [
         5175818
+      ],
+      "photos": [
+        {
+          "src": "photos/seniors-f.jpg",
+          "titre": "Séniors féminines foot à 11"
+        },
+        {
+          "src": "photos/seniors-f-a8.jpg",
+          "titre": "Séniors féminines foot à 8"
+        }
       ]
     },
     {
@@ -132,13 +156,19 @@
       "widget": null,
       "encadrement": [
         {
-          "nom": "Julien GRELIER",
-          "role": "Responsable",
-          "tel": ""
+          "nom": "Arnaud BOUDAUD",
+          "role": "Référent principal",
+          "tel": "06 73 35 92 52"
         }
       ],
       "scorenco": [
         51071
+      ],
+      "photos": [
+        {
+          "src": "photos/loisirs.jpg",
+          "titre": "Loisirs"
+        }
       ]
     },
     {
@@ -147,9 +177,21 @@
       "niveau": "D2",
       "famille": "groupement",
       "widget": "",
-      "encadrement": [],
+      "encadrement": [
+        {
+          "nom": "Lucas JADEAU",
+          "role": "Coach principal",
+          "tel": ""
+        }
+      ],
       "scorenco": [
         29005
+      ],
+      "photos": [
+        {
+          "src": "photos/u16-u18.jpg",
+          "titre": "Groupement masculin U16/U17/U18"
+        }
       ]
     },
     {
@@ -158,9 +200,31 @@
       "niveau": "D1",
       "famille": "groupement",
       "widget": "",
-      "encadrement": [],
+      "encadrement": [
+        {
+          "nom": "Elie GUILBAUD",
+          "role": "Coach principal",
+          "tel": "06 83 98 33 68"
+        },
+        {
+          "nom": "Stéphane COUMAILLEAU",
+          "role": "Dirigeant",
+          "tel": ""
+        },
+        {
+          "nom": "Sylvain PROUTIERE",
+          "role": "Dirigeant",
+          "tel": ""
+        }
+      ],
       "scorenco": [
         548229
+      ],
+      "photos": [
+        {
+          "src": "photos/u18-f.jpg",
+          "titre": "Groupement féminin U18"
+        }
       ]
     },
     {
@@ -169,9 +233,21 @@
       "niveau": "D2",
       "famille": "groupement",
       "widget": "",
-      "encadrement": [],
+      "encadrement": [
+        {
+          "nom": "Sébastien JAUNET",
+          "role": "Coach principal",
+          "tel": "06 29 68 24 93"
+        }
+      ],
       "scorenco": [
         22122
+      ],
+      "photos": [
+        {
+          "src": "photos/u16-u18.jpg",
+          "titre": "Groupement masculin U16/U17/U18"
+        }
       ]
     },
     {
@@ -180,9 +256,26 @@
       "niveau": "D3",
       "famille": "groupement",
       "widget": "",
-      "encadrement": [],
+      "encadrement": [
+        {
+          "nom": "Nathan DENIS",
+          "role": "Coach principal",
+          "tel": ""
+        },
+        {
+          "nom": "Arthur BOSSIS",
+          "role": "",
+          "tel": ""
+        }
+      ],
       "scorenco": [
         51177
+      ],
+      "photos": [
+        {
+          "src": "photos/u16-u18.jpg",
+          "titre": "Groupement masculin U16/U17/U18"
+        }
       ]
     },
     {
@@ -193,18 +286,33 @@
       "widget": "https://scorenco.com/widget/636eaabb53781809d333d66c/?auto_height=true",
       "encadrement": [
         {
-          "nom": "Thibaud VERDON",
-          "role": "Responsable technique",
-          "tel": "06 10 56 13 83"
+          "nom": "Cyril DELACOUR",
+          "role": "Référent catégorie U15",
+          "tel": "06 11 28 56 47"
         },
         {
-          "nom": "Geoffrey BABIN",
-          "role": "Éducateur",
+          "nom": "Vincent RAVELEAU",
+          "role": "",
+          "tel": ""
+        },
+        {
+          "nom": "Marc COLLET",
+          "role": "",
           "tel": ""
         }
       ],
       "scorenco": [
         50767
+      ],
+      "photos": [
+        {
+          "src": "photos/u15-a.jpg",
+          "titre": "Groupement masculin U15 A"
+        },
+        {
+          "src": "photos/u15.jpg",
+          "titre": "Groupement masculin U15 (A, B et C)"
+        }
       ]
     },
     {
@@ -216,17 +324,27 @@
       "encadrement": [
         {
           "nom": "David PRIOUL",
-          "role": "Éducateur",
+          "role": "",
           "tel": ""
         },
         {
-          "nom": "Emmanuel CLEMENT",
-          "role": "Éducateur",
+          "nom": "François PERRENEC",
+          "role": "",
           "tel": ""
         }
       ],
       "scorenco": [
         49451
+      ],
+      "photos": [
+        {
+          "src": "photos/u15-b.jpg",
+          "titre": "Groupement masculin U15 B"
+        },
+        {
+          "src": "photos/u15.jpg",
+          "titre": "Groupement masculin U15 (A, B et C)"
+        }
       ]
     },
     {
@@ -235,9 +353,31 @@
       "niveau": "D1",
       "famille": "groupement",
       "widget": "https://scorenco.com/widget/63d910a1852c8909c412f2f7/?auto_height=true",
-      "encadrement": [],
+      "encadrement": [
+        {
+          "nom": "Manon DENOUE",
+          "role": "Coach principal U15 F A",
+          "tel": "06 51 20 78 04"
+        },
+        {
+          "nom": "Mathis GABORIEAU",
+          "role": "Coach principal U15 F B",
+          "tel": ""
+        },
+        {
+          "nom": "Erwan BARREAU",
+          "role": "Dirigeant U15 F B",
+          "tel": ""
+        }
+      ],
       "scorenco": [
         548276
+      ],
+      "photos": [
+        {
+          "src": "photos/u15-f.jpg",
+          "titre": "Groupement féminin U14/U15"
+        }
       ]
     },
     {
@@ -248,18 +388,24 @@
       "widget": "https://scorenco.com/widget/63d911679b8d1d09cbcf4fe2/?auto_height=true",
       "encadrement": [
         {
-          "nom": "Sébastien DAHERON",
-          "role": "Éducateur",
-          "tel": "06 22 04 51 37"
+          "nom": "Kylian COUMAILLEAU",
+          "role": "Coach principal",
+          "tel": "07 57 49 13 53"
         },
         {
-          "nom": "Lisa GUILLOTON",
-          "role": "Éducatrice",
+          "nom": "Chloé ROBUCHON",
+          "role": "Dirigeante",
           "tel": ""
         }
       ],
       "scorenco": [
         548273
+      ],
+      "photos": [
+        {
+          "src": "photos/u13-f.jpg",
+          "titre": "Groupement féminin U12/U13"
+        }
       ]
     },
     {
@@ -270,23 +416,19 @@
       "widget": "https://scorenco.com/widget/635fc260124e21659bbf4d0c/?auto_height=true",
       "encadrement": [
         {
-          "nom": "Sébastien BROHON",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Emmanuel CLEMENT",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Benoit PAVAGEAU",
-          "role": "Éducateur",
-          "tel": ""
+          "nom": "Mathis MABIT",
+          "role": "Référent technique et administratif",
+          "tel": "07 71 86 44 48"
         }
       ],
       "scorenco": [
         48824
+      ],
+      "photos": [
+        {
+          "src": "photos/u12-u13.jpg",
+          "titre": "Pré-formation U12/U13"
+        }
       ]
     },
     {
@@ -297,23 +439,19 @@
       "widget": "https://scorenco.com/widget/635fc26abf285d09d3129da7/?auto_height=true",
       "encadrement": [
         {
-          "nom": "Sébastien BROHON",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Emmanuel CLEMENT",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Benoit PAVAGEAU",
-          "role": "Éducateur",
-          "tel": ""
+          "nom": "Mathis MABIT",
+          "role": "Référent technique et administratif",
+          "tel": "07 71 86 44 48"
         }
       ],
       "scorenco": [
         48848
+      ],
+      "photos": [
+        {
+          "src": "photos/u12-u13.jpg",
+          "titre": "Pré-formation U12/U13"
+        }
       ]
     },
     {
@@ -324,42 +462,23 @@
       "widget": null,
       "encadrement": [
         {
-          "nom": "Basile POTIER",
-          "role": "Éducateur U10/U11",
-          "tel": ""
+          "nom": "Milan LECLAIR",
+          "role": "Référent technique",
+          "tel": "06 49 57 67 64"
         },
         {
-          "nom": "Romain DENIEUL",
-          "role": "Éducateur U10/U11",
-          "tel": ""
-        },
-        {
-          "nom": "Benoit PORTIER",
-          "role": "Éducateur U10/U11",
-          "tel": ""
-        },
-        {
-          "nom": "Stéphane COUILLAUD",
-          "role": "Éducateur U10/U11",
-          "tel": ""
-        },
-        {
-          "nom": "Anthony MOINARD",
-          "role": "Éducateur U10/U11",
-          "tel": ""
-        },
-        {
-          "nom": "Éric PETIOT",
-          "role": "Éducateur U10/U11",
-          "tel": ""
-        },
-        {
-          "nom": "Clovis BOUTET",
-          "role": "Éducateur U10/U11",
-          "tel": ""
+          "nom": "Audrey DOUSSAIN",
+          "role": "Référente administrative",
+          "tel": "06 37 96 58 85"
         }
       ],
-      "scorenco": []
+      "scorenco": [],
+      "photos": [
+        {
+          "src": "photos/u10-u11.jpg",
+          "titre": "École de foot U10/U11"
+        }
+      ]
     },
     {
       "slug": "u11-b",
@@ -369,42 +488,23 @@
       "widget": null,
       "encadrement": [
         {
-          "nom": "Basile POTIER",
-          "role": "Éducateur U10/U11",
-          "tel": ""
+          "nom": "Milan LECLAIR",
+          "role": "Référent technique",
+          "tel": "06 49 57 67 64"
         },
         {
-          "nom": "Romain DENIEUL",
-          "role": "Éducateur U10/U11",
-          "tel": ""
-        },
-        {
-          "nom": "Benoit PORTIER",
-          "role": "Éducateur U10/U11",
-          "tel": ""
-        },
-        {
-          "nom": "Stéphane COUILLAUD",
-          "role": "Éducateur U10/U11",
-          "tel": ""
-        },
-        {
-          "nom": "Anthony MOINARD",
-          "role": "Éducateur U10/U11",
-          "tel": ""
-        },
-        {
-          "nom": "Éric PETIOT",
-          "role": "Éducateur U10/U11",
-          "tel": ""
-        },
-        {
-          "nom": "Clovis BOUTET",
-          "role": "Éducateur U10/U11",
-          "tel": ""
+          "nom": "Audrey DOUSSAIN",
+          "role": "Référente administrative",
+          "tel": "06 37 96 58 85"
         }
       ],
-      "scorenco": []
+      "scorenco": [],
+      "photos": [
+        {
+          "src": "photos/u10-u11.jpg",
+          "titre": "École de foot U10/U11"
+        }
+      ]
     },
     {
       "slug": "u8-u9",
@@ -414,32 +514,23 @@
       "widget": null,
       "encadrement": [
         {
-          "nom": "Mathis MABIT",
-          "role": "Éducateur",
-          "tel": ""
+          "nom": "Milan LECLAIR",
+          "role": "Référent technique",
+          "tel": "06 49 57 67 64"
         },
         {
-          "nom": "Lorenzo BROHON",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Nathan DENIS",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Maxime MACE",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Julien MINGUET",
-          "role": "Éducateur",
-          "tel": ""
+          "nom": "Charlène DENIEUL",
+          "role": "Référente administrative",
+          "tel": "07 78 15 42 32"
         }
       ],
-      "scorenco": []
+      "scorenco": [],
+      "photos": [
+        {
+          "src": "photos/u8-u9.jpg",
+          "titre": "École de foot U8/U9"
+        }
+      ]
     },
     {
       "slug": "u6-u7",
@@ -450,31 +541,22 @@
       "encadrement": [
         {
           "nom": "Mathis MABIT",
-          "role": "Éducateur",
-          "tel": ""
+          "role": "Référent technique",
+          "tel": "07 71 86 44 48"
         },
         {
-          "nom": "Romain DENIEUL",
-          "role": "Éducateur",
-          "tel": ""
-        },
-        {
-          "nom": "Pauline SIMONNEAU",
-          "role": "Éducatrice",
-          "tel": ""
-        },
-        {
-          "nom": "Laurie GAUTHIER",
-          "role": "Éducatrice",
-          "tel": ""
-        },
-        {
-          "nom": "Manon DENOUE",
-          "role": "Éducatrice",
-          "tel": ""
+          "nom": "Charlène DENIEUL",
+          "role": "Référente administrative",
+          "tel": "07 78 15 42 32"
         }
       ],
-      "scorenco": []
+      "scorenco": [],
+      "photos": [
+        {
+          "src": "photos/u6-u7.jpg",
+          "titre": "École de foot U6/U7"
+        }
+      ]
     }
   ]
 }

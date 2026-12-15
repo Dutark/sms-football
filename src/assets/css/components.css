@@ -7,7 +7,8 @@
 .more::after{content:" →";transition:margin .2s}.more:hover::after{margin-left:6px}
 /* Bandeau des pages intérieures, pleine largeur */
 .ph{position:relative;color:#fff;padding:64px 0 44px;margin-bottom:8px;background:var(--ink);box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax)}
-.ph::after{content:"";position:absolute;left:-100vmax;right:-100vmax;bottom:0;height:4px;background:var(--grad)}
+/* Trait pleine largeur : exactement la largeur de l'écran (un débordement laisserait Safari iPhone dézoomer) */
+.ph::after{content:"";position:absolute;left:50%;width:100vw;transform:translateX(-50%);bottom:0;height:4px;background:var(--grad)}
 .ph h1{margin-bottom:.25em}.ph p{color:#c3c6cc;max-width:70ch;font-size:1.05rem;margin:0}.ph a{color:#fff}
 .ph .crumb{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;color:var(--orange);margin-bottom:14px}.ph .crumb a{color:var(--orange);text-decoration:none}.ph .crumb a:hover{color:#fff}
 .ph .lvl{display:inline-block;vertical-align:middle;background:var(--grad);color:#fff;font-size:.38em;padding:6px 14px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}

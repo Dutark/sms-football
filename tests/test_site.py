@@ -159,3 +159,11 @@ def test_page_appli(dist):
     for raccourci in manifeste.get("shortcuts", []):
         assert (dist / raccourci["url"].split("#")[0]).exists()
     assert 'href="appli.html"' in (dist / "index.html").read_text(encoding="utf-8")  # lien dans le pied de page
+
+
+def test_pas_de_debordement_horizontal(dist):
+    """Aucun élément positionné au-delà de l'écran : sur iPhone, Safari laisserait dézoomer et la page deviendrait minuscule."""
+    css = (dist / "assets" / "style.css").read_text(encoding="utf-8")
+    # (un léger décalage dans un bloc overflow:hidden, comme le filigrane de l'accueil, reste permis)
+    assert not re.search(r"(left|right)\s*:\s*-(\d+vmax|\d{2,}vw)", css), "décalage hors écran : utiliser left:50%;width:100vw;transform:translateX(-50%)"
+    assert "main{overflow-x:clip}" in css.replace(" ", "")

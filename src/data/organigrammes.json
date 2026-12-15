@@ -460,8 +460,8 @@
             "tel": "06 67 62 78 09"
           },
           {
-            "nom": "Lilian CHEREL",
-            "role": "Séniors A · dirigeant",
+            "nom": "Ronan BLAIN",
+            "role": "Séniors A",
             "tel": ""
           },
           {
@@ -470,18 +470,13 @@
             "tel": ""
           },
           {
-            "nom": "Lucien ORIEUX",
-            "role": "Séniors A · dirigeant",
+            "nom": "Jérome",
+            "role": "Séniors B",
             "tel": ""
           },
           {
-            "nom": "Pierre TOURNEUX",
-            "role": "Séniors A · dirigeant",
-            "tel": ""
-          },
-          {
-            "nom": "Didier TINTAUD",
-            "role": "Séniors B · coach",
+            "nom": "Lilian CHEREL",
+            "role": "Séniors B · dirigeant",
             "tel": ""
           },
           {
@@ -490,8 +485,13 @@
             "tel": ""
           },
           {
-            "nom": "Sébastien BROHON",
-            "role": "Séniors B · dirigeant",
+            "nom": "Didier TINTAUD",
+            "role": "Séniors B · coach",
+            "tel": ""
+          },
+          {
+            "nom": "Geoffrey BABIN",
+            "role": "Séniors C",
             "tel": ""
           },
           {

@@ -30,29 +30,20 @@
           "tel": "06 67 62 78 09"
         },
         {
-          "nom": "Lilian CHEREL",
-          "role": "Dirigeant",
+          "nom": "Ronan BLAIN",
+          "role": "",
           "tel": ""
         },
         {
           "nom": "Mickaël RIVAUD",
           "role": "Dirigeant",
           "tel": ""
-        },
-        {
-          "nom": "Lucien ORIEUX",
-          "role": "Dirigeant",
-          "tel": ""
-        },
-        {
-          "nom": "Pierre TOURNEUX",
-          "role": "Dirigeant",
-          "tel": ""
         }
       ],
       "scorenco": [
         20721
-      ]
+      ],
+      "saison": "2026-27"
     },
     {
       "slug": "seniors-b",
@@ -62,8 +53,13 @@
       "widget": "https://widgets.scorenco.com/team/56079",
       "encadrement": [
         {
-          "nom": "Didier TINTAUD",
-          "role": "Coach",
+          "nom": "Jérome",
+          "role": "",
+          "tel": ""
+        },
+        {
+          "nom": "Lilian CHEREL",
+          "role": "Dirigeant",
           "tel": ""
         },
         {
@@ -72,14 +68,15 @@
           "tel": ""
         },
         {
-          "nom": "Sébastien BROHON",
-          "role": "Dirigeant",
+          "nom": "Didier TINTAUD",
+          "role": "Coach",
           "tel": ""
         }
       ],
       "scorenco": [
         48816
-      ]
+      ],
+      "saison": "2026-27"
     },
     {
       "slug": "seniors-c",
@@ -87,10 +84,17 @@
       "niveau": "D5",
       "famille": "seniors",
       "widget": "https://widgets.scorenco.com/team/37232",
-      "encadrement": [],
+      "encadrement": [
+        {
+          "nom": "Geoffrey BABIN",
+          "role": "",
+          "tel": ""
+        }
+      ],
       "scorenco": [
         471582
-      ]
+      ],
+      "saison": "2026-27"
     },
     {
       "slug": "seniors-f",

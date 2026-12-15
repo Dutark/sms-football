@@ -1,0 +1,14 @@
+<header class="top"><div class="wrap bar">
+<a class="brand" href="index.html"><img src="assets/img/logo.png" alt="" width="41" height="50"><span><b>{{ club.nom }}</b><small>{{ club.ville }}</small></span></a>
+<button class="burger" aria-label="Menu" aria-expanded="false" onclick="document.body.classList.toggle('open');this.setAttribute('aria-expanded',document.body.classList.contains('open'))"><i></i><i></i><i></i></button>
+<nav class="menu">
+<a href="index.html"{% if active=='home' %} aria-current="page"{% endif %}>Accueil</a>
+<div class="dd"><a href="equipes.html"{% if active=='teams' %} aria-current="page"{% endif %}>Équipes</a><div class="mm">
+{% for f in familles %}<div class="mm-col"><h4>{{ f.nom }}</h4>{% for t in equipes if t.famille==f.id %}<a href="equipe-{{ t.slug }}.html">{{ t.nom }}{% if t.niveau %} <span class="lvl">{{ t.niveau }}</span>{% endif %}</a>{% endfor %}</div>{% endfor %}
+</div></div>
+<div class="dd"><a href="organigrammes.html"{% if active=='org' %} aria-current="page"{% endif %}>Organigrammes</a><div class="mm small"><div class="mm-col">
+{% for k, o in organigrammes.items() if k != 'saison' %}<a href="organigrammes.html#{{ k }}">{{ o.titre }}</a>{% endfor %}</div></div></div>
+<a href="sponsors.html"{% if active=='sponsors' %} aria-current="page"{% endif %}>Sponsors</a>
+<a href="benevoles.html"{% if active=='ben' %} aria-current="page"{% endif %}>Bénévoles</a>
+<a class="cta" href="{{ club.boutique }}" target="_blank" rel="noopener">Boutique ↗</a>
+</nav></div></header>

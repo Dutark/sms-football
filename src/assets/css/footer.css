@@ -1,0 +1,2 @@
+footer{background:var(--ink);color:#c9ccd2;margin-top:40px}.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px;padding:40px 20px}
+footer a{display:block;color:#c9ccd2;text-decoration:none;padding:3px 0}footer a:hover{color:#fff}footer h4{color:#fff}footer b{color:#fff;display:block;margin-top:8px}footer p{margin:4px 0}

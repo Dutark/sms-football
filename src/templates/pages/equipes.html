@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}<div class="wrap">
+<header class="ph"><h1>Nos équipes</h1><p>Cliquez sur une équipe pour voir ses résultats, son calendrier et son encadrement.</p></header>
+{% for f in familles %}<section id="{{ f.id }}" class="sec"><h2>{{ f.nom }}</h2><p class="muted">{{ f.description }}</p><div class="teams">
+{% for t in equipes if t.famille==f.id %}<a class="team" href="equipe-{{ t.slug }}.html"><b>{{ t.nom }}</b><span>{{ t.niveau or ("Loisir" if t.slug=="loisirs" else "Animation") }}</span></a>{% endfor %}
+</div></section>{% endfor %}</div>{% endblock %}

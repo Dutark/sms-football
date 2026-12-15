@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}<div class="wrap">
+<header class="ph"><h1>{{ benevoles.titre }}</h1></header>
+<div class="prose">{% for p in benevoles.paragraphes %}<p>{{ p }}</p>{% endfor %}</div>
+<div class="photos">{% for f in benevoles.photos %}<a href="assets/img/{{ f }}" target="_blank" rel="noopener"><img src="assets/img/{{ f }}" alt="Bénévoles au travail sur le terrain" loading="lazy"></a>{% endfor %}</div></div>{% endblock %}

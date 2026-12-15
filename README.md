@@ -4,29 +4,19 @@ Refonte complète du site <https://smsfootball.fr/>, avec les mêmes information
 
 Site statique, sans dépendance : HTML + CSS + un peu de JS, responsive (mobile compris).
 
-## Structure
-
-- `index.html`, `equipes.html`, `equipe-*.html`, `organigrammes.html`, `sponsors.html`, `benevoles.html` : pages générées.
-- `assets/` : CSS, JS, logo, logos des sponsors, photos des bénévoles, organigrammes d'origine.
-- `tools/data.py` : **toutes les données du club** (équipes, encadrement, organigrammes, textes).
-- `tools/sponsors.json` : liste des sponsors (nom + fichier du logo).
-- `tools/build.py` : génère les pages.
-
-## Modifier le contenu
+## Démarrage
 
 ```bash
-# 1. éditer tools/data.py (ou tools/sponsors.json)
-# 2. régénérer le site
-python3 tools/build.py
+make install   # jinja2 + pytest
+make test      # tests de cohérence du site
+make serve     # génère dist/ et sert sur http://localhost:8000
 ```
 
-Pour ajouter un sponsor : déposer le logo dans `assets/sponsors/` et l'ajouter dans `tools/sponsors.json`.
+## Contenu
 
-## Visualiser en local
+Tout le contenu est dans `src/data/*.json` (équipes, encadrement, organigrammes, sponsors, bénévoles). Architecture détaillée : [docs/architecture.md](docs/architecture.md).
 
-```bash
-python3 -m http.server 8000
-```
+Le site est généré dans `dist/` (non versionné) et déployé sur GitHub Pages par la CI depuis `main`.
 
 ## Notes
 

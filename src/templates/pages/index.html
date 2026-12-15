@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero"><div class="wrap hero-in">
+<div><p class="kicker">Club de football · {{ club.ville }}</p><h1>Ensemble, <em>pour le maillot</em>.</h1>
+<p class="lead">Séniors, jeunes, école de foot et bénévoles : retrouvez les matchs, les résultats et les visages de la SMS.</p>
+<div class="actions"><a class="btn" href="equipes.html">Voir les équipes</a><a class="btn ghost" href="#matchs">Matchs de la semaine</a></div></div>
+<img class="crest" src="assets/img/logo.png" alt="Écusson SMS Football L'Herbergement" width="205" height="250"></div></section>
+<section class="wrap sec" id="matchs"><h2>Les matchs de la semaine</h2>
+<div class="frame"><iframe src="{{ club.semaine_widget }}" title="Matchs de la semaine" loading="lazy" height="500"></iframe></div>
+<p class="note">Données fournies par <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>.</p></section>
+<section class="wrap sec"><h2>Nos équipes</h2><div class="grid3">
+{% for f in familles %}<a class="card fam" href="equipes.html#{{ f.id }}"><h3>{{ f.nom }}</h3><p>{{ f.description }}</p><span class="chips">{% for t in equipes if t.famille==f.id %}<i>{{ t.nom }}</i>{% endfor %}</span></a>{% endfor %}
+</div></section>
+<section class="band"><div class="wrap sec"><h2>Merci à nos partenaires</h2>{% include "partials/sponsors_strip.html" %}
+<p class="center"><a class="btn ghost light" href="sponsors.html">Tous les sponsors</a></p></div></section>
+<section class="wrap sec grid2">
+<a class="card link" href="benevoles.html"><h3>Les bénévoles</h3><p>Les travailleurs de l'ombre qui entretiennent le terrain et font vivre le club.</p></a>
+<a class="card link" href="{{ club.boutique }}" target="_blank" rel="noopener"><h3>La boutique</h3><p>Équipez-vous aux couleurs du club sur la boutique officielle ↗</p></a></section>
+{% endblock %}

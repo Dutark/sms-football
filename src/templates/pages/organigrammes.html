@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}<div class="wrap">
+<header class="ph"><h1>Organigrammes</h1><p>Le club de la SMS remercie tous les bénévoles qui œuvrent chaque jour à son bon fonctionnement. Saison {{ organigrammes.saison }}.</p></header>
+{% for k, o in organigrammes.items() if k != 'saison' %}<section id="{{ k }}" class="sec"><h2>{{ o.titre }} <small>{{ organigrammes.saison }}</small></h2><div class="grid3">
+{% for g in o.groupes %}<div class="card"><h3>{{ g.titre }}</h3>{% with membres=g.membres %}{% include "partials/people.html" %}{% endwith %}</div>{% endfor %}</div>
+<p class="note"><a href="assets/img/{{ o.image }}" target="_blank" rel="noopener">Voir l'organigramme d'origine (image)</a></p></section>{% endfor %}</div>{% endblock %}

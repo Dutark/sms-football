@@ -1,0 +1,442 @@
+{
+  "familles": [
+    {
+      "id": "seniors",
+      "nom": "Séniors",
+      "description": "Football à 11, du championnat de district aux loisirs."
+    },
+    {
+      "id": "groupement",
+      "nom": "Groupement",
+      "description": "Les catégories U13 à U18, en groupement."
+    },
+    {
+      "id": "ecole",
+      "nom": "École de foot",
+      "description": "De 6 à 13 ans : on apprend, on joue, on s'amuse."
+    }
+  ],
+  "equipes": [
+    {
+      "slug": "seniors-a",
+      "nom": "Séniors A",
+      "niveau": "D1",
+      "famille": "seniors",
+      "widget": "https://widgets.scorenco.com/team/48907",
+      "encadrement": [
+        {
+          "nom": "Thibaud MOUCHET",
+          "role": "Responsable Séniors et coach",
+          "tel": "06 67 62 78 09"
+        },
+        {
+          "nom": "Lilian CHEREL",
+          "role": "Dirigeant",
+          "tel": ""
+        },
+        {
+          "nom": "Mickaël RIVAUD",
+          "role": "Dirigeant",
+          "tel": ""
+        },
+        {
+          "nom": "Lucien ORIEUX",
+          "role": "Dirigeant",
+          "tel": ""
+        },
+        {
+          "nom": "Pierre TOURNEUX",
+          "role": "Dirigeant",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "seniors-b",
+      "nom": "Séniors B",
+      "niveau": "D4",
+      "famille": "seniors",
+      "widget": "https://widgets.scorenco.com/team/56079",
+      "encadrement": [
+        {
+          "nom": "Didier TINTAUD",
+          "role": "Coach",
+          "tel": ""
+        },
+        {
+          "nom": "Romain MOCQUET",
+          "role": "Dirigeant",
+          "tel": ""
+        },
+        {
+          "nom": "Sébastien BROHON",
+          "role": "Dirigeant",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "seniors-c",
+      "nom": "Séniors C",
+      "niveau": "D5",
+      "famille": "seniors",
+      "widget": "https://widgets.scorenco.com/team/37232",
+      "encadrement": []
+    },
+    {
+      "slug": "seniors-f",
+      "nom": "Séniors F",
+      "niveau": "D2",
+      "famille": "seniors",
+      "widget": "https://widgets.scorenco.com/team/157002",
+      "encadrement": [
+        {
+          "nom": "Fabien GROLLEAU",
+          "role": "Responsable et coach",
+          "tel": "06 35 20 97 60"
+        },
+        {
+          "nom": "Temes LATOUCHE",
+          "role": "Coach adjoint",
+          "tel": ""
+        },
+        {
+          "nom": "Jonathan LOISEAU",
+          "role": "Dirigeant",
+          "tel": ""
+        },
+        {
+          "nom": "Manon DENOUE",
+          "role": "Dirigeante",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "loisirs",
+      "nom": "Loisirs",
+      "niveau": "",
+      "famille": "seniors",
+      "widget": null,
+      "encadrement": [
+        {
+          "nom": "Julien GRELIER",
+          "role": "Responsable",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u18-a",
+      "nom": "U18 A",
+      "niveau": "D2",
+      "famille": "groupement",
+      "widget": "https://scorenco.com/widget/63626c1452c47d090c59b40f/?auto_height=true",
+      "encadrement": [
+        {
+          "nom": "Cyril DELACOUR",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Jean-Michel SOULARD",
+          "role": "Éducateur",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u18-b",
+      "nom": "U18 B",
+      "niveau": "D3",
+      "famille": "groupement",
+      "widget": "https://scorenco.com/widget/636ea9bf787d6209d3ff9f7c/?auto_height=true",
+      "encadrement": [
+        {
+          "nom": "Martin CLOCHARD",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Manoël GALLOT",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Temes LATOUCHE",
+          "role": "Éducateur",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u15-a",
+      "nom": "U15 A",
+      "niveau": "D1",
+      "famille": "groupement",
+      "widget": "https://scorenco.com/widget/636eaabb53781809d333d66c/?auto_height=true",
+      "encadrement": [
+        {
+          "nom": "Thibaud VERDON",
+          "role": "Responsable technique",
+          "tel": "06 10 56 13 83"
+        },
+        {
+          "nom": "Geoffrey BABIN",
+          "role": "Éducateur",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u15-b",
+      "nom": "U15 B",
+      "niveau": "D3",
+      "famille": "groupement",
+      "widget": "https://scorenco.com/widget/636eaaf8169c6709d5186921/?auto_height=true",
+      "encadrement": [
+        {
+          "nom": "David PRIOUL",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Emmanuel CLEMENT",
+          "role": "Éducateur",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u15-f",
+      "nom": "U15 F",
+      "niveau": "D1",
+      "famille": "groupement",
+      "widget": "https://scorenco.com/widget/63d910a1852c8909c412f2f7/?auto_height=true",
+      "encadrement": []
+    },
+    {
+      "slug": "u13-f",
+      "nom": "U13 F",
+      "niveau": "DS",
+      "famille": "groupement",
+      "widget": "https://scorenco.com/widget/63d911679b8d1d09cbcf4fe2/?auto_height=true",
+      "encadrement": [
+        {
+          "nom": "Sébastien DAHERON",
+          "role": "Éducateur",
+          "tel": "06 22 04 51 37"
+        },
+        {
+          "nom": "Lisa GUILLOTON",
+          "role": "Éducatrice",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u13-a",
+      "nom": "U13 A",
+      "niveau": "D2",
+      "famille": "ecole",
+      "widget": "https://scorenco.com/widget/635fc260124e21659bbf4d0c/?auto_height=true",
+      "encadrement": [
+        {
+          "nom": "Sébastien BROHON",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Emmanuel CLEMENT",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Benoit PAVAGEAU",
+          "role": "Éducateur",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u13-b",
+      "nom": "U13 B",
+      "niveau": "D4",
+      "famille": "ecole",
+      "widget": "https://scorenco.com/widget/635fc26abf285d09d3129da7/?auto_height=true",
+      "encadrement": [
+        {
+          "nom": "Sébastien BROHON",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Emmanuel CLEMENT",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Benoit PAVAGEAU",
+          "role": "Éducateur",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u11-a",
+      "nom": "U11 A",
+      "niveau": "N2",
+      "famille": "ecole",
+      "widget": null,
+      "encadrement": [
+        {
+          "nom": "Basile POTIER",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Romain DENIEUL",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Benoit PORTIER",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Stéphane COUILLAUD",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Anthony MOINARD",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Éric PETIOT",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Clovis BOUTET",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u11-b",
+      "nom": "U11 B",
+      "niveau": "N4",
+      "famille": "ecole",
+      "widget": null,
+      "encadrement": [
+        {
+          "nom": "Basile POTIER",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Romain DENIEUL",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Benoit PORTIER",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Stéphane COUILLAUD",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Anthony MOINARD",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Éric PETIOT",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        },
+        {
+          "nom": "Clovis BOUTET",
+          "role": "Éducateur U10/U11",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u8-u9",
+      "nom": "U8/U9",
+      "niveau": "",
+      "famille": "ecole",
+      "widget": null,
+      "encadrement": [
+        {
+          "nom": "Mathis MABIT",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Lorenzo BROHON",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Nathan DENIS",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Maxime MACE",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Julien MINGUET",
+          "role": "Éducateur",
+          "tel": ""
+        }
+      ]
+    },
+    {
+      "slug": "u6-u7",
+      "nom": "U6/U7",
+      "niveau": "",
+      "famille": "ecole",
+      "widget": null,
+      "encadrement": [
+        {
+          "nom": "Mathis MABIT",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Romain DENIEUL",
+          "role": "Éducateur",
+          "tel": ""
+        },
+        {
+          "nom": "Pauline SIMONNEAU",
+          "role": "Éducatrice",
+          "tel": ""
+        },
+        {
+          "nom": "Laurie GAUTHIER",
+          "role": "Éducatrice",
+          "tel": ""
+        },
+        {
+          "nom": "Manon DENOUE",
+          "role": "Éducatrice",
+          "tel": ""
+        }
+      ]
+    }
+  ]
+}

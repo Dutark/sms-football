@@ -82,8 +82,8 @@ def build():
     env.loader.searchpath.append(str(SRC / "templates"))
     env.filters["slug"] = slug
     env.filters["initiales"] = initiales
-    # JSON embarqué dans un <script> : « </ » échappé pour ne pas fermer la balise
-    data["membres_json"] = json.dumps(collect_membres(data), ensure_ascii=False).replace("</", "<\\/")
+    # JSON placé dans un attribut data-json : l'échappement automatique de Jinja suffit
+    data["membres_json"] = json.dumps(collect_membres(data), ensure_ascii=False)
     if DIST.exists():
         shutil.rmtree(DIST)
     (DIST / "assets").mkdir(parents=True)

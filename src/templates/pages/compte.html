@@ -16,11 +16,11 @@
 <form id="f-choix" class="form"><label>Votre nom<select id="i-membre" required><option value="">Choisir…</option></select></label><div class="row"><button class="btn" type="submit">Envoyer la demande</button></div></form>
 <p class="muted small">Vous n'êtes pas dans la liste ? Contactez le bureau du club.</p></div>
 <div id="v-attente" class="card" hidden><h3>Demande en attente</h3><p>Vous avez demandé à être reconnu comme <b id="att-nom"></b>. Un administrateur doit valider votre demande.</p><button type="button" class="lnk" id="b-annuler">Annuler la demande</button></div>
-<div id="v-profil" class="card profil" hidden><span class="av xl" id="p-av"></span><div><h3 id="p-nom"></h3><ul class="roles" id="p-roles"></ul>
+<div id="v-profil" class="card profil" hidden><span class="av xl" id="p-av"></span><div><h3 id="p-nom">Mon profil</h3><ul class="roles" id="p-roles"></ul>
 <div class="row"><label class="btn" for="i-photo">Changer ma photo</label><input type="file" id="i-photo" accept="image/*" hidden><button type="button" class="lnk" id="b-suppr" hidden>Supprimer ma photo</button></div>
 <p class="muted small">La photo est recadrée en carré et réduite automatiquement avant l'envoi.</p></div></div>
 <div id="v-admin" class="card" hidden><h3>Administration</h3><h4>Demandes à valider</h4><ul class="adm" id="adm-attente"></ul><h4>Comptes validés</h4><ul class="adm" id="adm-valides"></ul></div>
 </section>
-<script type="application/json" id="membres-data">{{ membres_json|safe }}</script>
+<div id="membres-data" hidden data-json="{{ membres_json }}"></div>
 {% endif %}</div></div>{% endblock %}
 {% block scripts %}{% if supabase.url and supabase.cle_publique %}<script src="assets/vendor/supabase.js"></script><script src="assets/compte.js"></script>{% endif %}{% endblock %}

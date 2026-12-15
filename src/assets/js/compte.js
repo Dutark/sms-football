@@ -6,7 +6,7 @@
   function meta(n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : ''; }
   var SB_URL = meta('sb-url');
   var sb = window.supabase.createClient(SB_URL, meta('sb-key'));
-  var MEMBRES = JSON.parse(document.getElementById('membres-data').textContent);
+  var MEMBRES = JSON.parse(document.getElementById('membres-data').dataset.json);
   var $ = function (id) { return document.getElementById(id); };
   var mode = 'login', recuperation = false, compte = null;
   var RETOUR = location.origin + location.pathname;
@@ -88,7 +88,7 @@
       var txt = el('span'); txt.appendChild(el('b', nomDe(r.membre))); txt.appendChild(el('small', r.email || ''));
       li.appendChild(txt);
       var actions = el('span', '', 'acts');
-      function bouton(label, cls, fn) { var b = el('button', label, cls); b.type = 'button'; b.onclick = function () { action(null, async function () { await fn(); msg(''); await render(); }); }; actions.appendChild(b); }
+      function bouton(label, cls, fn) { var b = el('button', label, cls); b.type = 'button'; b.onclick = function () { void action(null, async function () { await fn(); msg(''); await render(); }); }; actions.appendChild(b); }
       if (r.statut === 'en_attente') {
         bouton('Valider', 'mini', function () { return sb.from('comptes').update({ statut: 'valide' }).eq('user_id', r.user_id).then(ok); });
         bouton('Refuser', 'mini ghost', function () { return sb.from('comptes').update({ statut: 'refuse' }).eq('user_id', r.user_id).then(ok); });
@@ -135,7 +135,7 @@
   $('f-auth').onsubmit = function (ev) {
     ev.preventDefault();
     var f = ev.target, email = f.email.value.trim(), password = f.password.value;
-    action(f, async function () {
+    void action(f, async function () {
       if (mode === 'login') { ok(await sb.auth.signInWithPassword({ email: email, password: password })); msg(''); return; }
       var d = ok(await sb.auth.signUp({ email: email, password: password, options: { emailRedirectTo: RETOUR } }));
       msg(d.session ? 'Compte créé.' : 'Compte créé : cliquez sur le lien de confirmation reçu par e-mail, puis connectez-vous.', 'ok');
@@ -145,7 +145,7 @@
   $('b-oubli').onclick = function () {
     var email = $('f-auth').email.value.trim();
     if (!email) return msg('Saisissez d\'abord votre e-mail.', 'err');
-    action($('f-auth'), async function () {
+    void action($('f-auth'), async function () {
       ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: RETOUR }));
       msg('Un lien pour choisir un nouveau mot de passe vous a été envoyé.', 'ok');
     });
@@ -153,19 +153,19 @@
 
   $('f-reset').onsubmit = function (ev) {
     ev.preventDefault();
-    action(ev.target, async function () {
+    void action(ev.target, async function () {
       ok(await sb.auth.updateUser({ password: ev.target.password.value }));
       recuperation = false; msg('Mot de passe modifié.', 'ok'); await render();
     });
   };
 
-  $('b-logout').onclick = function () { action(null, async function () { ok(await sb.auth.signOut()); msg(''); }); };
+  $('b-logout').onclick = function () { void action(null, async function () { ok(await sb.auth.signOut()); msg(''); }); };
 
   $('f-choix').onsubmit = function (ev) {
     ev.preventDefault();
     var membre = $('i-membre').value;
     if (!membre) return;
-    action(ev.target, async function () {
+    void action(ev.target, async function () {
       var uid = ok(await sb.auth.getUser()).user.id;
       if (compte) ok(await sb.from('comptes').delete().eq('user_id', uid)); // ancienne demande refusée
       ok(await sb.from('comptes').insert({ user_id: uid, membre: membre }));
@@ -174,7 +174,7 @@
   };
 
   $('b-annuler').onclick = function () {
-    action(null, async function () {
+    void action(null, async function () {
       var uid = ok(await sb.auth.getUser()).user.id;
       ok(await sb.from('comptes').delete().eq('user_id', uid));
       msg(''); await render();
@@ -186,7 +186,7 @@
     ev.target.value = '';
     if (!file || !compte) return;
     msg('Envoi de la photo…');
-    action($('v-profil'), async function () {
+    void action($('v-profil'), async function () {
       var blob = await carreJpeg(file, 512);
       var path = compte.membre + '/' + Date.now() + '.jpg';
       ok(await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' }));
@@ -200,7 +200,7 @@
 
   $('b-suppr').onclick = function () {
     if (!compte || !confirm('Supprimer votre photo ?')) return;
-    action(null, async function () {
+    void action(null, async function () {
       var row = ok(await sb.from('avatars').select('path').eq('membre', compte.membre).maybeSingle());
       ok(await sb.from('avatars').delete().eq('membre', compte.membre));
       if (row) await sb.storage.from('avatars').remove([row.path]);
@@ -211,6 +211,6 @@
   // Ne pas appeler Supabase directement dans ce rappel (verrou interne) : on diffère.
   sb.auth.onAuthStateChange(function (evenement) {
     if (evenement === 'PASSWORD_RECOVERY') recuperation = true;
-    setTimeout(function () { action(null, render); }, 0);
+    setTimeout(function () { void action(null, render); }, 0);
   });
 })();

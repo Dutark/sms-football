@@ -6,9 +6,10 @@
 <div class="mw" id="equipe-matchs" data-api="{{ club.scorenco_api_semaine }}" data-club="{{ club.scorenco_club_id }}" data-equipes="{{ scorenco_json }}" data-ids="{{ equipe.scorenco|join(',') }}" data-scorenco="{{ club.scorenco }}">
 <p class="mw-msg">Chargement des matchs…</p><noscript><p class="mw-msg">Activez JavaScript pour voir les matchs, ou consultez <a href="{{ club.scorenco }}">Score'n'co</a>.</p></noscript></div>
 <p class="note">Données fournies par <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>.</p>{% endif %}
-{% if equipe.widget %}<div class="sec-in">{% with sh_titre="Classement", sh_lien="" if equipe.scorenco else club.scorenco, sh_texte="Score'n'co" %}{% include "partials/sh.html" %}{% endwith %}
-<div class="frame"><iframe src="{{ equipe.widget }}" title="Classement et résultats {{ equipe.nom }}" loading="lazy" height="{{ 500 if 'widgets.' in equipe.widget else 900 }}"></iframe></div>
-<p class="note">Classement fourni par <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>.</p></div>
+{% if equipe.scorenco %}<div class="sec-in">{% with sh_titre="Classement", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="mw" id="equipe-classement" data-api="{{ club.scorenco_api_classement }}" data-secours="{{ equipe.widget or '' }}"><p class="mw-msg">Chargement du classement…</p></div></div>
+{% elif equipe.widget %}<div class="sec-in">{% with sh_titre="Classement", sh_lien=club.scorenco, sh_texte="Score'n'co" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="frame"><iframe src="{{ equipe.widget }}" title="Classement {{ equipe.nom }}" loading="lazy" height="{{ 500 if 'widgets.' in equipe.widget else 900 }}"></iframe></div></div>
 {% elif not equipe.scorenco %}{% with sh_titre="Résultats & classement", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
 <p class="empty">Pas de résultats en ligne pour cette équipe. Retrouvez l'actualité du club sur <a href="{{ club.facebook }}" target="_blank" rel="noopener">Facebook</a> et <a href="{{ club.instagram }}" target="_blank" rel="noopener">Instagram</a>.</p>{% endif %}
 </section>

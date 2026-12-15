@@ -86,4 +86,5 @@ def test_correspondance_scorenco():
     assert not set(map(str, ids)) & set(d["club"]["scorenco_noms"]), "équipe à la fois reliée et nommée à part"
     carte = scorenco_equipes(d)
     assert carte["20721"] == {"nom": "Séniors A", "href": "equipe-seniors-a.html"}
-    assert d["club"]["scorenco_api_semaine"].startswith("https://cache.scorenco.com/")
+    for cle in ("scorenco_api_semaine", "scorenco_api_classement"):
+        assert d["club"][cle].startswith("https://cache.scorenco.com/"), cle

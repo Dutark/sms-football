@@ -1,0 +1,1 @@
+<ul class="people">{% for p in membres %}<li><span class="n">{{ p.nom }}</span><span class="r">{{ p.role }}</span>{% if p.tel %}<a class="tel" href="tel:{{ p.tel|replace(' ','') }}">{{ p.tel }}</a>{% endif %}</li>{% endfor %}</ul>

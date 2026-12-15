@@ -1,0 +1,641 @@
+{
+  "saison": "2022-23",
+  "bureau": {
+    "titre": "Bureau",
+    "image": "Organigramme-Bureau.jpg",
+    "groupes": [
+      {
+        "titre": "Présidence",
+        "membres": [
+          {
+            "nom": "Corentin MERIEAU",
+            "role": "Président",
+            "tel": "06 10 26 51 70"
+          },
+          {
+            "nom": "Frédéric BELOIN",
+            "role": "Vice-président",
+            "tel": "06 22 62 24 05"
+          }
+        ]
+      },
+      {
+        "titre": "Secrétariat",
+        "membres": [
+          {
+            "nom": "Emilie DAHERON",
+            "role": "Secrétaire",
+            "tel": "06 29 61 21 66"
+          },
+          {
+            "nom": "Hélène BOISSEAU",
+            "role": "Secrétaire adjointe",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Trésorerie",
+        "membres": [
+          {
+            "nom": "Vincent RAVELEAU",
+            "role": "Trésorier",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Membres",
+        "membres": [
+          {
+            "nom": "Logane CRABEIL",
+            "role": "Membre",
+            "tel": ""
+          },
+          {
+            "nom": "Martin CLOCHARD",
+            "role": "Membre",
+            "tel": ""
+          },
+          {
+            "nom": "Lilian CHEREL",
+            "role": "Membre",
+            "tel": ""
+          },
+          {
+            "nom": "Alexis DOUAUD",
+            "role": "Membre",
+            "tel": ""
+          },
+          {
+            "nom": "Romain DENIEUL",
+            "role": "Membre",
+            "tel": ""
+          },
+          {
+            "nom": "Benoit PAVAGEAU",
+            "role": "Membre",
+            "tel": ""
+          },
+          {
+            "nom": "Jean-Michel SOULARD",
+            "role": "Membre",
+            "tel": ""
+          }
+        ]
+      }
+    ]
+  },
+  "commissions": {
+    "titre": "Commissions",
+    "image": "Organigramme-Comissions.jpg",
+    "groupes": [
+      {
+        "titre": "Com' Traceurs",
+        "membres": [
+          {
+            "nom": "Marcel BELOIN",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Jean-Pierre MINGUET",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Joël BAREAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Gaby CAILLAUD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Luc RAMBAUD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Bernard LOUINEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Christian LEBRETON",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Jean-Paul NEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Pierre LOIRET",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Jean-Louis PAVAGEAU",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Com' Arbitrage",
+        "membres": [
+          {
+            "nom": "Sébastien BOISSEAU",
+            "role": "Responsable",
+            "tel": "06 24 61 45 78"
+          },
+          {
+            "nom": "Ethan BOISSEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Emilie DAHERON",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Myriam BROCHARD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Dimitri BRAMIN",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Bruno GOURAUD",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Com' Sponsors",
+        "membres": [
+          {
+            "nom": "Frédéric BELOIN",
+            "role": "Responsable",
+            "tel": "06 22 62 24 05"
+          },
+          {
+            "nom": "Patrice CHAPELEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Christophe ROBERT",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Manoël GALLOT",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Florent BRAUD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Martin CLOCHARD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Simon FINOT",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Com' Com",
+        "membres": [
+          {
+            "nom": "Logane CRABEIL",
+            "role": "Responsable",
+            "tel": "06 78 71 21 09"
+          },
+          {
+            "nom": "Benoit PAVAGEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Carla PAVAGEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Pauline SIMONNEAU",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Tom POTIER",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Elodie DELAVAUD",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Com' Fête",
+        "membres": [
+          {
+            "nom": "Lilian CHEREL",
+            "role": "Responsable",
+            "tel": "06 65 90 55 99"
+          },
+          {
+            "nom": "Amandine JOUINEAU",
+            "role": "Responsable bar",
+            "tel": "06 30 59 57 89"
+          },
+          {
+            "nom": "Mickael RIVAUD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Cyril Epaulais",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Tom POTIER",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Romain GIRAUD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Gaëtan MANGONE",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Samuel MACE",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Jean-Michel SOULARD",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Christophe BRAMIN",
+            "role": "",
+            "tel": ""
+          },
+          {
+            "nom": "Samuel AIRIEAU",
+            "role": "",
+            "tel": ""
+          }
+        ]
+      }
+    ]
+  },
+  "sportif": {
+    "titre": "Organigramme sportif",
+    "image": "Organigramme-Sportif.jpg",
+    "groupes": [
+      {
+        "titre": "Direction",
+        "membres": [
+          {
+            "nom": "Corentin MERIEAU",
+            "role": "Président",
+            "tel": "06 10 26 51 70"
+          },
+          {
+            "nom": "Frédéric BELOIN",
+            "role": "Vice-président",
+            "tel": "06 22 62 24 05"
+          }
+        ]
+      },
+      {
+        "titre": "Arbitrage",
+        "membres": [
+          {
+            "nom": "Sébastien BOISSEAU",
+            "role": "Référent arbitrage",
+            "tel": ""
+          },
+          {
+            "nom": "Sébastien BOISSEAU",
+            "role": "Arbitre",
+            "tel": ""
+          },
+          {
+            "nom": "Ethan BOISSEAU",
+            "role": "Arbitre",
+            "tel": ""
+          },
+          {
+            "nom": "Bruno GOURAUD",
+            "role": "Arbitre",
+            "tel": ""
+          },
+          {
+            "nom": "Dimitri BRAMIN",
+            "role": "Arbitre",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Séniors",
+        "membres": [
+          {
+            "nom": "Thibaud MOUCHET",
+            "role": "Séniors A · responsable Séniors et coach",
+            "tel": "06 67 62 78 09"
+          },
+          {
+            "nom": "Lilian CHEREL",
+            "role": "Séniors A · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Mickaël RIVAUD",
+            "role": "Séniors A · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Lucien ORIEUX",
+            "role": "Séniors A · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Pierre TOURNEUX",
+            "role": "Séniors A · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Didier TINTAUD",
+            "role": "Séniors B · coach",
+            "tel": ""
+          },
+          {
+            "nom": "Romain MOCQUET",
+            "role": "Séniors B · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Sébastien BROHON",
+            "role": "Séniors B · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Julien GRELIER",
+            "role": "Loisirs · responsable",
+            "tel": ""
+          },
+          {
+            "nom": "Fabien GROLLEAU",
+            "role": "Féminines · responsable et coach",
+            "tel": "06 35 20 97 60"
+          },
+          {
+            "nom": "Temes LATOUCHE",
+            "role": "Féminines · coach adjoint",
+            "tel": ""
+          },
+          {
+            "nom": "Jonathan LOISEAU",
+            "role": "Féminines · dirigeant",
+            "tel": ""
+          },
+          {
+            "nom": "Manon DENOUE",
+            "role": "Féminines · dirigeante",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Jeunes — direction technique",
+        "membres": [
+          {
+            "nom": "Jean-François MARTIN",
+            "role": "Responsable technique jeunes",
+            "tel": "06 12 16 75 06"
+          },
+          {
+            "nom": "Mathis MABIT",
+            "role": "Stagiaire BPJEPS APT",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Foot à 11",
+        "membres": [
+          {
+            "nom": "Hélène BOISSEAU",
+            "role": "Responsable administrative",
+            "tel": "06 30 92 38 28"
+          },
+          {
+            "nom": "Frédéric BELOIN",
+            "role": "Responsable Herbergement",
+            "tel": "06 22 62 24 05"
+          },
+          {
+            "nom": "Yohan GUILLOTON",
+            "role": "Responsable technique",
+            "tel": ""
+          },
+          {
+            "nom": "Cyril DELACOUR",
+            "role": "U18 A",
+            "tel": ""
+          },
+          {
+            "nom": "Jean-Michel SOULARD",
+            "role": "U18 A",
+            "tel": ""
+          },
+          {
+            "nom": "Martin CLOCHARD",
+            "role": "U18 B",
+            "tel": ""
+          },
+          {
+            "nom": "Manoël GALLOT",
+            "role": "U18 B",
+            "tel": ""
+          },
+          {
+            "nom": "Temes LATOUCHE",
+            "role": "U18 B",
+            "tel": ""
+          },
+          {
+            "nom": "Thibaud VERDON",
+            "role": "Responsable technique · U15 A",
+            "tel": "06 10 56 13 83"
+          },
+          {
+            "nom": "Geoffrey BABIN",
+            "role": "U15 A",
+            "tel": ""
+          },
+          {
+            "nom": "David PRIOUL",
+            "role": "U15 B",
+            "tel": ""
+          },
+          {
+            "nom": "Emmanuel CLEMENT",
+            "role": "U15 B",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Foot à 8",
+        "membres": [
+          {
+            "nom": "Sébastien BROHON",
+            "role": "U13 garçons",
+            "tel": ""
+          },
+          {
+            "nom": "Emmanuel CLEMENT",
+            "role": "U13 garçons",
+            "tel": ""
+          },
+          {
+            "nom": "Benoit PAVAGEAU",
+            "role": "U13 garçons",
+            "tel": ""
+          },
+          {
+            "nom": "Sébastien DAHERON",
+            "role": "U13 féminines",
+            "tel": "06 22 04 51 37"
+          },
+          {
+            "nom": "Lisa GUILLOTON",
+            "role": "U13 féminines",
+            "tel": ""
+          },
+          {
+            "nom": "Basile POTIER",
+            "role": "U10/U11",
+            "tel": ""
+          },
+          {
+            "nom": "Romain DENIEUL",
+            "role": "U10/U11",
+            "tel": ""
+          },
+          {
+            "nom": "Benoit PORTIER",
+            "role": "U10/U11",
+            "tel": ""
+          },
+          {
+            "nom": "Stéphane COUILLAUD",
+            "role": "U10/U11",
+            "tel": ""
+          },
+          {
+            "nom": "Anthony MOINARD",
+            "role": "U10/U11",
+            "tel": ""
+          },
+          {
+            "nom": "Éric PETIOT",
+            "role": "U10/U11",
+            "tel": ""
+          },
+          {
+            "nom": "Clovis BOUTET",
+            "role": "U10/U11",
+            "tel": ""
+          }
+        ]
+      },
+      {
+        "titre": "Foot à 5 et à 3",
+        "membres": [
+          {
+            "nom": "Mathis MABIT",
+            "role": "U8/U9",
+            "tel": ""
+          },
+          {
+            "nom": "Lorenzo BROHON",
+            "role": "U8/U9",
+            "tel": ""
+          },
+          {
+            "nom": "Nathan DENIS",
+            "role": "U8/U9",
+            "tel": ""
+          },
+          {
+            "nom": "Maxime MACE",
+            "role": "U8/U9",
+            "tel": ""
+          },
+          {
+            "nom": "Julien MINGUET",
+            "role": "U8/U9",
+            "tel": ""
+          },
+          {
+            "nom": "Mathis MABIT",
+            "role": "U6/U7",
+            "tel": ""
+          },
+          {
+            "nom": "Romain DENIEUL",
+            "role": "U6/U7",
+            "tel": ""
+          },
+          {
+            "nom": "Pauline SIMONNEAU",
+            "role": "U6/U7",
+            "tel": ""
+          },
+          {
+            "nom": "Laurie GAUTHIER",
+            "role": "U6/U7",
+            "tel": ""
+          },
+          {
+            "nom": "Manon DENOUE",
+            "role": "U6/U7",
+            "tel": ""
+          }
+        ]
+      }
+    ]
+  }
+}

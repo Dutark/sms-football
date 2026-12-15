@@ -1,0 +1,5 @@
+@media(max-width:880px){
+ .burger{display:block}.menu{display:none;position:absolute;top:68px;left:0;right:0;background:var(--ink);flex-direction:column;align-items:stretch;padding:12px 20px 20px;max-height:calc(100vh - 68px);overflow:auto}
+ body.open .menu{display:flex}.mm{display:block!important;position:static;background:transparent;color:#fff;box-shadow:none;padding:0 0 0 14px}.mm a{color:#c9ccd2}.mm h4{color:#8b909a;margin-top:10px}
+ .hero-in{grid-template-columns:1fr;padding:44px 20px}.crest{width:130px;order:-1;justify-self:start}.split,.foot{grid-template-columns:1fr}
+}

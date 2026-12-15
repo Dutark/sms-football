@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}<div class="wrap">
+<header class="ph"><p class="crumb"><a href="equipes.html">Équipes</a> / <a href="equipes.html#{{ equipe.famille }}">{{ famille.nom }}</a></p>
+<h1>{{ equipe.nom }}{% if equipe.niveau %} <span class="lvl">{{ equipe.niveau }}</span>{% endif %}</h1></header>
+<div class="split"><section><h2>Résultats &amp; classement</h2>
+{% if equipe.widget %}<div class="frame"><iframe src="{{ equipe.widget }}" title="Classement et résultats {{ equipe.nom }}" loading="lazy" height="{{ 500 if 'widgets.' in equipe.widget else 900 }}"></iframe></div>
+<p class="note">Classement et résultats fournis par <a href="{{ club.scorenco }}" target="_blank" rel="noopener">Score'n'co</a>.</p>
+{% else %}<p class="empty">Pas de classement en ligne pour cette équipe. Retrouvez l'actualité du club sur <a href="{{ club.facebook }}" target="_blank" rel="noopener">Facebook</a> et <a href="{{ club.instagram }}" target="_blank" rel="noopener">Instagram</a>.</p>{% endif %}
+</section>
+{% if equipe.encadrement %}<aside class="card"><h3>Encadrement · {{ club.saison }}</h3>{% with membres=equipe.encadrement %}{% include "partials/people.html" %}{% endwith %}</aside>{% endif %}</div>
+<section class="sec"><h2>Nos sponsors</h2>{% include "partials/sponsors_strip.html" %}</section></div>{% endblock %}

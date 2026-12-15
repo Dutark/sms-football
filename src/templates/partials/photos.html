@@ -1,0 +1,2 @@
+{# Photos d'équipe : liste « photos » de { src, titre } (chemins relatifs à assets/img). #}
+<div class="photos{% if photos|length > 1 %} multi{% endif %}">{% for ph in photos %}<figure><a href="assets/img/{{ ph.src }}" target="_blank" rel="noopener"><img src="assets/img/{{ ph.src }}" alt="Photo {{ ph.titre }} {{ saison }}" loading="lazy" width="1400" height="1050"></a><figcaption>{{ ph.titre }} · {{ saison }}</figcaption></figure>{% endfor %}</div>

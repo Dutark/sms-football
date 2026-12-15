@@ -67,6 +67,12 @@
             "role": "Référent bureau séniors masculins",
             "tel": ""
           }
+        ],
+        "photos": [
+          {
+            "src": "photos/bureau.jpg",
+            "titre": "Bureau"
+          }
         ]
       }
     ]
@@ -302,6 +308,12 @@
             "role": "",
             "tel": ""
           }
+        ],
+        "photos": [
+          {
+            "src": "photos/arbitres.jpg",
+            "titre": "Arbitres"
+          }
         ]
       },
       {
@@ -351,6 +363,12 @@
             "nom": "Pierre LOIRET",
             "role": "",
             "tel": ""
+          }
+        ],
+        "photos": [
+          {
+            "src": "photos/traceurs.jpg",
+            "titre": "Traceurs"
           }
         ]
       }
@@ -572,6 +590,12 @@
             "nom": "Sylvain PROUTIERE",
             "role": "U18 F · dirigeant",
             "tel": ""
+          }
+        ],
+        "photos": [
+          {
+            "src": "photos/gf-u8-u11.jpg",
+            "titre": "Groupement féminin U8/U9/U10/U11"
           }
         ]
       },

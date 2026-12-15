@@ -42,6 +42,12 @@
       ],
       "scorenco": [
         20721
+      ],
+      "photos": [
+        {
+          "src": "photos/seniors-a.jpg",
+          "titre": "Séniors masculins A"
+        }
       ]
     },
     {
@@ -74,6 +80,12 @@
       ],
       "scorenco": [
         48816
+      ],
+      "photos": [
+        {
+          "src": "photos/seniors-b.jpg",
+          "titre": "Séniors masculins B"
+        }
       ]
     },
     {
@@ -96,6 +108,12 @@
       ],
       "scorenco": [
         471582
+      ],
+      "photos": [
+        {
+          "src": "photos/seniors-c.jpg",
+          "titre": "Séniors masculins C"
+        }
       ]
     },
     {
@@ -118,6 +136,16 @@
       ],
       "scorenco": [
         5175818
+      ],
+      "photos": [
+        {
+          "src": "photos/seniors-f.jpg",
+          "titre": "Séniors féminines foot à 11"
+        },
+        {
+          "src": "photos/seniors-f-a8.jpg",
+          "titre": "Séniors féminines foot à 8"
+        }
       ]
     },
     {
@@ -135,6 +163,12 @@
       ],
       "scorenco": [
         51071
+      ],
+      "photos": [
+        {
+          "src": "photos/loisirs.jpg",
+          "titre": "Loisirs"
+        }
       ]
     },
     {
@@ -152,6 +186,12 @@
       ],
       "scorenco": [
         29005
+      ],
+      "photos": [
+        {
+          "src": "photos/u16-u18.jpg",
+          "titre": "Groupement masculin U16/U17/U18"
+        }
       ]
     },
     {
@@ -179,6 +219,12 @@
       ],
       "scorenco": [
         548229
+      ],
+      "photos": [
+        {
+          "src": "photos/u18-f.jpg",
+          "titre": "Groupement féminin U18"
+        }
       ]
     },
     {
@@ -196,6 +242,12 @@
       ],
       "scorenco": [
         22122
+      ],
+      "photos": [
+        {
+          "src": "photos/u16-u18.jpg",
+          "titre": "Groupement masculin U16/U17/U18"
+        }
       ]
     },
     {
@@ -218,6 +270,12 @@
       ],
       "scorenco": [
         51177
+      ],
+      "photos": [
+        {
+          "src": "photos/u16-u18.jpg",
+          "titre": "Groupement masculin U16/U17/U18"
+        }
       ]
     },
     {
@@ -245,6 +303,16 @@
       ],
       "scorenco": [
         50767
+      ],
+      "photos": [
+        {
+          "src": "photos/u15-a.jpg",
+          "titre": "Groupement masculin U15 A"
+        },
+        {
+          "src": "photos/u15.jpg",
+          "titre": "Groupement masculin U15 (A, B et C)"
+        }
       ]
     },
     {
@@ -267,6 +335,16 @@
       ],
       "scorenco": [
         49451
+      ],
+      "photos": [
+        {
+          "src": "photos/u15-b.jpg",
+          "titre": "Groupement masculin U15 B"
+        },
+        {
+          "src": "photos/u15.jpg",
+          "titre": "Groupement masculin U15 (A, B et C)"
+        }
       ]
     },
     {
@@ -294,6 +372,12 @@
       ],
       "scorenco": [
         548276
+      ],
+      "photos": [
+        {
+          "src": "photos/u15-f.jpg",
+          "titre": "Groupement féminin U14/U15"
+        }
       ]
     },
     {
@@ -316,6 +400,12 @@
       ],
       "scorenco": [
         548273
+      ],
+      "photos": [
+        {
+          "src": "photos/u13-f.jpg",
+          "titre": "Groupement féminin U12/U13"
+        }
       ]
     },
     {
@@ -333,6 +423,12 @@
       ],
       "scorenco": [
         48824
+      ],
+      "photos": [
+        {
+          "src": "photos/u12-u13.jpg",
+          "titre": "Pré-formation U12/U13"
+        }
       ]
     },
     {
@@ -350,6 +446,12 @@
       ],
       "scorenco": [
         48848
+      ],
+      "photos": [
+        {
+          "src": "photos/u12-u13.jpg",
+          "titre": "Pré-formation U12/U13"
+        }
       ]
     },
     {
@@ -370,7 +472,13 @@
           "tel": "06 37 96 58 85"
         }
       ],
-      "scorenco": []
+      "scorenco": [],
+      "photos": [
+        {
+          "src": "photos/u10-u11.jpg",
+          "titre": "École de foot U10/U11"
+        }
+      ]
     },
     {
       "slug": "u11-b",
@@ -390,7 +498,13 @@
           "tel": "06 37 96 58 85"
         }
       ],
-      "scorenco": []
+      "scorenco": [],
+      "photos": [
+        {
+          "src": "photos/u10-u11.jpg",
+          "titre": "École de foot U10/U11"
+        }
+      ]
     },
     {
       "slug": "u8-u9",
@@ -410,7 +524,13 @@
           "tel": "07 78 15 42 32"
         }
       ],
-      "scorenco": []
+      "scorenco": [],
+      "photos": [
+        {
+          "src": "photos/u8-u9.jpg",
+          "titre": "École de foot U8/U9"
+        }
+      ]
     },
     {
       "slug": "u6-u7",
@@ -430,7 +550,13 @@
           "tel": "07 78 15 42 32"
         }
       ],
-      "scorenco": []
+      "scorenco": [],
+      "photos": [
+        {
+          "src": "photos/u6-u7.jpg",
+          "titre": "École de foot U6/U7"
+        }
+      ]
     }
   ]
 }

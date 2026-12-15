@@ -210,7 +210,7 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 .pr-card{max-width:560px;border-top-color:var(--red)}
 .pr-moi{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;background:var(--ink);color:#fff;padding:16px 22px;border-bottom:4px solid;border-image:var(--grad) 1}
 .pr-moi div{display:flex;flex-direction:column;line-height:1.15}.pr-moi .muted{color:#9aa0aa;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
-.pr-moi b{font:700 1.7rem/1 var(--fd);font-stretch:condensed}.pr-moi .lnk{margin-left:auto;color:#fff}
+.pr-moi b{font:700 1.7rem/1 var(--fd);font-stretch:condensed}.pr-moi .pr-edit{margin:4px 0 0;color:#c3c6cc;font-size:.78rem;text-align:left}.pr-moi .pr-edit:hover{color:#fff}.pr-moi .lnk{margin-left:auto;color:#fff}
 .pr-tabs{margin:0}.pr-tabs button{font-size:1.25rem}
 .pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .pm{background:#fff;display:flex;flex-direction:column;border-top:4px solid var(--ink)}.pm.fait{border-top-color:#1f9d55}

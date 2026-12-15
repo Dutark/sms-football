@@ -14,7 +14,9 @@
 <div class="row"><button class="btn" type="submit" id="b-pr-auth">Se connecter</button><a class="lnk" href="compte.html">Mot de passe oublié ?</a></div></form></section>
 <section id="pr-pseudo" class="card pr-card" hidden><h3>Choisissez votre pseudo</h3><p class="muted small">C'est le nom affiché dans le classement (2 à 20 caractères).</p>
 <form id="f-pr-pseudo" class="form"><label>Pseudo<input name="pseudo" required minlength="2" maxlength="20" autocomplete="nickname"></label><div class="row"><button class="btn" type="submit">C'est parti</button></div></form></section>
-<div id="pr-moi" class="pr-moi" hidden><div><span class="muted">Joueur</span><b id="pr-pseudo-nom"></b></div><div><span class="muted">Points</span><b id="pr-points">0</b></div><div><span class="muted">Rang</span><b id="pr-rang">–</b></div><button type="button" class="lnk" id="b-pr-logout">Se déconnecter</button></div>
+<div id="pr-moi" class="pr-moi" hidden><div><span class="muted">Joueur</span><b id="pr-pseudo-nom"></b><button type="button" class="lnk pr-edit" id="b-pr-renommer">Modifier mon pseudo</button></div><div><span class="muted">Points</span><b id="pr-points">0</b></div><div><span class="muted">Rang</span><b id="pr-rang">–</b></div><button type="button" class="lnk" id="b-pr-logout">Se déconnecter</button></div>
+<form id="f-pr-renommer" class="card pr-card form" hidden><label>Nouveau pseudo<input name="pseudo" required minlength="2" maxlength="20" autocomplete="nickname"></label>
+<div class="row"><button class="btn" type="submit">Enregistrer</button><button type="button" class="lnk" id="b-pr-renommer-annuler">Annuler</button></div></form>
 <div class="tabs pr-tabs" role="tablist"><button type="button" class="on" data-vue="jouer" role="tab">À jouer</button><button type="button" data-vue="resultats" role="tab">Résultats</button><button type="button" data-vue="classement" role="tab">Classement</button></div>
 <section id="v-jouer" class="pr-vue"><div class="pr-grid" id="pr-avenir"><p class="mw-msg">Chargement…</p></div></section>
 <section id="v-resultats" class="pr-vue" hidden><div class="pr-grid" id="pr-passes"></div></section>

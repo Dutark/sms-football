@@ -214,6 +214,7 @@
     show('pr-auth', !etat.session);
     show('pr-pseudo', !!etat.session && !etat.joueur);
     show('pr-moi', !!etat.joueur);
+    if (!etat.joueur) show('f-pr-renommer', false);
     if (etat.joueur) $('pr-pseudo-nom').textContent = etat.joueur.pseudo;
     await charger();
   }
@@ -259,6 +260,25 @@
       ok(await sb.from('pronos_joueurs').insert({ user_id: etat.session.user.id, pseudo: f.pseudo.value.trim() }));
       await rendre();
       msg('Bienvenue ! Pronostiquez les prochains matchs ci-dessous.', 'ok');
+    });
+  };
+  // Changer de pseudo : la base vérifie qu'il est libre et valide
+  $('b-pr-renommer').onclick = function () {
+    var f = $('f-pr-renommer');
+    f.pseudo.value = etat.joueur ? etat.joueur.pseudo : '';
+    show('f-pr-renommer', true);
+    f.pseudo.focus(); f.pseudo.select();
+  };
+  $('b-pr-renommer-annuler').onclick = function () { show('f-pr-renommer', false); };
+  $('f-pr-renommer').onsubmit = function (ev) {
+    ev.preventDefault();
+    var f = ev.target, nouveau = f.pseudo.value.trim();
+    void action(f, async function () {
+      if (nouveau === etat.joueur.pseudo) { show('f-pr-renommer', false); return; }
+      ok(await sb.from('pronos_joueurs').update({ pseudo: nouveau }).eq('user_id', etat.session.user.id));
+      show('f-pr-renommer', false);
+      await rendre();
+      msg('Pseudo modifié : vous apparaissez maintenant comme « ' + nouveau + ' » dans le classement.', 'ok');
     });
   };
   $('b-pr-logout').onclick = function () {

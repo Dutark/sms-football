@@ -5,6 +5,6 @@
 <div><h4>{{ club.nom }}</h4><p>Club de football amateur de {{ club.ville }}, en Vendée (85). Séniors, groupement jeunes et école de foot.</p></div>
 <div><h4>Le club</h4><a href="organigrammes.html">Organigrammes</a><a href="benevoles.html">Bénévoles</a><a href="sponsors.html">Partenaires</a></div>
 <div><h4>Les équipes</h4>{% for f in familles %}<a href="equipes.html#{{ f.id }}">{{ f.nom }}</a>{% endfor %}</div>
-<div><h4>En ligne</h4><a href="{{ club.scorenco }}" target="_blank" rel="noopener">Résultats Score'n'co</a><a href="{{ club.boutique }}" target="_blank" rel="noopener">Boutique officielle</a><a href="{{ club.facebook }}" target="_blank" rel="noopener">Facebook</a><a href="{{ club.instagram }}" target="_blank" rel="noopener">Instagram</a></div>
+<div><h4>En ligne</h4><a href="appli.html">L'appli Pronos</a><a href="{{ club.scorenco }}" target="_blank" rel="noopener">Résultats Score'n'co</a><a href="{{ club.boutique }}" target="_blank" rel="noopener">Boutique officielle</a><a href="{{ club.facebook }}" target="_blank" rel="noopener">Facebook</a><a href="{{ club.instagram }}" target="_blank" rel="noopener">Instagram</a></div>
 </div>
 <div class="wrap foot-bot"><span>© {{ club.nom }} {{ club.ville }}</span><a href="#top">Haut de page ↑</a></div></footer>

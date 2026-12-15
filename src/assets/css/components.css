@@ -229,3 +229,32 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 .pr-rk td.eq{font-weight:600}.pr-rk td.vide{text-align:center;color:var(--mut);padding:24px}
 .pr-regle{margin:0}
 @media(max-width:600px){.pr-grid{grid-template-columns:1fr}.pr-moi{gap:10px 22px}.pr-moi b{font-size:1.4rem}.pr-tabs button{font-size:1.05rem;padding:10px 10px}}
+/* Page « L'appli » */
+.pr-applink{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}.pr-applink:hover{color:var(--orange)}
+.ap-top{display:flex;align-items:flex-start;gap:32px}
+.ap-icon{width:120px;height:120px;border-radius:26px;flex:none;box-shadow:0 12px 30px -10px #000c,0 0 0 1px #ffffff1f}
+.ap-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.ap-ouvrir{background:none;border:2px solid #ffffff59;clip-path:none}.ap-ouvrir:hover{border-color:#fff}
+.ap-etat{min-height:1.5em;margin:12px 0 0!important;color:var(--orange)!important;font-weight:600;font-size:.95rem!important}
+.ap-sec{padding-block:40px 8px}
+.ap-os{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ap-card{position:relative;background:#fff;padding:24px 24px 18px;border-top:4px solid var(--ink)}
+.ap-card h3{font-size:1.5rem;margin-bottom:.6em}
+.ap-card ol{margin:0;padding:0;list-style:none;counter-reset:etape;display:flex;flex-direction:column;gap:12px}
+.ap-card li{counter-increment:etape;position:relative;padding-left:40px;line-height:1.45}
+.ap-card li::before{content:counter(etape);position:absolute;left:0;top:-2px;width:28px;height:28px;display:grid;place-items:center;background:var(--ink);color:#fff;font:700 1rem/1 var(--fd)}
+.ap-card.moi{border-top-color:var(--red);box-shadow:0 14px 30px -18px #10111480}.ap-card.moi li::before{background:var(--grad)}
+.ap-moi{display:none;position:absolute;top:-4px;right:16px;background:var(--grad);color:#fff;font:700 .72rem/1 var(--fd);text-transform:uppercase;letter-spacing:.08em;padding:6px 9px}.ap-card.moi .ap-moi{display:block}
+.ap-ic{width:20px;height:20px;vertical-align:-4px;color:var(--red)}
+.ap-partage{display:flex;align-items:center;gap:36px;margin-top:40px;padding:32px;background:var(--ink);color:#fff}
+.ap-partage h2{font-size:1.9rem}.ap-partage p{color:#c3c6cc}
+.ap-qr{flex:none;background:#fff;padding:10px}.ap-qr img{display:block;width:200px;height:200px}
+.ap-lien code{display:inline-block;background:#ffffff14;color:#fff;padding:8px 12px;font-size:.95rem;word-break:break-all}
+.ap-sec-btn{background:#fff;color:var(--ink)}
+.ap-faq{display:flex;flex-direction:column;gap:8px;padding-bottom:48px}
+.ap-faq details{background:#fff;padding:0 20px;border-left:4px solid var(--line)}.ap-faq details[open]{border-left-color:var(--red)}
+.ap-faq summary{cursor:pointer;padding:16px 0;font:700 1.15rem/1.2 var(--fd);text-transform:uppercase;list-style:none}.ap-faq summary::-webkit-details-marker{display:none}
+.ap-faq summary::after{content:"+";float:right;color:var(--red);font-size:1.4rem;line-height:.9}.ap-faq details[open] summary::after{content:"−"}
+.ap-faq details p{margin:0 0 16px;color:var(--mut)}
+@media(max-width:860px){.ap-os{grid-template-columns:1fr}.ap-partage{flex-direction:column;align-items:flex-start;padding:24px}}
+@media(max-width:600px){.ap-top{flex-direction:column;align-items:flex-start;gap:18px}.ap-icon{width:84px;height:84px;border-radius:19px}}

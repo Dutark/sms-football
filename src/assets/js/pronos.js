@@ -303,15 +303,16 @@
 
   // --- Appli installable (PWA) ---
   if ('serviceWorker' in navigator) void navigator.serviceWorker.register('sw.js').catch(function () { /* facultatif */ });
+  // Dans l'appli installée, le lien d'installation n'a plus de sens
+  var installee = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (installee) show('pr-install', false);
   var invite = null;
   window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); invite = e; show('pr-install', true);
+    e.preventDefault(); invite = e; show('b-install', true);
   });
   $('b-install').onclick = function () {
     if (!invite) return;
     invite.prompt();
-    void invite.userChoice.then(function () { invite = null; show('pr-install', false); });
+    void invite.userChoice.then(function () { invite = null; show('b-install', false); });
   };
-  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
-  if (ios) { show('pr-install', true); show('b-install', false); show('pr-ios', true); }
 })();

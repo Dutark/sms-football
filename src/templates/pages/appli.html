@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block head %}<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/img/app-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pronos SMS">
+<meta property="og:image" content="{{ club.site_url }}assets/img/app-512.png">{% endblock %}
+{% block content %}{% set lien = club.site_url ~ "appli.html" %}<div class="wrap">
+<header class="ph ap-hero"><p class="crumb"><a href="index.html">Accueil</a> / <a href="pronostics.html">Pronos</a> / L'appli</p>
+<div class="ap-top"><img class="ap-icon" src="assets/img/app-192.png" alt="" width="120" height="120">
+<div><h1>L'appli <span class="lvl">Pronos SMS</span></h1>
+<p>Le jeu de pronostics des Séniors A sur votre écran d'accueil ou votre bureau, comme une vraie appli. Gratuit, sans passer par un store, mis à jour automatiquement.</p>
+<div class="ap-cta"><button type="button" class="btn" id="b-installer" hidden>Installer l'appli</button><a class="btn ap-ouvrir" href="pronostics.html" id="b-ouvrir">Ouvrir le jeu</a></div>
+<p class="ap-etat" id="ap-etat" role="status"></p></div></div></header>
+
+<section class="sec ap-sec">{% with sh_titre="Installer en 3 étapes", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="ap-os">
+<article class="ap-card" id="os-ios"><span class="ap-moi">Votre appareil</span><h3>iPhone · iPad</h3><ol>
+<li>Ouvrez ce lien dans <b>Safari</b>.</li>
+<li>Touchez le bouton <b>Partager</b> <svg class="ap-ic" viewBox="0 0 24 24" aria-label="Partager"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> en bas de l'écran.</li>
+<li>Choisissez <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</li></ol></article>
+<article class="ap-card" id="os-android"><span class="ap-moi">Votre appareil</span><h3>Android</h3><ol>
+<li>Ouvrez ce lien dans <b>Chrome</b>.</li>
+<li>Touchez <b>« Installer l'appli »</b> en haut de cette page, ou le menu <b>⋮</b> puis <b>« Installer l'application »</b>.</li>
+<li>L'icône SMS apparaît avec vos autres applis.</li></ol></article>
+<article class="ap-card" id="os-pc"><span class="ap-moi">Votre appareil</span><h3>Ordinateur</h3><ol>
+<li>Ouvrez ce lien dans <b>Chrome</b> ou <b>Edge</b>.</li>
+<li>Cliquez sur <b>« Installer l'appli »</b> en haut de cette page, ou sur l'icône <svg class="ap-ic" viewBox="0 0 24 24" aria-label="Installer"><rect x="3" y="4" width="18" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v6M9.5 11 12 13.5 14.5 11M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> à droite de la barre d'adresse.</li>
+<li>L'appli s'ouvre dans sa propre fenêtre et se retrouve dans le menu Démarrer. Sur Mac avec Safari : menu <b>Fichier → Ajouter au Dock</b>.</li></ol></article>
+</div></section>
+
+<section class="sec ap-sec ap-partage">
+<div class="ap-qr"><img src="assets/img/qr-appli.svg" alt="QR code vers {{ lien }}" width="220" height="220"></div>
+<div><h2>Sur ordinateur ? Scannez avec votre téléphone</h2>
+<p>Visez ce code avec l'appareil photo de votre téléphone, puis suivez les étapes ci-dessus. Pour inviter les supporters, partagez simplement ce lien :</p>
+<p class="ap-lien"><code id="ap-lien">{{ lien }}</code></p>
+<div class="ap-cta"><button type="button" class="btn" id="b-copier">Copier le lien</button><button type="button" class="btn ap-sec-btn" id="b-partager" hidden>Partager</button></div></div>
+</section>
+
+<section class="sec ap-sec">{% with sh_titre="Questions fréquentes", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="ap-faq">
+<details><summary>C'est une vraie application ?</summary><p>C'est une <b>appli web</b> : elle s'installe depuis ce site, sans App Store ni Play Store. Elle a son icône, s'ouvre en plein écran et se met à jour toute seule à chaque nouvelle version du site.</p></details>
+<details><summary>C'est payant ? Ça prend de la place ?</summary><p>C'est entièrement gratuit, sans publicité ni achat. L'appli pèse moins d'un mégaoctet.</p></details>
+<details><summary>Faut-il un compte ?</summary><p>Oui, un compte du site (e-mail et mot de passe) pour enregistrer vos pronostics. Vous retrouvez vos points sur tous vos appareils.</p></details>
+<details><summary>Je ne vois pas « Installer » sur mon ordinateur</summary><p>Firefox ne sait pas installer les applis web : ouvrez le lien dans Chrome ou Edge. Vous pouvez aussi simplement ajouter <a href="pronostics.html">la page du jeu</a> à vos favoris.</p></details>
+<details><summary>Comment la désinstaller ?</summary><p>Comme n'importe quelle appli : appui long sur l'icône puis « Supprimer » sur téléphone, ou menu de l'appli → « Désinstaller » sur ordinateur.</p></details>
+</div></section></div>{% endblock %}
+{% block scripts %}<script src="assets/appli.js"></script>{% endblock %}

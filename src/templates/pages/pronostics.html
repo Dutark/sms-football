@@ -3,7 +3,7 @@
 {% block content %}<div class="wrap">
 <header class="ph pr-hero"><p class="crumb"><a href="index.html">Accueil</a> / Pronos</p><h1>Pronos <span class="lvl">Séniors A</span></h1>
 <p>Pronostiquez le score de chaque match des Séniors A avant le coup d'envoi et grimpez au classement. Gratuit, pour le plaisir : <b>3 pts</b> pour le score exact, <b>1 pt</b> pour le bon résultat.</p>
-<div class="pr-install" id="pr-install" hidden><button type="button" class="btn" id="b-install">Installer l'appli</button><span id="pr-ios" hidden>Sur iPhone : bouton <b>Partager</b> puis <b>Sur l'écran d'accueil</b>.</span></div></header>
+<div class="pr-install" id="pr-install"><button type="button" class="btn" id="b-install" hidden>Installer l'appli</button><a class="pr-applink" href="appli.html">📲 Installer sur téléphone ou ordinateur</a></div></header>
 {% if not (supabase.url and supabase.cle_publique) %}<p class="empty">Le jeu n'est pas encore activé sur ce site.</p>{% else %}
 <div class="pr" id="pronos-app" data-equipe="{{ club.pronos.team_id }}">
 <p class="msg" id="pr-msg" role="status" hidden></p>

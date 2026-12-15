@@ -45,3 +45,20 @@ Le SQL a été vérifié dans PGlite (PostgreSQL en WebAssembly), avec des bouch
 - pronos des autres cachés avant le match ;
 - calcul des points et classement ;
 - synchro qui résiste à une panne de Score'n'co.
+
+## L'appli à installer (`appli.html`)
+
+**Le lien à partager :** https://dutark.github.io/sms-football/appli.html
+
+Cette page reconnaît l'appareil (iPhone, Android ou ordinateur) et met ses étapes d'installation en premier. Quand le navigateur le permet (Chrome, Edge, Android), elle affiche un bouton « Installer l'appli ». Elle contient aussi un QR code à scanner depuis un ordinateur, et des boutons pour copier ou partager le lien.
+
+Une fois installée, l'appli s'ouvre directement sur le jeu. Un appui long sur son icône propose les raccourcis Classement et Résultats.
+
+**Régénérer le QR code** (après le passage au nom de domaine smsfootball.fr, par exemple) : changer `site_url` dans `club.json`, puis lancer
+
+```
+py -m pip install segno
+py -c "import segno; segno.make('https://NOUVELLE-ADRESSE/appli.html', error='m').save('src/assets/img/qr-appli.svg', scale=8, border=2, dark='#101114', light='#ffffff', xmldecl=False, svgclass=None, lineclass=None)"
+```
+
+Sans régénération, l'ancien QR code continue de fonctionner : GitHub Pages redirige l'adresse github.io vers le domaine personnalisé.

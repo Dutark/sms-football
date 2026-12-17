@@ -46,8 +46,9 @@ Notifications envoyées :
 - **nouvel événement** au planning (plusieurs créés d'un coup = une seule notification) : à tout le groupe, sauf l'auteur ;
 - **nouveau message** dans le fil d'actu : à tout le groupe, sauf l'auteur ;
 - **nouveau commentaire** sous une publication : au coach qui l'a écrite (« Lucas Martin a commenté ta publication »), sauf s'il commente lui-même ;
-- **équipes publiées** (match) : chaque joueur reçoit sa propre notification, « Tu joues en Séniors A contre … » avec domicile ou extérieur, l'heure du match et du rendez-vous (saisis pour chaque équipe dans le match) ou « Pas retenu cette fois » ; ceux qui avaient répondu indisponible ne sont pas dérangés. La publication est définitive : une seule fois, puis plus de changement d'équipe ;
+- **équipes publiées** (match) : chaque joueur reçoit sa propre notification, « ✅ Tu joues en Séniors A » avec, sur trois lignes, l'adversaire et la compétition, le jour, l'heure du match et du rendez-vous, domicile / extérieur et le stade (saisis pour chaque équipe dans le match) ou « Pas retenu cette fois » ; ceux qui avaient répondu indisponible ne sont pas dérangés. La publication est définitive : une seule fois, puis plus de changement d'équipe ;
 - **rappel du lundi 20h** (heure de Paris) : aux joueurs qui n'ont pas répondu à un événement des 7 jours suivants.
+- **rappel la veille du match à 21h** (heure de Paris) : chaque joueur convoqué (équipes publiées) reçoit « ⚽ Demain, tu joues en Séniors A » avec adversaire, compétition, heure, domicile / extérieur, stade et rendez-vous de son équipe (match le dimanche → rappel le samedi à 21h). Une seule fois par joueur ; équipes publiées après 21h la veille : pas de rappel ;
 
 Fonctionnement : chaque appareil s'enregistre dans `vest_abonnements` (`vest_abonner`). Les déclencheurs posent la
 notification dans `vest_notifs` puis réveillent la fonction Supabase `vestiaire-push` (`pg_net`), qui envoie et

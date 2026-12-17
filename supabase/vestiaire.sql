@@ -103,6 +103,18 @@ alter table public.vest_evenements add column if not exists rendez_vous jsonb no
 alter table public.vest_evenements drop constraint if exists vest_evenements_rendez_vous_check;
 alter table public.vest_evenements add constraint vest_evenements_rendez_vous_check
   check (public.vest_heures_ok(rendez_vous) and char_length(rendez_vous::text) <= 400);
+-- Heure du match et terrain de chaque équipe : {"seniors-a": "15:00"}, {"seniors-a": "domicile" | "exterieur"}
+alter table public.vest_evenements add column if not exists coups_envoi jsonb not null default '{}'::jsonb;
+alter table public.vest_evenements drop constraint if exists vest_evenements_coups_envoi_check;
+alter table public.vest_evenements add constraint vest_evenements_coups_envoi_check
+  check (public.vest_heures_ok(coups_envoi) and char_length(coups_envoi::text) <= 400);
+create or replace function public.vest_terrains_ok(j jsonb) returns boolean language sql immutable
+  as $$ select jsonb_typeof(j) = 'object'
+               and not exists (select 1 from jsonb_each(j) x where x.value not in ('"domicile"'::jsonb, '"exterieur"'::jsonb)) $$;
+alter table public.vest_evenements add column if not exists terrains jsonb not null default '{}'::jsonb;
+alter table public.vest_evenements drop constraint if exists vest_evenements_terrains_check;
+alter table public.vest_evenements add constraint vest_evenements_terrains_check
+  check (public.vest_terrains_ok(terrains) and char_length(terrains::text) <= 400);
 
 -- Réponses des joueurs à un événement
 create table if not exists public.vest_reponses (
@@ -472,8 +484,10 @@ create or replace function public.vest_compo_notifier() returns trigger
              join public.vest_equipes q on q.slug = c.equipe where c.evenement_id = new.id loop
       insert into public.vest_notifs (groupe, type, titre, texte, cible)
       values (new.groupe, 'compo',
-              'Tu joues en ' || r.nom || coalesce(' contre ' || nullif(btrim(new.adversaires ->> r.slug), ''), ''),
+              'Tu joues en ' || r.nom || coalesce(' contre ' || nullif(btrim(new.adversaires ->> r.slug), ''), '')
+                || case new.terrains ->> r.slug when 'domicile' then ' (domicile)' when 'exterieur' then ' (extérieur)' else '' end,
               new.titre || ' · ' || jour
+                || coalesce(' · Match à ' || replace(new.coups_envoi ->> r.slug, ':', 'h'), '')
                 || coalesce(' · Rendez-vous à ' || replace(new.rendez_vous ->> r.slug, ':', 'h'), '')
                 || ' · Retrouve ton équipe dans le vestiaire.', 'joueur:' || r.user_id);
     end loop;

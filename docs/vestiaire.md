@@ -44,7 +44,7 @@ Notifications envoyées :
 
 - **nouvel événement** au planning (plusieurs créés d'un coup = une seule notification) : à tout le groupe, sauf l'auteur ;
 - **nouveau message** dans le fil d'actu : à tout le groupe, sauf l'auteur ;
-- **équipes publiées** (match) : chaque joueur reçoit sa propre notification, « Tu joues en Séniors A contre … » avec l'heure de rendez-vous (adversaire et rendez-vous saisis pour chaque équipe dans le match) ou « Pas retenu cette fois » ; ceux qui avaient répondu indisponible ne sont pas dérangés. La publication est définitive : une seule fois, puis plus de changement d'équipe ;
+- **équipes publiées** (match) : chaque joueur reçoit sa propre notification, « Tu joues en Séniors A contre … » avec domicile ou extérieur, l'heure du match et du rendez-vous (saisis pour chaque équipe dans le match) ou « Pas retenu cette fois » ; ceux qui avaient répondu indisponible ne sont pas dérangés. La publication est définitive : une seule fois, puis plus de changement d'équipe ;
 - **rappel du lundi 20h** (heure de Paris) : aux joueurs qui n'ont pas répondu à un événement des 7 jours suivants.
 
 Fonctionnement : chaque appareil s'enregistre dans `vest_abonnements` (`vest_abonner`). Les déclencheurs posent la

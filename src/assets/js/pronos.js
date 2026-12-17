@@ -56,6 +56,7 @@
   // Le classement de la poule donne la « série » de chaque équipe (2 victoire, 1 nul, 0 défaite,
   // la plus récente en premier). On relie chaque match à ses équipes par le calendrier du club.
   var formes = {};      // team_in_season_id → série, ou null si inconnue
+  var divisions = {};   // team_in_season_id → nom de sa poule (« Départemental 2 - Poule C »)
   var equipesDe = {};   // id du match → { dom, ext } (team_in_season_id)
   var formesChargees = null;
   function iso(d) { return fmt(d, { year: 'numeric' }) + '-' + fmt(d, { month: '2-digit' }) + '-' + fmt(d, { day: '2-digit' }); }
@@ -87,15 +88,34 @@
       try {
         var t = (await lireJson(d.apiClassement + '?teamId=' + encodeURIComponent(tis))).teams_team_detail_by_pk[0];
         var comp = t.team_in_season.last_competition_with_ranking[0];
-        comp.rankings.forEach(function (l) { if (Array.isArray(l.serie)) formes[l.team_in_season_id] = l.serie.slice(0, 5); });
+        var poule = String(comp.name || '').replace(/\s+/g, ' ').replace(/ - \d+$/, '').replace(/POULE/g, 'Poule').trim();
+        comp.rankings.forEach(function (l) {
+          if (Array.isArray(l.serie)) formes[l.team_in_season_id] = l.serie.slice(0, 5);
+          if (poule) divisions[l.team_in_season_id] = poule;
+        });
       } catch (e) { /* équipe sans classement (coupe, amical) : pas de forme */ }
       if (!(tis in formes)) formes[tis] = null;
     }
   }
+  // Niveau : la division sans la poule (« Départemental 2 - Poule C » → « Départemental 2 »)
+  function niveau(poule) { return poule.split(' - ')[0]; }
+  function sansAccents(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function remplirFormes() {
+    var parId = {};
+    etat.matchs.forEach(function (m) { parId[m.id] = m; });
     document.querySelectorAll('.pm-forme[data-match]').forEach(function (f) {
-      var q = equipesDe[f.dataset.match], serie = q && formes[q[f.dataset.cote]];
+      var q = equipesDe[f.dataset.match], tis = q && q[f.dataset.cote], serie = tis && formes[tis];
+      var m = parId[f.dataset.match];
       f.textContent = '';
+      // Coupe, challenge, amical : le niveau de l'adversaire (sa division en championnat)
+      var adverse = m && f.dataset.cote === (m.sms_dom ? 'ext' : 'dom');
+      var poule = tis && divisions[tis];
+      if (adverse && poule && sansAccents(poule).indexOf(sansAccents(m.competition)) !== 0) {
+        var niv = el('span', 'pm-niv', niveau(poule));
+        niv.title = 'Championnat : ' + poule;
+        niv.setAttribute('aria-label', 'Niveau : ' + poule);
+        f.appendChild(niv);
+      }
       if (!serie || !serie.length) return;
       var mots = { 2: ['v', 'V', 'victoire'], 1: ['n', 'N', 'nul'], 0: ['d', 'D', 'défaite'] };
       var lus = [];

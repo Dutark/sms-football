@@ -21,6 +21,7 @@ PAGES = [
     ("benevoles.html", "benevoles.html", "Bénévoles — SMS Football L'Herbergement", "ben"),
     ("compte.html", "compte.html", "Mon compte — SMS Football L'Herbergement", "compte"),
     ("pronostics.html", "pronostics.html", "Pronos Séniors A — SMS Football L'Herbergement", "pronos"),
+    ("vestiaire.html", "vestiaire.html", "Vestiaire — SMS Football L'Herbergement", "vestiaire"),
     ("appli.html", "appli.html", "L'appli Pronos SMS — à installer sur téléphone ou ordinateur", "pronos"),
     ("404.html", "404.html", "Page introuvable — SMS Football", ""),
 ]

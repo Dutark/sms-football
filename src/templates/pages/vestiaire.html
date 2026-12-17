@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block head %}<link rel="manifest" href="manifest-vestiaire.webmanifest"><link rel="apple-touch-icon" href="assets/img/app-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vestiaire SMS">{% endblock %}
+{% block content %}<div class="wrap">
+<header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Vestiaire</p><h1>Vestiaire <span class="lvl">Séniors</span></h1>
+<p>L'espace privé des Séniors : planning des séances, matchs et activités, disponibilités, composition des équipes A, B, C et fil d'actualité des coachs.</p></header>
+{% if not (supabase.url and supabase.cle_publique) %}<p class="empty">Le vestiaire n'est pas encore activé sur ce site.</p>{% else %}
+<div class="vs" id="vest-app" data-membres="{{ membres_json }}" data-vapid="{{ supabase.get('vapid_public', '') }}">
+<p class="msg" id="vs-msg" role="status" hidden></p>
+<section id="vs-auth" class="card pr-card" hidden><h3>Connectez-vous pour entrer au vestiaire</h3><p class="muted small">Un seul compte pour tout le site. Pas encore inscrit ? Créez un compte en 30 secondes.</p>
+<div class="tabs"><button type="button" class="on" data-mode="login">Se connecter</button><button type="button" data-mode="signup">Créer un compte</button></div>
+<form id="f-vs-auth" class="form"><label>E-mail<input type="email" name="email" required autocomplete="email"></label>
+<label>Mot de passe<input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+<div class="row"><button class="btn" type="submit" id="b-vs-auth">Se connecter</button><a class="lnk" href="compte.html">Mot de passe oublié ?</a></div></form></section>
+
+<div id="vs-app" hidden>
+<nav class="vs-equipes" id="vs-groupes" aria-label="Groupes" hidden></nav>
+
+<section id="vs-rejoindre" class="card pr-card" hidden><h3>Rejoindre les <span id="vs-nom-groupe">Séniors</span></h3>
+<p class="muted small">Votre demande est envoyée aux coachs, qui la valident. Vous verrez ensuite le planning, les compositions et le fil d'actualité.</p>
+<form id="f-vs-rejoindre" class="form"><label>Prénom et nom<input name="nom" required minlength="2" maxlength="40" autocomplete="name"></label>
+<div class="row"><button class="btn" type="submit">Envoyer ma demande</button></div></form></section>
+<section id="vs-attente" class="card pr-card" hidden><h3>Demande envoyée</h3><p>Un coach doit valider votre demande avant que vous puissiez entrer au vestiaire.</p>
+<div class="row"><button type="button" class="lnk" id="b-vs-annuler">Annuler ma demande</button></div></section>
+
+<div id="vs-equipe" hidden>
+<div class="vs-appli" id="vs-appli" hidden><span id="vs-appli-texte"></span><button type="button" class="btn" id="b-vs-installer" hidden>Installer l'appli</button><button type="button" class="btn" id="b-vs-notifs" hidden>🔔 Activer les notifications</button><button type="button" class="lnk" id="b-vs-notifs-off" hidden>Couper les notifications</button></div>
+<div class="tabs pr-tabs vs-tabs" role="tablist"><button type="button" class="on" data-vue="planning" role="tab">Planning</button><button type="button" data-vue="fil" role="tab">Fil d'actu</button><button type="button" data-vue="effectif" role="tab">Effectif <span class="vs-badge" id="vs-badge" hidden></span></button></div>
+
+<section id="v-planning" class="vs-vue">
+<div class="vs-outils"><button type="button" class="btn" id="b-vs-nouveau" hidden>+ Nouvel événement</button><button type="button" class="lnk" id="b-vs-passes">Voir les événements passés</button></div>
+<form id="f-vs-evenement" class="card pr-card form vs-form" hidden><h3 id="vs-form-titre">Nouvel événement</h3>
+<label>Type<select name="type"><option value="seance">Séance</option><option value="match">Match</option><option value="activite">Activité</option></select></label>
+<label>Titre<input name="titre" required minlength="2" maxlength="80" placeholder="Entraînement, match contre…, repas d'équipe…"></label>
+<div class="vs-2"><label>Date<input type="date" name="date" required></label><label>Heure<input type="time" name="heure" required value="19:30"></label></div>
+<label>Lieu<input name="lieu" maxlength="120" placeholder="Stade de L'Herbergement"></label>
+<label>Infos<textarea name="details" maxlength="1000" rows="3" placeholder="Rendez-vous, tenue, covoiturage…"></textarea></label>
+<label id="vs-repeter">Répéter<select name="repeter"><option value="1">Une seule fois</option><option value="4">Chaque semaine, 4 semaines</option><option value="8">Chaque semaine, 8 semaines</option><option value="12">Chaque semaine, 12 semaines</option></select></label>
+<div class="row"><button class="btn" type="submit">Enregistrer</button><button type="button" class="lnk" id="b-vs-form-annuler">Annuler</button></div></form>
+<div class="vs-liste" id="vs-planning"><p class="mw-msg">Chargement…</p></div>
+</section>
+
+<section id="v-fil" class="vs-vue" hidden>
+<form id="f-vs-message" class="card pr-card form" hidden><label>Nouveau message<textarea name="texte" required maxlength="2000" rows="3" placeholder="Un message pour tous les Séniors…"></textarea></label>
+<div class="row"><button class="btn" type="submit">Publier</button></div></form>
+<div class="vs-fil" id="vs-fil"></div>
+</section>
+
+<section id="v-effectif" class="vs-vue" hidden>
+<div id="vs-demandes" hidden><h3 class="vs-h">Demandes en attente</h3><ul class="vs-membres" id="vs-demandes-liste"></ul></div>
+<h3 class="vs-h">Coachs</h3><ul class="vs-membres" id="vs-coachs"></ul>
+<h3 class="vs-h">Joueurs</h3><ul class="vs-membres" id="vs-joueurs"></ul>
+<div class="row"><button type="button" class="lnk" id="b-vs-quitter" hidden>Quitter le vestiaire</button></div>
+</section>
+</div>
+<p class="vs-pied muted small"><span id="vs-qui"></span> · <button type="button" class="lnk" id="b-vs-logout">Se déconnecter</button></p>
+</div>
+</div>{% endif %}</div>{% endblock %}
+{% block scripts %}{% if supabase.url and supabase.cle_publique %}<script src="assets/vendor/supabase.js"></script><script src="assets/vestiaire.js"></script>{% endif %}{% endblock %}

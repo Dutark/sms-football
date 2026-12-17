@@ -17,5 +17,6 @@
     "5175825": "U18 F (à 8)",
     "480648": "U13 C"
   },
-  "scorenco_api_classement": "https://cache.scorenco.com/api/rest/cache/120/teamrankingquery/b88712a7e114b"
+  "scorenco_api_classement": "https://cache.scorenco.com/api/rest/cache/120/teamrankingquery/b88712a7e114b",
+  "vestiaire": ["seniors-a", "seniors-b", "seniors-c"]
 }

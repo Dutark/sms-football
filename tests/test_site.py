@@ -1,4 +1,5 @@
 """Vérifie que le site généré est complet et sans lien interne cassé."""
+import base64
 import re
 from pathlib import Path
 
@@ -18,7 +19,7 @@ def dist():
 
 def test_toutes_les_pages_existent(dist):
     data = load_data()
-    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "appli", "404"}
+    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "appli", "vestiaire", "404"}
     attendues |= {f'equipe-{t["slug"]}' for t in data["equipes"]}
     assert attendues <= {p.stem for p in dist.glob("*.html")}
 
@@ -74,8 +75,12 @@ def test_schema_supabase_protege_les_tables():
 
 def test_config_supabase_complete():
     cfg = json.loads((SRC / "data" / "supabase.json").read_text(encoding="utf-8"))
-    assert set(cfg) == {"url", "cle_publique"}
+    assert set(cfg) <= {"url", "cle_publique", "vapid_public"}
     assert bool(cfg["url"]) == bool(cfg["cle_publique"]), "url et cle_publique vont ensemble"
+    # Clé PUBLIQUE des notifications (65 octets, commence par 0x04) : jamais la clé privée (32 octets)
+    if cfg.get("vapid_public"):
+        cle = base64.urlsafe_b64decode(cfg["vapid_public"] + "==")
+        assert len(cle) == 65 and cle[0] == 4, "vapid_public doit être la clé publique"
 
 
 def test_correspondance_scorenco():
@@ -179,3 +184,46 @@ def test_agenda_affiches(dist):
     for regle in ("affiches: ajout admin", "affiches: modification admin", "affiches: suppression admin", "affiches: depot admin"):
         bloc = sql.split(f'"{regle}"')[-1].split(";")[0]
         assert "public.est_admin()" in bloc, regle
+
+
+def test_vestiaire_appli_notifications(dist):
+    """Vestiaire installable et notifié : manifeste, service worker push, abonnements protégés."""
+    manifeste = json.loads((dist / "manifest-vestiaire.webmanifest").read_text(encoding="utf-8"))
+    assert manifeste["start_url"] == "vestiaire.html" and manifeste["id"] != "pronostics.html"
+    for icone in manifeste["icons"]:
+        assert (dist / icone["src"]).exists(), icone["src"]
+    html = (dist / "vestiaire.html").read_text(encoding="utf-8")
+    assert 'href="manifest-vestiaire.webmanifest"' in html and 'id="b-vs-notifs"' in html
+    sw = (dist / "sw.js").read_text(encoding="utf-8")
+    assert "addEventListener('push'" in sw and "addEventListener('notificationclick'" in sw
+    sql = (ROOT / "supabase" / "vestiaire.sql").read_text(encoding="utf-8")
+    for table in ("vest_abonnements", "vest_notifs"):
+        assert f"alter table public.{table} enable row level security" in sql, table
+    assert "revoke all on public.vest_notifs from anon, authenticated;" in sql
+    assert "to service_role;" in sql and "'0 18,19 * * 1'" in sql
+    fonction = (ROOT / "supabase" / "functions" / "vestiaire-push" / "index.ts").read_text(encoding="utf-8")
+    assert 'env("VAPID_PRIVATE_KEY")' in fonction and "PRIVATE KEY-----" not in fonction
+
+
+def test_vestiaire(dist):
+    """Vestiaire : page réservée (rien de public côté base), coachs déclarés en SQL, lien depuis les pages équipe."""
+    club = load_data()["club"]
+    html = (dist / "vestiaire.html").read_text(encoding="utf-8")
+    assert "assets/vestiaire.js" in html and 'id="vest-app"' in html
+    for e in club["vestiaire"]:
+        assert 'href="vestiaire.html"' in (dist / f"equipe-{e}.html").read_text(encoding="utf-8")
+    sql = (ROOT / "supabase" / "vestiaire.sql").read_text(encoding="utf-8")
+    tables = ("vest_groupes", "vest_equipes", "vest_coachs", "vest_joueurs", "vest_evenements", "vest_reponses",
+              "vest_convocations", "vest_messages")
+    for t in tables:
+        assert re.search(rf"alter table public\.{t}\s+enable row level security", sql), t
+    # Aucun droit pour les visiteurs non connectés
+    assert not re.search(r"grant [^;]*to anon", sql)
+    # Les coachs ne s'ajoutent qu'en SQL : aucune écriture accordée sur vest_coachs
+    assert "grant select on public.vest_groupes, public.vest_equipes, public.vest_coachs to authenticated;" in sql
+    assert "vest_coachs: ajout" not in sql
+    # Réponses fermées au début de l'événement, auteur des messages fixé par le serveur
+    assert "e.debut > now()" in sql and "new.auteur := auth.uid()" in sql
+    slugs = set(collect_membres(load_data()))
+    coachs = re.findall(r"\('seniors', '([a-z0-9-]+)'\)", re.search(r"insert into public\.vest_coachs .*", sql).group(0))
+    assert coachs and set(coachs) <= slugs, coachs

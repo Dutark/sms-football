@@ -4,6 +4,7 @@
 {% if equipe.get('photos') %}{% with photos=equipe.photos, saison=club.saison %}{% include "partials/photos.html" %}{% endwith %}{% endif %}
 <div class="split"><section>
 {% if equipe.slug == club.pronos.equipe %}<a class="pr-banner" href="pronostics.html"><b>Pronos {{ equipe.nom }}</b><span>Pronostiquez le score du prochain match et défiez les supporters !</span><i aria-hidden="true">→</i></a>{% endif %}
+{% if equipe.slug in club.get('vestiaire', []) %}<a class="pr-banner vs-banner" href="vestiaire.html"><b>Vestiaire Séniors</b><span>Joueurs : planning des séances et matchs, disponibilités, compositions et messages des coachs.</span><i aria-hidden="true">→</i></a>{% endif %}
 {% if equipe.scorenco %}{% with sh_titre="Matchs de la saison", sh_lien=club.scorenco, sh_texte="Score'n'co" %}{% include "partials/sh.html" %}{% endwith %}
 <div class="mw" id="equipe-matchs" data-api="{{ club.scorenco_api_semaine }}" data-club="{{ scorenco_clubs }}" data-equipes="{{ scorenco_json }}" data-ids="{{ equipe.scorenco|join(',') }}" data-scorenco="{{ club.scorenco }}">
 <p class="mw-msg">Chargement des matchs…</p><noscript><p class="mw-msg">Activez JavaScript pour voir les matchs, ou consultez <a href="{{ club.scorenco }}">Score'n'co</a>.</p></noscript></div>

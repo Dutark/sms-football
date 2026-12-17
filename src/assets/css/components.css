@@ -303,3 +303,78 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 .photos img{display:block;width:100%;height:auto}
 .photos figcaption{padding:10px 14px;font:700 .85rem/1.2 var(--fd);text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 .org .photos{width:100%;max-width:720px;margin:6px auto 18px}
+/* Vestiaire : planning, présences, fil d'actualité */
+.vs-banner{border-left-color:var(--orange)}
+.vs{padding:32px 0 56px;display:flex;flex-direction:column;gap:20px}
+#vs-app{display:flex;flex-direction:column;gap:20px}
+#vs-app[hidden],#vs-equipe[hidden]{display:none}
+#vs-equipe{display:flex;flex-direction:column;gap:20px}
+.vs-equipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.vs-equipes[hidden]{display:none}
+.vs-equipes a{display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:#fff;border-left:4px solid var(--line);text-decoration:none;color:var(--ink)}
+.vs-equipes a b{font:700 1.3rem/1 var(--fd);text-transform:uppercase}
+.vs-equipes a span{font-size:.78rem;color:var(--mut)}
+.vs-equipes a.on{background:var(--ink);color:#fff;border-left-color:var(--red)}
+.vs-equipes a.on span{color:#c9ccd2}
+.vs-badge{display:inline-block;min-width:20px;padding:2px 6px;border-radius:10px;background:var(--red);color:#fff;font-size:.75rem;line-height:16px;text-align:center;vertical-align:middle}
+.vs-vue[hidden]{display:none}
+.vs-outils{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.vs-form{max-width:640px;margin-bottom:16px;scroll-margin-top:110px}
+.vs-form textarea,#f-vs-message textarea{font:inherit;padding:12px 14px;border:2px solid var(--line);background:#fff;border-radius:var(--r);resize:vertical}
+.vs-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vs-2 label,.vs-form label,#f-vs-message label{display:flex;flex-direction:column;gap:6px}
+.vs-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.vs-ev{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-top-color:var(--red)}
+.vs-ev.vs-match{border-top-color:var(--ink)}.vs-ev.vs-activite{border-top-color:var(--orange)}
+.vs-ev.passe{opacity:.75}
+.vs-ev-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.85rem}
+.vs-type{font:700 .78rem/1 var(--fd);text-transform:uppercase;letter-spacing:.06em;padding:5px 8px;background:var(--red);color:#fff}
+.vs-match .vs-type{background:var(--ink)}.vs-activite .vs-type{background:var(--orange)}
+.vs-ev-titre{margin:0;font-size:1.35rem}
+.vs-lieu,.vs-details{margin:0;font-size:.92rem}
+.vs-details,.vs-texte{white-space:pre-line;overflow-wrap:anywhere}
+.vs-compte{display:flex;flex-wrap:wrap;gap:6px}
+.vs-n{font-size:.78rem;font-weight:700;padding:4px 8px;background:#f1f0ee}
+.vs-n.present{background:#e3f4e8;color:#1c6b37}.vs-n.absent{background:#fbe5e3;color:#a0261b}
+.vs-choix{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.vs-rep{border:2px solid var(--line);background:#fff;padding:10px 4px;font:700 .95rem var(--fd);text-transform:uppercase;cursor:pointer;color:var(--ink);touch-action:manipulation}
+.vs-rep.present.on{background:#1f8a47;border-color:#1f8a47;color:#fff}
+.vs-rep.absent.on{background:#c0392b;border-color:#c0392b;color:#fff}
+.vs-com{display:flex;gap:6px}
+.vs-com input{flex:1;min-width:0;font:inherit;font-size:.9rem;padding:8px 10px;border:2px solid var(--line)}
+.vs-qui summary{cursor:pointer;font-weight:700;font-size:.88rem;color:var(--red-d)}
+.vs-qui h4{margin:10px 0 4px;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+.vs-qui ul{margin:0;padding-left:18px;font-size:.9rem}
+.vs-ev-outils{display:flex;gap:16px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:.88rem}
+.vs-fil{display:flex;flex-direction:column;gap:12px;max-width:760px}
+.vs-msg{padding:16px 20px;border-top-color:var(--red)}
+.vs-msg-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.vs-texte{margin:0}
+.vs-suppr{font-size:.85rem;margin-top:8px}
+.vs-h{margin:18px 0 8px;font-size:1.2rem}
+.vs-membres{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:640px}
+.vs-membres li{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#fff}
+.vs-av{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--grad);color:#fff;font:700 .8rem var(--fd)}
+.vs-nom{flex:1;min-width:0}
+.vs-pied{margin:0}
+@media(max-width:600px){.vs-liste{grid-template-columns:1fr}.vs-2{grid-template-columns:1fr}.vs-equipes a{padding:10px 12px}.vs-equipes a b{font-size:1.1rem}}
+#f-vs-message{max-width:760px}
+.vs-compo{display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.vs-convoc{margin:0;padding:8px 12px;background:var(--ink);color:#fff;font:700 1rem/1.2 var(--fd);text-transform:uppercase;letter-spacing:.04em;border-left:4px solid var(--red)}
+.vs-convoc.non{background:#f1f0ee;color:var(--mut);border-left-color:var(--line)}
+.vs-compo-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.vs-compo-col h4{margin:0 0 4px;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+.vs-compo-col ul{margin:0;padding-left:16px;font-size:.88rem}
+.vs-placer{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.vs-placer li{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#f7f6f4;font-size:.9rem}
+.vs-placer li.rep-absent{opacity:.6}
+.vs-placer .vs-nom{flex:1;min-width:0}
+.vs-etat{font-size:.72rem;color:var(--mut)}
+.vs-placer li.rep-present .vs-etat{color:#1c6b37;font-weight:700}
+.vs-placer-choix{display:flex;gap:3px}
+.vs-pl{width:32px;height:30px;border:2px solid var(--line);background:#fff;font:700 .9rem var(--fd);cursor:pointer;color:var(--ink);touch-action:manipulation}
+.vs-pl.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.vs-appli{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:0 0 1rem;padding:.75rem 1rem;border-left:4px solid var(--orange);border-radius:var(--r);background:var(--card);box-shadow:0 2px 0 var(--line);font-size:.92rem}
+.vs-appli span{flex:1 1 16rem}
+.vs-appli[hidden],.vs-appli [hidden]{display:none}

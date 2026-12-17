@@ -14,7 +14,7 @@
   var REPONSES = [['present', 'Présent'], ['absent', 'Absent']];
   var etat = {
     session: null, membre: null, groupes: [], equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
-    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], commentaires: [], convocations: [], compoOuverte: null, detail: null,
+    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], commentaires: [], convocations: [], compoOuverte: null, detail: null, conversation: null,
     photos: {}, cheminsPhotos: {}, comptesCoachs: []
   };
 
@@ -716,30 +716,41 @@
     etat.commentaires = ids.length
       ? ok(await sb.from('vest_commentaires').select('*').in('message_id', ids).order('created_at')) || [] : [];
   }
-  function blocCommentaires(m, coach) {
-    var moi = etat.session.user.id;
+  function ligneCommentaire(c, coach) {
+    var nom = nomJoueur(c.user_id);
+    var ligne = el('div', 'vs-com');
+    ligne.appendChild(avatar(c.user_id, nom, 'xs'));
+    var corps = el('div', 'vs-com-corps');
+    var tete = el('div', 'vs-com-top');
+    tete.appendChild(el('b', '', nom));
+    tete.appendChild(el('span', 'muted small', quandRep(c.created_at)));
+    if (coach || c.user_id === etat.session.user.id) {
+      tete.appendChild(bouton('Retirer', 'lnk vs-suppr', async function () {
+        if (!window.confirm('Retirer ce commentaire ?')) return;
+        ok(await sb.from('vest_commentaires').delete().eq('id', c.id));
+        await chargerCommentaires();
+        rendreFil();
+      }));
+    }
+    corps.appendChild(tete);
+    corps.appendChild(el('p', 'vs-com-texte', c.texte));
+    ligne.appendChild(corps);
+    return ligne;
+  }
+  // Dans le fil : les 2 premiers commentaires, la conversation complète s'ouvre dans une fenêtre
+  var COMS_VISIBLES = 2;
+  function blocCommentaires(m, coach, tout) {
     var box = el('div', 'vs-coms');
-    etat.commentaires.filter(function (c) { return c.message_id === m.id; }).forEach(function (c) {
-      var nom = nomJoueur(c.user_id);
-      var ligne = el('div', 'vs-com');
-      ligne.appendChild(avatar(c.user_id, nom, 'xs'));
-      var corps = el('div', 'vs-com-corps');
-      var tete = el('div', 'vs-com-top');
-      tete.appendChild(el('b', '', nom));
-      tete.appendChild(el('span', 'muted small', quandRep(c.created_at)));
-      if (coach || c.user_id === moi) {
-        tete.appendChild(bouton('Retirer', 'lnk vs-suppr', async function () {
-          if (!window.confirm('Retirer ce commentaire ?')) return;
-          ok(await sb.from('vest_commentaires').delete().eq('id', c.id));
-          await chargerCommentaires();
-          rendreFil();
-        }));
-      }
-      corps.appendChild(tete);
-      corps.appendChild(el('p', 'vs-com-texte', c.texte));
-      ligne.appendChild(corps);
-      box.appendChild(ligne);
-    });
+    var liste = etat.commentaires.filter(function (c) { return c.message_id === m.id; });
+    var visibles = tout ? liste : liste.slice(0, COMS_VISIBLES);
+    visibles.forEach(function (c) { box.appendChild(ligneCommentaire(c, coach)); });
+    if (liste.length > visibles.length) {
+      var reste = liste.length - visibles.length;
+      var voir = el('button', 'lnk vs-coms-tout', 'Voir toute la conversation (' + reste + ' autre' + (reste > 1 ? 's' : '') + ' commentaire' + (reste > 1 ? 's' : '') + ')');
+      voir.type = 'button';
+      voir.onclick = function () { ouvrirConversation(m.id); };
+      box.appendChild(voir);
+    }
     var f = el('form', 'vs-com-form');
     var champ = el('input');
     champ.name = 'texte'; champ.required = true; champ.maxLength = 500; champ.autocomplete = 'off';
@@ -756,11 +767,49 @@
         ok(await sb.from('vest_commentaires').insert({ message_id: m.id, texte: texte }));
         await chargerCommentaires();
         rendreFil();
+        if (tout) { var corps = $('vs-conv-corps'); corps.scrollTop = corps.scrollHeight; }
       });
     };
     box.appendChild(f);
     return box;
   }
+
+  // Fenêtre « conversation » : la publication et tous ses commentaires.
+  // Une entrée d'historique est ajoutée : le bouton retour du téléphone la ferme.
+  var histoConv = false;
+  function ouvrirConversation(id) {
+    etat.conversation = id;
+    rendreConversation();
+    var d = $('vs-conv');
+    if (!d.open) d.showModal();
+    if (!histoConv) { history.pushState({ vsConv: id }, ''); histoConv = true; }
+    var corps = $('vs-conv-corps'); corps.scrollTop = 0;
+  }
+  function rendreConversation() {
+    if (etat.conversation == null) return;
+    var m = etat.messages.find(function (x) { return x.id === etat.conversation; });
+    if (!m) { $('vs-conv').close(); return; }
+    var corps = $('vs-conv-corps'), haut = corps.scrollTop;
+    var pub = el('div', 'vs-conv-pub');
+    var h = el('div', 'vs-msg-top');
+    h.appendChild(el('b', '', nomMembre(m.auteur_membre)));
+    h.appendChild(el('span', 'muted small', fmt(m.created_at, { weekday: 'short', day: 'numeric', month: 'short' }) + ' à ' + fmt(m.created_at, { hour: '2-digit', minute: '2-digit' })));
+    pub.appendChild(h);
+    pub.appendChild(el('p', 'vs-texte', m.texte));
+    corps.replaceChildren(pub, blocCommentaires(m, estCoach(etat.courante), true));
+    corps.scrollTop = haut;
+  }
+  $('b-vs-conv-x').onclick = function () { $('vs-conv').close(); };
+  $('vs-conv').addEventListener('click', function (x) { if (x.target === this) this.close(); }); // clic à côté
+  $('vs-conv').addEventListener('close', function () {
+    etat.conversation = null;
+    if (histoConv) { histoConv = false; history.back(); }
+  });
+  window.addEventListener('popstate', function () {
+    if (!histoConv) return;
+    histoConv = false;
+    $('vs-conv').close();
+  });
   function rendreFil() {
     var box = $('vs-fil');
     box.replaceChildren();
@@ -783,6 +832,7 @@
       }
       box.appendChild(a);
     });
+    rendreConversation();
   }
   $('f-vs-message').onsubmit = function (x) {
     x.preventDefault();

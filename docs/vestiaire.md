@@ -10,7 +10,7 @@ Les joueurs appartiennent au **groupe Séniors**, pas à une équipe. Un joueur 
 - **Présences :** chaque joueur, et chaque coach, répond présent ou absent, avec un commentaire facultatif. Les coachs apparaissent avec leur nom, comme les joueurs, et peuvent être placés dans une équipe. Pour un match, les boutons deviennent « disponible » ou « indisponible ». Tout le monde voit les réponses.
 - **Composition des équipes :** pour un match, par exemple un événement « Matchs du week-end » avec les trois rencontres dans les infos, le coach clique sur **Faire les équipes**. Il place chaque joueur en A, B ou C d'un clic, les disponibles en premier.
   - Les joueurs ne voient la composition qu'après **Publier les équipes**. Chacun voit alors « Tu joues en Séniors B » et les listes des trois équipes.
-- **Fil d'actualité :** les messages des coachs à tous les Séniors. Seuls les coachs publient ; tout le groupe (joueurs validés et coachs) peut commenter une publication. Chacun retire ses commentaires, un coach peut retirer n'importe lequel.
+- **Fil d'actualité :** les messages des coachs à tous les Séniors. Seuls les coachs publient ; tout le groupe (joueurs validés et coachs) peut commenter une publication. Chacun retire ses commentaires, un coach peut retirer n'importe lequel. Sous chaque publication, seuls les 2 premiers commentaires s'affichent ; « Voir toute la conversation » ouvre une fenêtre avec tous les commentaires, où l'on peut aussi répondre.
 - **Effectif :** demandes d'accès, coachs et joueurs.
 
 Rien n'est public. Il faut être connecté et membre du groupe pour voir quoi que ce soit.

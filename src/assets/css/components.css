@@ -300,6 +300,8 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 .ag-x,.ag-nav{border:0;cursor:pointer;color:#fff;background:var(--surf)fff1f;font:400 2rem/1 system-ui,sans-serif;width:48px;height:48px;flex:none;border-radius:50%}
 .ag-x:hover,.ag-nav:hover{background:var(--grad)}.ag-x{position:fixed;top:16px;right:16px}
 .aff-liste li{justify-content:flex-start}.aff-liste li>span{flex:1;display:flex;flex-direction:column}.aff-mini{width:46px;height:62px;object-fit:cover;flex:none;background:var(--bg)}.aff-liste li.passee{opacity:.55}
+.aff-liste li>span.aff-minis{display:flex;flex-direction:row;gap:8px;flex:none}.aff-cadre{position:relative;display:block}
+.aff-x{position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:var(--red);color:#fff;font:700 .8rem/20px system-ui,sans-serif;cursor:pointer}
 @media(max-width:700px){.ag-une,.ag-une.multi{grid-template-columns:1fr}.ag-une .ag-txt{border-left:0;border-top:5px solid}.ag-rail{grid-auto-columns:72%}.ag-nav{position:fixed;bottom:20px}.ag-nav.prec{left:20px}.ag-nav.suiv{right:20px}}
 /* Photos d'équipe (pages équipe et organigrammes) */
 .photos{display:grid;gap:16px;max-width:820px;margin:0 auto 36px}

@@ -32,6 +32,42 @@ Toutes ces règles sont appliquées par la base, par les règles RLS de `supabas
 3. **Authentication → URL Configuration → Redirect URLs :** ajouter l'adresse de `vestiaire.html` sur le site publié, et `http://localhost:8000/vestiaire.html` pour les tests en local.
 4. **Joueurs :** leur envoyer le lien de la page. Chacun crée un compte, fait sa demande, et un coach la valide dans l'onglet **Effectif**.
 
+## Appli et notifications
+
+Le vestiaire s'installe comme une appli (manifeste `manifest-vestiaire.webmanifest`, même service worker `sw.js`
+que les Pronos). Une fois dans le vestiaire, un bandeau propose d'**activer les notifications** sur l'appareil.
+Sur iPhone (iOS 16.4 ou plus), il faut d'abord ajouter le vestiaire à l'écran d'accueil (Partager → « Sur l'écran
+d'accueil ») et l'ouvrir depuis l'icône.
+
+Notifications envoyées :
+
+- **nouvel événement** au planning (plusieurs créés d'un coup = une seule notification) : à tout le groupe, sauf l'auteur ;
+- **nouveau message** dans le fil d'actu : à tout le groupe, sauf l'auteur ;
+- **rappel du lundi 20h** (heure de Paris) : aux joueurs qui n'ont pas répondu à un événement des 7 jours suivants.
+
+Fonctionnement : chaque appareil s'enregistre dans `vest_abonnements` (`vest_abonner`). Les déclencheurs posent la
+notification dans `vest_notifs` puis réveillent la fonction Supabase `vestiaire-push` (`pg_net`), qui envoie et
+supprime les appareils désinscrits. Deux tâches `pg_cron` : `vest-rappel-lundi` (lundi 18h et 19h UTC, le SQL ne
+garde que 20h à Paris, été comme hiver) et `vest-push` (toutes les 10 min, filet de sécurité).
+
+Mise en place (une seule fois) :
+
+1. Exécuter `supabase/vestiaire.sql` (active `pg_net` et `pg_cron`).
+2. Supabase → **Edge Functions** → *Deploy a new function* → *Via Editor* : nom `vestiaire-push`, coller
+   `supabase/functions/vestiaire-push/index.ts`, déployer. Dans ses réglages, **désactiver « Verify JWT »**
+   (la fonction ne fait que vider la file : l'appeler n'envoie rien de plus).
+3. Edge Functions → **Secrets** : `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
+   La clé publique est aussi dans `src/data/supabase.json` (`vapid_public`) : les deux doivent correspondre.
+   **La clé privée ne va jamais dans le dépôt.**
+
+Changer de clés : générer une nouvelle paire (`npx web-push generate-vapid-keys`), mettre à jour les secrets et
+`vapid_public`, puis chacun réactive les notifications (les anciens abonnements ne marchent plus :
+`delete from public.vest_abonnements;`).
+
+Suivi : `select * from public.vest_notifs order by id desc limit 20;` (colonne `envoyee_le`),
+`select * from cron.job_run_details order by start_time desc limit 10;`, et les journaux de la fonction dans
+Edge Functions → vestiaire-push → Logs.
+
 ## Administration (SQL Editor)
 
 ```sql

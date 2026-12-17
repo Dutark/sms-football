@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% block head %}<link rel="manifest" href="manifest-vestiaire.webmanifest"><link rel="apple-touch-icon" href="assets/img/app-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vestiaire SMS">{% endblock %}
 {% block content %}<div class="wrap">
 <header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Vestiaire</p><h1>Vestiaire <span class="lvl">Séniors</span></h1>
 <p>L'espace privé des Séniors : planning des séances, matchs et activités, disponibilités, composition des équipes A, B, C et fil d'actualité des coachs.</p></header>
 {% if not (supabase.url and supabase.cle_publique) %}<p class="empty">Le vestiaire n'est pas encore activé sur ce site.</p>{% else %}
-<div class="vs" id="vest-app" data-membres="{{ membres_json }}">
+<div class="vs" id="vest-app" data-membres="{{ membres_json }}" data-vapid="{{ supabase.get('vapid_public', '') }}">
 <p class="msg" id="vs-msg" role="status" hidden></p>
 <section id="vs-auth" class="card pr-card" hidden><h3>Connectez-vous pour entrer au vestiaire</h3><p class="muted small">Un seul compte pour tout le site. Pas encore inscrit ? Créez un compte en 30 secondes.</p>
 <div class="tabs"><button type="button" class="on" data-mode="login">Se connecter</button><button type="button" data-mode="signup">Créer un compte</button></div>
@@ -22,6 +23,7 @@
 <div class="row"><button type="button" class="lnk" id="b-vs-annuler">Annuler ma demande</button></div></section>
 
 <div id="vs-equipe" hidden>
+<div class="vs-appli" id="vs-appli" hidden><span id="vs-appli-texte"></span><button type="button" class="btn" id="b-vs-installer" hidden>Installer l'appli</button><button type="button" class="btn" id="b-vs-notifs" hidden>🔔 Activer les notifications</button><button type="button" class="lnk" id="b-vs-notifs-off" hidden>Couper les notifications</button></div>
 <div class="tabs pr-tabs vs-tabs" role="tablist"><button type="button" class="on" data-vue="planning" role="tab">Planning</button><button type="button" data-vue="fil" role="tab">Fil d'actu</button><button type="button" data-vue="effectif" role="tab">Effectif <span class="vs-badge" id="vs-badge" hidden></span></button></div>
 
 <section id="v-planning" class="vs-vue">

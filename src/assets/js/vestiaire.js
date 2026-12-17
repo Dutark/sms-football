@@ -131,6 +131,7 @@
     show('f-vs-message', coach);
     show('b-vs-quitter', !coach && statut === 'valide');
     if (!coach) fermerFormulaire();
+    void majAppli();
     await charger();
   }
 
@@ -549,7 +550,12 @@
       await rendre();
     });
   };
-  $('b-vs-logout').onclick = function () { void sb.auth.signOut().then(rendre); };
+  // À la déconnexion, ce téléphone ne reçoit plus les notifications de ce compte
+  $('b-vs-logout').onclick = function () {
+    void abonnement().then(function (a) { return a ? sb.from('vest_abonnements').delete().eq('endpoint', a.endpoint) : null; })
+      .catch(function () { /* hors ligne */ })
+      .then(function () { return sb.auth.signOut(); }).then(rendre);
+  };
 
   // Retour sur la page après un moment : réponses et messages à jour
   var vu = Date.now();
@@ -559,6 +565,86 @@
       if (!$('vs-equipe').hidden) void charger().catch(function () { /* hors ligne : on garde l'affichage */ });
     }
   });
+
+  // --- Appli installable et notifications ---
+  var VAPID = root.dataset.vapid || '';
+  var installee = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var pushPossible = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!VAPID;
+  var invite = null;
+  var enregistrement = 'serviceWorker' in navigator
+    ? navigator.serviceWorker.register('sw.js').catch(function () { return null; })
+    : Promise.resolve(null);
+  async function abonnement() {
+    var reg = pushPossible ? await enregistrement : null;
+    return reg ? reg.pushManager.getSubscription() : null;
+  }
+  function cle(b64) {
+    var s = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(s, function (c) { return c.charCodeAt(0); });
+  }
+  async function enregistrer(a) {
+    var j = a.toJSON();
+    ok(await sb.rpc('vest_abonner', { p_endpoint: a.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }));
+  }
+  // Bandeau au-dessus du planning : installer l'appli, puis activer les notifications
+  async function majAppli() {
+    var texte = '', installer = false, activer = false, couper = false;
+    var a = await abonnement().catch(function () { return null; });
+    if (a && Notification.permission === 'granted') {
+      couper = true;
+      texte = '🔔 Notifications activées sur cet appareil.';
+      // L'appareil reste rattaché au compte connecté (utile si quelqu'un d'autre s'y était connecté avant)
+      void enregistrer(a).catch(function () { /* hors ligne */ });
+    } else if (pushPossible && Notification.permission === 'denied') {
+      texte = 'Notifications bloquées : autorisez-les dans les réglages du téléphone pour être prévenu.';
+    } else if (pushPossible) {
+      activer = true;
+      texte = 'Soyez prévenu des nouveaux événements, des messages du coach et du rappel du lundi 20h.';
+    } else if (ios && !installee) {
+      texte = '📲 Sur iPhone : touchez Partager puis « Sur l\'écran d\'accueil », ouvrez l\'appli Vestiaire SMS et activez les notifications.';
+    }
+    if (!installee && invite) installer = true;
+    show('b-vs-installer', installer);
+    show('b-vs-notifs', activer);
+    show('b-vs-notifs-off', couper);
+    $('vs-appli-texte').textContent = texte;
+    show('vs-appli', !!texte || installer);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); invite = e;
+    if (!$('vs-equipe').hidden) void majAppli();
+  });
+  $('b-vs-installer').onclick = function () {
+    if (!invite) return;
+    invite.prompt();
+    void invite.userChoice.then(function () { invite = null; return majAppli(); });
+  };
+  $('b-vs-notifs').onclick = function () {
+    void action($('b-vs-notifs'), async function () {
+      var permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        var reg = await enregistrement;
+        if (!reg) throw new Error('appli non disponible hors ligne, réessayez.');
+        var a = await reg.pushManager.getSubscription()
+          || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle(VAPID) });
+        await enregistrer(a);
+        msg('C\'est fait : vous serez prévenu sur cet appareil.', 'ok');
+      }
+      await majAppli();
+    });
+  };
+  $('b-vs-notifs-off').onclick = function () {
+    void action($('b-vs-notifs-off'), async function () {
+      var a = await abonnement();
+      if (a) {
+        ok(await sb.from('vest_abonnements').delete().eq('endpoint', a.endpoint));
+        await a.unsubscribe();
+      }
+      msg('Notifications coupées sur cet appareil.', 'ok');
+      await majAppli();
+    });
+  };
 
   void rendre().catch(function (e) { msg(traduire(e), 'err'); });
 })();

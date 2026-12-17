@@ -14,7 +14,9 @@
 --   * un joueur demande à rejoindre le groupe ; un coach valide ou refuse la demande ;
 --   * seuls les coachs créent les événements, composent les équipes et écrivent dans le fil ;
 --   * chaque joueur ne répond que pour lui, et seulement avant le début de l'événement ;
---   * les joueurs ne voient la composition d'un match qu'une fois publiée par un coach.
+--   * les joueurs ne voient la composition d'un match qu'une fois publiée par un coach ;
+--   * notifications : chaque appareil s'abonne pour son propre compte ; la liste des destinataires
+--     et l'envoi sont réservés à la fonction vestiaire-push (clé service, jamais dans le navigateur).
 
 -- Première version (équipes séparées A / B / C) : remplacée une seule fois par celle-ci.
 -- Les données de test de cette première version sont effacées.
@@ -274,3 +276,155 @@ create trigger vest_evenements_auteur before insert or update on public.vest_eve
 drop trigger if exists vest_reponses_maj on public.vest_reponses;
 create trigger vest_reponses_maj before insert or update on public.vest_reponses
   for each row execute function public.vest_auteur();
+
+-- ============================================================================================
+-- Notifications (appli installée) : nouvel événement, nouveau message, rappel du lundi 20h.
+-- Envoi par la fonction Supabase « vestiaire-push » (supabase/functions/vestiaire-push), appelée
+-- par la base (pg_net) dès qu'une notification attend dans la file vest_notifs.
+-- ============================================================================================
+create extension if not exists pg_net;
+create extension if not exists pg_cron with schema pg_catalog;
+
+-- Appareils abonnés (un par navigateur / téléphone)
+create table if not exists public.vest_abonnements (
+  endpoint   text primary key check (endpoint like 'https://%' and char_length(endpoint) <= 1000),
+  user_id    uuid not null references auth.users on delete cascade,
+  p256dh     text not null check (char_length(p256dh) <= 200),
+  auth       text not null check (char_length(auth) <= 100),
+  created_at timestamptz not null default now()
+);
+alter table public.vest_abonnements enable row level security;
+revoke all on public.vest_abonnements from anon, authenticated;
+grant select, delete on public.vest_abonnements to authenticated;
+drop policy if exists "vest_abonnements: les siens" on public.vest_abonnements;
+create policy "vest_abonnements: les siens" on public.vest_abonnements for select to authenticated using (user_id = auth.uid());
+drop policy if exists "vest_abonnements: retrait" on public.vest_abonnements;
+create policy "vest_abonnements: retrait" on public.vest_abonnements for delete to authenticated using (user_id = auth.uid());
+
+-- S'abonner : l'appareil est rattaché au compte connecté (même s'il l'était à un autre compte avant)
+create or replace function public.vest_abonner(p_endpoint text, p_p256dh text, p_auth text) returns void
+  language plpgsql security definer set search_path = public as $$
+  begin
+    if auth.uid() is null then raise exception 'connexion requise' using errcode = '42501'; end if;
+    insert into public.vest_abonnements (endpoint, user_id, p256dh, auth) values (p_endpoint, auth.uid(), p_p256dh, p_auth)
+    on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, created_at = now();
+  end $$;
+revoke all on function public.vest_abonner(text, text, text) from public, anon;
+grant execute on function public.vest_abonner(text, text, text) to authenticated;
+
+-- File des notifications à envoyer (invisible depuis le site)
+create table if not exists public.vest_notifs (
+  id         bigint generated always as identity primary key,
+  groupe     text not null references public.vest_groupes on delete cascade,
+  type       text not null check (type in ('evenement', 'message', 'rappel')),
+  titre      text not null,
+  texte      text not null,
+  cible      text not null default 'tous' check (cible in ('tous', 'sans_reponse')),
+  auteur     uuid,
+  created_at timestamptz not null default now(),
+  envoyee_le timestamptz
+);
+alter table public.vest_notifs enable row level security;
+revoke all on public.vest_notifs from anon, authenticated;
+
+-- Adresse de la fonction d'envoi (projet Supabase du site)
+create or replace function public.vest_push_url() returns text language sql immutable
+  as $$ select 'https://wcricczefadsdkksouns.supabase.co/functions/v1/vestiaire-push' $$;
+
+-- Réveille la fonction d'envoi s'il y a des notifications en attente (sans jamais bloquer le site)
+create or replace function public.vest_push_envoyer() returns void
+  language plpgsql security definer set search_path = public as $$
+  begin
+    if exists (select 1 from public.vest_notifs where envoyee_le is null) then
+      perform net.http_post(url := public.vest_push_url(), body := '{}'::jsonb,
+                            headers := '{"Content-Type": "application/json"}'::jsonb);
+    end if;
+  exception when others then
+    raise warning 'vest_push_envoyer : %', sqlerrm;
+  end $$;
+revoke all on function public.vest_push_envoyer() from public, anon, authenticated;
+
+-- Nouvel événement / nouveau message : une notification en file, puis envoi
+create or replace function public.vest_notifier() returns trigger
+  language plpgsql security definer set search_path = public as $$
+  declare types jsonb := '{"seance": "Séance", "match": "Match", "activite": "Activité"}';
+  begin
+    if tg_table_name = 'vest_evenements' then
+      insert into public.vest_notifs (groupe, type, titre, texte, auteur)
+      values (new.groupe, 'evenement', 'Nouveau au planning : ' || new.titre,
+              (types ->> new.type) || ' le ' || to_char(new.debut at time zone 'Europe/Paris', 'DD/MM à HH24"h"MI')
+                || case when new.lieu <> '' then ' · ' || new.lieu else '' end
+                || case when new.type = 'match' then ' · Dis si tu es disponible !' else ' · Mets ta présence !' end,
+              new.auteur);
+    else
+      insert into public.vest_notifs (groupe, type, titre, texte, auteur)
+      values (new.groupe, 'message',
+              'Message de ' || coalesce(initcap(replace(new.auteur_membre, '-', ' ')), 'votre coach'),
+              left(new.texte, 180), new.auteur);
+    end if;
+    return null;
+  end $$;
+create or replace function public.vest_notifier_envoi() returns trigger
+  language plpgsql security definer set search_path = public as $$
+  begin perform public.vest_push_envoyer(); return null; end $$;
+drop trigger if exists vest_evenements_notif on public.vest_evenements;
+create trigger vest_evenements_notif after insert on public.vest_evenements
+  for each row execute function public.vest_notifier();
+drop trigger if exists vest_evenements_notif_envoi on public.vest_evenements;
+create trigger vest_evenements_notif_envoi after insert on public.vest_evenements
+  for each statement execute function public.vest_notifier_envoi();
+drop trigger if exists vest_messages_notif on public.vest_messages;
+create trigger vest_messages_notif after insert on public.vest_messages
+  for each row execute function public.vest_notifier();
+drop trigger if exists vest_messages_notif_envoi on public.vest_messages;
+create trigger vest_messages_notif_envoi after insert on public.vest_messages
+  for each statement execute function public.vest_notifier_envoi();
+
+-- Rappel du lundi 20h (heure de Paris) : aux joueurs qui n'ont pas répondu à tout pour les 7 jours à venir
+create or replace function public.vest_rappel_lundi() returns void
+  language plpgsql security definer set search_path = public as $$
+  declare g record;
+  begin
+    -- pg_cron tourne en heure UTC : la tâche passe à 18h et 19h UTC, on ne garde que 20h à Paris
+    if extract(isodow from now() at time zone 'Europe/Paris') <> 1
+       or extract(hour from now() at time zone 'Europe/Paris') <> 20 then
+      return;
+    end if;
+    for g in select e.groupe, count(*) as n from public.vest_evenements e
+             where e.debut > now() and e.debut < now() + interval '7 days' group by e.groupe loop
+      insert into public.vest_notifs (groupe, type, titre, texte, cible)
+      values (g.groupe, 'rappel', 'Tes présences de la semaine',
+              g.n || case when g.n > 1 then ' événements' else ' événement' end
+                  || ' cette semaine : indique si tu es présent ou absent dans le vestiaire.', 'sans_reponse');
+    end loop;
+    perform public.vest_push_envoyer();
+  end $$;
+revoke all on function public.vest_rappel_lundi() from public, anon, authenticated;
+
+-- Pour la fonction d'envoi (clé service uniquement) : prend les notifications en attente…
+create or replace function public.vest_notifs_a_envoyer() returns setof public.vest_notifs
+  language sql security definer set search_path = public as $$
+  update public.vest_notifs set envoyee_le = now() where envoyee_le is null returning * $$;
+-- … et les appareils à prévenir : membres du groupe (joueurs validés et coachs), sauf l'auteur ;
+-- pour le rappel, seulement les joueurs qui n'ont pas répondu à un événement des 7 prochains jours
+create or replace function public.vest_destinataires(p_groupe text, p_cible text, p_exclu uuid)
+  returns table (endpoint text, p256dh text, auth text)
+  language sql stable security definer set search_path = public as $$
+  with membres as (
+    select j.user_id from public.vest_joueurs j where j.groupe = p_groupe and j.statut = 'valide'
+      and (p_cible = 'tous' or exists (
+        select 1 from public.vest_evenements e
+        where e.groupe = p_groupe and e.debut > now() and e.debut < now() + interval '7 days'
+          and not exists (select 1 from public.vest_reponses r where r.evenement_id = e.id and r.user_id = j.user_id)))
+    union
+    select c.user_id from public.comptes c join public.vest_coachs v on v.membre = c.membre and v.groupe = p_groupe
+    where c.statut = 'valide' and p_cible = 'tous'
+  )
+  select a.endpoint, a.p256dh, a.auth from public.vest_abonnements a join membres m on m.user_id = a.user_id
+  where p_exclu is null or a.user_id <> p_exclu $$;
+revoke all on function public.vest_notifs_a_envoyer(), public.vest_destinataires(text, text, uuid) from public, anon, authenticated;
+grant execute on function public.vest_notifs_a_envoyer(), public.vest_destinataires(text, text, uuid) to service_role;
+
+-- Tâches planifiées : rappel du lundi, et filet de sécurité si un envoi a échoué
+select cron.schedule('vest-rappel-lundi', '0 18,19 * * 1', 'select public.vest_rappel_lundi()');
+select cron.schedule('vest-push', '*/10 * * * *', 'select public.vest_push_envoyer()');

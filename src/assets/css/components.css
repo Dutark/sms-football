@@ -374,3 +374,7 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 .vs-placer-choix{display:flex;gap:3px}
 .vs-pl{width:32px;height:30px;border:2px solid var(--line);background:#fff;font:700 .9rem var(--fd);cursor:pointer;color:var(--ink);touch-action:manipulation}
 .vs-pl.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.vs-appli{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:0 0 1rem;padding:.75rem 1rem;border-left:4px solid var(--orange);border-radius:var(--r);background:var(--card);box-shadow:0 2px 0 var(--line);font-size:.92rem}
+.vs-appli span{flex:1 1 16rem}
+.vs-appli[hidden],.vs-appli [hidden]{display:none}

@@ -13,7 +13,7 @@
 --     il doit avoir un compte validé relié à cette fiche (page Mon compte) ;
 --   * un joueur demande à rejoindre le groupe ; un coach valide ou refuse la demande ;
 --   * seuls les coachs créent les événements, composent les équipes et écrivent dans le fil ;
---   * chaque joueur ne répond que pour lui, et seulement avant le début de l'événement ;
+--   * chaque joueur (et chaque coach) ne répond que pour lui, et seulement avant le début de l'événement ;
 --   * les joueurs ne voient la composition d'un match qu'une fois publiée par un coach ;
 --   * notifications : chaque appareil s'abonne pour son propre compte ; la liste des destinataires
 --     et l'envoi sont réservés à la fonction vestiaire-push (clé service, jamais dans le navigateur).
@@ -132,12 +132,17 @@ create or replace function public.vest_groupe_de(ev bigint) returns text
   language sql stable security definer set search_path = public
   as $$ select groupe from public.vest_evenements where id = ev $$;
 
--- Un joueur validé du groupe peut-il encore répondre à cet événement ?
+-- Un membre du groupe (joueur validé ou coach) peut-il encore répondre à cet événement ?
 create or replace function public.vest_peut_repondre(ev bigint) returns boolean
   language sql stable security definer set search_path = public
   as $$ select exists (select 1 from public.vest_evenements e
-                       join public.vest_joueurs j on j.groupe = e.groupe and j.user_id = auth.uid() and j.statut = 'valide'
-                       where e.id = ev and e.debut > now()) $$;
+                       where e.id = ev and e.debut > now() and public.vest_membre(e.groupe)) $$;
+
+-- Comptes des coachs du groupe (pour afficher leur nom à côté de leurs réponses), visibles par le groupe
+create or replace function public.vest_staff(g text) returns table (user_id uuid, membre text)
+  language sql stable security definer set search_path = public
+  as $$ select c.user_id, c.membre from public.comptes c join public.vest_coachs v on v.membre = c.membre
+       where v.groupe = g and c.statut = 'valide' and public.vest_membre(g) $$;
 
 -- Composition : un coach du groupe place un joueur dans une équipe de ce même groupe
 create or replace function public.vest_compose(ev bigint, eq text) returns boolean
@@ -173,10 +178,10 @@ grant update (equipe) on public.vest_convocations to authenticated;
 grant select, insert, delete on public.vest_messages to authenticated;
 revoke all on function public.vest_coach(text), public.vest_membre(text), public.vest_groupe_de(bigint),
                        public.vest_peut_repondre(bigint), public.vest_compose(bigint, text),
-                       public.vest_compo_visible(bigint) from public, anon;
+                       public.vest_compo_visible(bigint), public.vest_staff(text) from public, anon;
 grant execute on function public.vest_coach(text), public.vest_membre(text), public.vest_groupe_de(bigint),
                           public.vest_peut_repondre(bigint), public.vest_compose(bigint, text),
-                          public.vest_compo_visible(bigint) to authenticated;
+                          public.vest_compo_visible(bigint), public.vest_staff(text) to authenticated;
 
 drop policy if exists "vest_groupes: lecture" on public.vest_groupes;
 create policy "vest_groupes: lecture" on public.vest_groupes for select to authenticated using (true);

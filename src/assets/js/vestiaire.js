@@ -146,12 +146,17 @@
     var res = await Promise.all([
       qEv,
       sb.from('vest_joueurs').select('groupe,user_id,nom,statut,created_at').eq('groupe', e).order('nom'),
-      sb.from('vest_messages').select('*').eq('groupe', e).order('created_at', { ascending: false }).limit(50)
+      sb.from('vest_messages').select('*').eq('groupe', e).order('created_at', { ascending: false }).limit(50),
+      sb.rpc('vest_staff', { g: e })
     ]);
     etat.evenements = ok(res[0]) || [];
     etat.joueurs = ok(res[1]) || [];
-    etat.tous = etat.joueurs;
     etat.messages = ok(res[2]) || [];
+    // Les coachs répondent aussi : ils figurent avec les joueurs dans les présences et les compositions
+    etat.staff = (ok(res[3]) || []).filter(function (c) {
+      return !etat.joueurs.some(function (j) { return j.user_id === c.user_id; });
+    }).map(function (c) { return { user_id: c.user_id, nom: nomMembre(c.membre) + ' (coach)', statut: 'valide', coach: true }; });
+    etat.tous = etat.joueurs.concat(etat.staff);
     var ids = etat.evenements.map(function (x) { return x.id; });
     var suite = ids.length ? await Promise.all([
       sb.from('vest_reponses').select('*').in('evenement_id', ids),
@@ -169,9 +174,9 @@
     var j = etat.tous.find(function (x) { return x.user_id === uid; });
     return j ? j.nom : 'Joueur';
   }
-  // Joueurs concernés par un événement : tous les joueurs validés du groupe
+  // Personnes concernées par un événement : les joueurs validés et les coachs du groupe
   function concernes() {
-    return etat.joueurs.filter(function (j) { return j.statut === 'valide'; });
+    return etat.tous.filter(function (j) { return j.statut === 'valide'; });
   }
   function nomEquipe(slug) {
     var e = etat.equipes.find(function (x) { return x.slug === slug; });
@@ -193,7 +198,7 @@
     if (conv.length && (ev.compo_publiee || coach)) {
       var mienne = conv.find(function (x) { return x.user_id === moi; });
       if (mienne) box.appendChild(el('p', 'vs-convoc', 'Tu joues en ' + nomEquipe(mienne.equipe)));
-      else if (ev.compo_publiee && valides.some(function (j) { return j.user_id === moi; })) box.appendChild(el('p', 'vs-convoc non', 'Pas retenu cette fois'));
+      else if (ev.compo_publiee && !coach && valides.some(function (j) { return j.user_id === moi; })) box.appendChild(el('p', 'vs-convoc non', 'Pas retenu cette fois'));
       var grille = el('div', 'vs-compo-grille');
       equipesPossibles.forEach(function (eq) {
         var liste = conv.filter(function (x) { return x.equipe === eq; });
@@ -271,8 +276,8 @@
     compte.appendChild(el('span', 'vs-n sans', sans.length + ' sans réponse'));
     c.appendChild(compte);
 
-    // Ma réponse (joueurs validés, avant le début)
-    var joueur = valides.some(function (j) { return j.user_id === moi; });
+    // Ma réponse (joueurs validés et coachs, avant le début)
+    var joueur = coach || valides.some(function (j) { return j.user_id === moi; });
     var mienne = reps.find(function (x) { return x.user_id === moi; });
     if (joueur && ouvert) {
       var choix = el('div', 'vs-choix');

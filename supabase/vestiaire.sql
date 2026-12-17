@@ -115,6 +115,33 @@ alter table public.vest_evenements add column if not exists terrains jsonb not n
 alter table public.vest_evenements drop constraint if exists vest_evenements_terrains_check;
 alter table public.vest_evenements add constraint vest_evenements_terrains_check
   check (public.vest_terrains_ok(terrains) and char_length(terrains::text) <= 400);
+-- Stade de chaque équipe pour un match : {"seniors-a": "Stade de Tiffauges"}
+create or replace function public.vest_textes_ok(j jsonb) returns boolean language sql immutable
+  as $$ select jsonb_typeof(j) = 'object'
+               and not exists (select 1 from jsonb_each(j) x
+                               where jsonb_typeof(x.value) <> 'string' or char_length(x.value #>> '{}') > 120) $$;
+alter table public.vest_evenements add column if not exists stades jsonb not null default '{}'::jsonb;
+alter table public.vest_evenements drop constraint if exists vest_evenements_stades_check;
+alter table public.vest_evenements add constraint vest_evenements_stades_check
+  check (public.vest_textes_ok(stades) and char_length(stades::text) <= 1000);
+-- Équipes qui jouent ce week-end (vide = toutes, pour les anciens matchs) et compétition de chacune
+alter table public.vest_evenements add column if not exists equipes_jouent text[] not null default '{}';
+alter table public.vest_evenements drop constraint if exists vest_evenements_equipes_jouent_check;
+alter table public.vest_evenements add constraint vest_evenements_equipes_jouent_check
+  check (cardinality(equipes_jouent) <= 10 and array_to_string(equipes_jouent, ',') ~ '^[a-z0-9,-]*$');
+create or replace function public.vest_competition_nom(c text) returns text language sql immutable
+  as $$ select case c when 'championnat' then 'Championnat' when 'amical' then 'Amical'
+                      when 'coupe_vendee' then 'Coupe de Vendée' when 'challenge_vendee' then 'Challenge de Vendée'
+                      when 'coupe_pdl' then 'Coupe Pays de la Loire' when 'coupe_france' then 'Coupe de France'
+                      when 'challenge_reserves' then 'Challenge des réserves' end $$;
+create or replace function public.vest_competitions_ok(j jsonb) returns boolean language sql immutable
+  as $$ select jsonb_typeof(j) = 'object'
+               and not exists (select 1 from jsonb_each(j) x
+                               where jsonb_typeof(x.value) <> 'string' or public.vest_competition_nom(x.value #>> '{}') is null) $$;
+alter table public.vest_evenements add column if not exists competitions jsonb not null default '{}'::jsonb;
+alter table public.vest_evenements drop constraint if exists vest_evenements_competitions_check;
+alter table public.vest_evenements add constraint vest_evenements_competitions_check
+  check (public.vest_competitions_ok(competitions) and char_length(competitions::text) <= 400);
 
 -- Réponses des joueurs à un événement
 create table if not exists public.vest_reponses (
@@ -173,12 +200,13 @@ create or replace function public.vest_staff(g text) returns table (user_id uuid
   as $$ select c.user_id, c.membre from public.comptes c join public.vest_coachs v on v.membre = c.membre
        where v.groupe = g and c.statut = 'valide' and public.vest_membre(g) $$;
 
--- Composition : un coach du groupe place un joueur dans une équipe de ce même groupe, tant que
--- les équipes ne sont pas publiées
+-- Composition : un coach du groupe place un joueur dans une équipe de ce même groupe qui joue ce
+-- match, tant que les équipes ne sont pas publiées
 create or replace function public.vest_compose(ev bigint, eq text) returns boolean
   language sql stable security definer set search_path = public
   as $$ select exists (select 1 from public.vest_evenements e join public.vest_equipes q on q.groupe = e.groupe
-                       where e.id = ev and q.slug = eq and not e.compo_publiee and public.vest_coach(e.groupe)) $$;
+                       where e.id = ev and q.slug = eq and not e.compo_publiee and public.vest_coach(e.groupe)
+                         and (cardinality(e.equipes_jouent) = 0 or q.slug = any (e.equipes_jouent))) $$;
 
 -- Composition visible : par les coachs toujours, par les joueurs une fois publiée
 create or replace function public.vest_compo_visible(ev bigint) returns boolean
@@ -486,9 +514,10 @@ create or replace function public.vest_compo_notifier() returns trigger
       values (new.groupe, 'compo',
               'Tu joues en ' || r.nom || coalesce(' contre ' || nullif(btrim(new.adversaires ->> r.slug), ''), '')
                 || case new.terrains ->> r.slug when 'domicile' then ' (domicile)' when 'exterieur' then ' (extérieur)' else '' end,
-              new.titre || ' · ' || jour
+              coalesce(public.vest_competition_nom(new.competitions ->> r.slug) || ' · ', '') || new.titre || ' · ' || jour
                 || coalesce(' · Match à ' || replace(new.coups_envoi ->> r.slug, ':', 'h'), '')
                 || coalesce(' · Rendez-vous à ' || replace(new.rendez_vous ->> r.slug, ':', 'h'), '')
+                || coalesce(' · ' || nullif(btrim(new.stades ->> r.slug), ''), '')
                 || ' · Retrouve ton équipe dans le vestiaire.', 'joueur:' || r.user_id);
     end loop;
     for r in select j.user_id from public.vest_joueurs j

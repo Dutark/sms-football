@@ -362,6 +362,11 @@ body.vs-plein #vs-msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env
 .vs-fil{display:flex;flex-direction:column;gap:12px;max-width:760px}
 .vs-msg{padding:16px 20px;border-top-color:var(--red)}
 .vs-msg-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.vs-coms{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.vs-com{display:flex;gap:10px;align-items:flex-start}.vs-com-corps{flex:1;min-width:0;background:var(--bg);border-radius:12px;padding:8px 12px}
+.vs-com-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:.88rem}.vs-com-top .vs-suppr{margin:0 0 0 auto;font-size:.8rem}
+.vs-com-texte{margin:2px 0 0;font-size:.92rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.vs-com-form{display:flex;gap:8px}.vs-com-form input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:999px;font:inherit}
 .vs-texte{margin:0}
 .vs-suppr{font-size:.85rem;margin-top:8px}
 .vs-h{margin:18px 0 8px;font-size:1.2rem}

@@ -12,7 +12,8 @@
 --   * un coach est une fiche membre (slug, ex. « thibaud-mouchet ») listée dans vest_coachs :
 --     il doit avoir un compte validé relié à cette fiche (page Mon compte) ;
 --   * un joueur demande à rejoindre le groupe ; un coach valide ou refuse la demande ;
---   * seuls les coachs créent les événements, composent les équipes et écrivent dans le fil ;
+--   * seuls les coachs créent les événements, composent les équipes et publient dans le fil ;
+--     tous les membres du groupe (joueurs validés et coachs) peuvent commenter une publication ;
 --   * chaque joueur (et chaque coach) ne répond que pour lui, et seulement avant le début de l'événement ;
 --   * les joueurs ne voient la composition d'un match qu'une fois publiée par un coach ; la publication
 --     est définitive (une seule fois, ex. le vendredi soir) : ensuite plus aucun changement d'équipe ;
@@ -316,6 +317,35 @@ drop policy if exists "vest_messages: suppression" on public.vest_messages;
 create policy "vest_messages: suppression" on public.vest_messages for delete to authenticated
   using (public.vest_coach(groupe));
 
+-- Commentaires sous les publications du fil : écrits par tout membre du groupe (joueur validé ou coach),
+-- lus par le groupe ; chacun retire les siens, un coach peut retirer n'importe lequel
+create table if not exists public.vest_commentaires (
+  id         bigint generated always as identity primary key,
+  message_id bigint not null references public.vest_messages on delete cascade,
+  user_id    uuid not null default auth.uid() references auth.users on delete cascade,
+  texte      text not null check (char_length(btrim(texte)) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists vest_commentaires_message on public.vest_commentaires (message_id, created_at);
+alter table public.vest_commentaires enable row level security;
+create or replace function public.vest_groupe_du_message(m bigint) returns text
+  language sql stable security definer set search_path = public
+  as $$ select groupe from public.vest_messages where id = m $$;
+revoke all on function public.vest_groupe_du_message(bigint) from public, anon;
+grant execute on function public.vest_groupe_du_message(bigint) to authenticated;
+revoke all on public.vest_commentaires from anon, authenticated;
+grant select, delete on public.vest_commentaires to authenticated;
+grant insert (message_id, texte) on public.vest_commentaires to authenticated;
+drop policy if exists "vest_commentaires: lecture" on public.vest_commentaires;
+create policy "vest_commentaires: lecture" on public.vest_commentaires for select to authenticated
+  using (public.vest_membre(public.vest_groupe_du_message(message_id)));
+drop policy if exists "vest_commentaires: ajout" on public.vest_commentaires;
+create policy "vest_commentaires: ajout" on public.vest_commentaires for insert to authenticated
+  with check (user_id = auth.uid() and public.vest_membre(public.vest_groupe_du_message(message_id)));
+drop policy if exists "vest_commentaires: retrait" on public.vest_commentaires;
+create policy "vest_commentaires: retrait" on public.vest_commentaires for delete to authenticated
+  using (user_id = auth.uid() or public.vest_coach(public.vest_groupe_du_message(message_id)));
+
 -- ============================================================================================
 -- Photos des joueurs et des coachs (privées : visibles uniquement par les membres du groupe)
 -- Fichier : vestiaire/<groupe>/<user_id>/<horodatage>.jpg, dans un bucket NON public.
@@ -380,6 +410,8 @@ create or replace function public.vest_auteur() returns trigger
         -- Équipes publiées une seule fois : impossible de les masquer ensuite
         new.compo_publiee := old.compo_publiee or new.compo_publiee;
       end if;
+    elsif tg_table_name = 'vest_commentaires' then
+      new.user_id := auth.uid(); new.created_at := now();
     elsif tg_table_name in ('vest_reponses', 'vest_photos') then
       new.maj := now();
     end if;
@@ -390,6 +422,9 @@ create trigger vest_messages_auteur before insert on public.vest_messages
   for each row execute function public.vest_auteur();
 drop trigger if exists vest_evenements_auteur on public.vest_evenements;
 create trigger vest_evenements_auteur before insert or update on public.vest_evenements
+  for each row execute function public.vest_auteur();
+drop trigger if exists vest_commentaires_auteur on public.vest_commentaires;
+create trigger vest_commentaires_auteur before insert on public.vest_commentaires
   for each row execute function public.vest_auteur();
 drop trigger if exists vest_photos_maj on public.vest_photos;
 create trigger vest_photos_maj before insert or update on public.vest_photos

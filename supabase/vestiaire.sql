@@ -434,7 +434,8 @@ create trigger vest_reponses_maj before insert or update on public.vest_reponses
   for each row execute function public.vest_auteur();
 
 -- ============================================================================================
--- Notifications (appli installée) : nouvel événement, nouveau message, rappel du lundi 20h.
+-- Notifications (appli installée) : nouvel événement, nouveau message, rappel du lundi 20h,
+-- équipes publiées et commentaire sous une publication (prévient le coach qui l'a écrite).
 -- Envoi par la fonction Supabase « vestiaire-push » (supabase/functions/vestiaire-push), appelée
 -- par la base (pg_net) dès qu'une notification attend dans la file vest_notifs.
 -- ============================================================================================
@@ -480,10 +481,10 @@ create table if not exists public.vest_notifs (
   created_at timestamptz not null default now(),
   envoyee_le timestamptz
 );
--- type : evenement, message, rappel, compo ; cible : tout le groupe, ceux qui n'ont pas répondu,
--- ou une seule personne (« joueur:<user_id> », pour les compositions)
+-- type : evenement, message, rappel, compo, commentaire ; cible : tout le groupe, ceux qui n'ont pas
+-- répondu, ou une seule personne (« joueur:<user_id> », pour les compositions et les commentaires)
 alter table public.vest_notifs drop constraint if exists vest_notifs_type_check;
-alter table public.vest_notifs add constraint vest_notifs_type_check check (type in ('evenement', 'message', 'rappel', 'compo'));
+alter table public.vest_notifs add constraint vest_notifs_type_check check (type in ('evenement', 'message', 'rappel', 'compo', 'commentaire'));
 alter table public.vest_notifs drop constraint if exists vest_notifs_cible_check;
 alter table public.vest_notifs add constraint vest_notifs_cible_check
   check (cible in ('tous', 'sans_reponse') or cible ~ '^joueur:[0-9a-f-]{36}$');
@@ -572,6 +573,27 @@ create trigger vest_evenements_compo_notif after update of compo_publiee on publ
   for each row execute function public.vest_compo_notifier();
 drop trigger if exists vest_evenements_compo_envoi on public.vest_evenements;
 create trigger vest_evenements_compo_envoi after update of compo_publiee on public.vest_evenements
+  for each statement execute function public.vest_notifier_envoi();
+-- Nouveau commentaire : le coach auteur de la publication est prévenu (sauf s'il se répond à lui-même)
+create or replace function public.vest_commentaire_notifier() returns trigger
+  language plpgsql security definer set search_path = public as $$
+  declare m record; nom text;
+  begin
+    select groupe, auteur into m from public.vest_messages where id = new.message_id;
+    if m.auteur is null or m.auteur = new.user_id then return null; end if;
+    nom := coalesce((select j.nom from public.vest_joueurs j where j.groupe = m.groupe and j.user_id = new.user_id),
+                    (select initcap(replace(c.membre, '-', ' ')) from public.comptes c where c.user_id = new.user_id),
+                    'Un joueur');
+    insert into public.vest_notifs (groupe, type, titre, texte, cible, auteur)
+    values (m.groupe, 'commentaire', nom || ' a commenté ta publication', left(new.texte, 180),
+            'joueur:' || m.auteur, new.user_id);
+    return null;
+  end $$;
+drop trigger if exists vest_commentaires_notif on public.vest_commentaires;
+create trigger vest_commentaires_notif after insert on public.vest_commentaires
+  for each row execute function public.vest_commentaire_notifier();
+drop trigger if exists vest_commentaires_notif_envoi on public.vest_commentaires;
+create trigger vest_commentaires_notif_envoi after insert on public.vest_commentaires
   for each statement execute function public.vest_notifier_envoi();
 drop trigger if exists vest_messages_notif on public.vest_messages;
 create trigger vest_messages_notif after insert on public.vest_messages

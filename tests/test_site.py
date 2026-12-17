@@ -140,6 +140,16 @@ def test_pronos_appli_installable(dist):
     assert 'href="pronostics.html"' in (dist / f'equipe-{club["pronos"]["equipe"]}.html').read_text(encoding="utf-8")
 
 
+def test_pronos_forme_des_equipes(dist):
+    """Pronos : la forme des équipes vient des API publiques de Score'n'co, dont les adresses sont dans la page."""
+    club = load_data()["club"]
+    html = (dist / "pronostics.html").read_text(encoding="utf-8")
+    assert f'data-club="{club["scorenco_club_id"]}"' in html
+    assert f'data-api-semaine="{club["scorenco_api_semaine"]}"' in html
+    assert f'data-api-classement="{club["scorenco_api_classement"]}"' in html
+    assert "pm-forme" in (dist / "assets" / "pronos.js").read_text(encoding="utf-8")
+
+
 def test_pronos_securite_sql():
     """Le jeu repose sur la base : RLS partout, pronostics fermés au coup d'envoi, synchro réservée."""
     sql = (ROOT / "supabase" / "pronos.sql").read_text(encoding="utf-8")

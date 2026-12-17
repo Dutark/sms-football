@@ -14,7 +14,8 @@
   var REPONSES = [['present', 'Présent'], ['absent', 'Absent']];
   var etat = {
     session: null, membre: null, groupes: [], equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
-    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], convocations: [], compoOuverte: null, detail: null
+    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], convocations: [], compoOuverte: null, detail: null,
+    photos: {}, cheminsPhotos: {}, comptesCoachs: []
   };
 
   function el(tag, cls, text) {
@@ -157,7 +158,8 @@
       qEv,
       sb.from('vest_joueurs').select('groupe,user_id,nom,statut,created_at').eq('groupe', e).order('nom'),
       sb.from('vest_messages').select('*').eq('groupe', e).order('created_at', { ascending: false }).limit(50),
-      sb.rpc('vest_staff', { g: e })
+      sb.rpc('vest_staff', { g: e }),
+      sb.from('vest_photos').select('user_id,path').eq('groupe', e)
     ]);
     etat.evenements = ok(res[0]) || [];
     etat.joueurs = ok(res[1]) || [];
@@ -167,6 +169,8 @@
       return !etat.joueurs.some(function (j) { return j.user_id === c.user_id; });
     }).map(function (c) { return { user_id: c.user_id, nom: nomMembre(c.membre), statut: 'valide', coach: true }; });
     etat.tous = etat.joueurs.concat(etat.staff);
+    etat.comptesCoachs = ok(res[3]) || [];
+    await chargerPhotos(ok(res[4]) || []);
     var ids = etat.evenements.map(function (x) { return x.id; });
     var suite = ids.length ? await Promise.all([
       sb.from('vest_reponses').select('*').in('evenement_id', ids),
@@ -177,6 +181,79 @@
     rendrePlanning();
     rendreFil();
     rendreEffectif();
+  }
+
+  // --- Photos (bucket privé : liens signés, valables une heure, réutilisés tant qu'ils sont frais) ---
+  var liensSignes = {};
+  async function chargerPhotos(lignes) {
+    etat.cheminsPhotos = {};
+    lignes.forEach(function (p) { etat.cheminsPhotos[p.user_id] = p.path; });
+    var aSigner = lignes.map(function (p) { return p.path; }).filter(function (c) {
+      return !liensSignes[c] || liensSignes[c].expire < Date.now();
+    });
+    if (aSigner.length) {
+      var r = await sb.storage.from('vestiaire').createSignedUrls(aSigner, 3600);
+      (r.data || []).forEach(function (x) {
+        if (x.signedUrl) liensSignes[x.path] = { url: x.signedUrl, expire: Date.now() + 50 * 60000 };
+      });
+    }
+    etat.photos = {};
+    lignes.forEach(function (p) { if (liensSignes[p.path]) etat.photos[p.user_id] = liensSignes[p.path].url; });
+  }
+  // Pastille ronde : la photo si elle existe, sinon les initiales
+  function avatar(uid, nom, cls) {
+    var a = el('span', 'vs-av' + (cls ? ' ' + cls : ''));
+    var url = uid && etat.photos[uid];
+    if (url) {
+      var img = el('img');
+      img.src = url; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      a.classList.add('photo');
+      a.appendChild(img);
+    } else {
+      a.textContent = (nom || '?').split(/\s+/).map(function (p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase();
+    }
+    return a;
+  }
+  // Recadrage carré au centre, 320 px, JPEG léger (orientation de l'appareil photo respectée)
+  async function photoCarree(fichier) {
+    var image;
+    try { image = await createImageBitmap(fichier, { imageOrientation: 'from-image' }); }
+    catch (e) { throw new Error('ce fichier n\'est pas une image lisible.'); }
+    var cote = Math.min(image.width, image.height), toile = document.createElement('canvas');
+    toile.width = toile.height = 320;
+    toile.getContext('2d').drawImage(image, (image.width - cote) / 2, (image.height - cote) / 2, cote, cote, 0, 0, 320, 320);
+    if (image.close) image.close();
+    return new Promise(function (resolve, reject) {
+      toile.toBlob(function (b) { if (b) resolve(b); else reject(new Error('conversion de la photo impossible.')); }, 'image/jpeg', 0.82);
+    });
+  }
+  var photoPour = null;
+  function choisirPhoto(uid) { photoPour = uid; $('vs-photo-fichier').value = ''; $('vs-photo-fichier').click(); }
+  $('vs-photo-fichier').onchange = function () {
+    var fichier = this.files && this.files[0], uid = photoPour, g = etat.courante;
+    if (!fichier || !uid) return;
+    void action([], async function () {
+      msg('Envoi de la photo…');
+      var blob = await photoCarree(fichier);
+      var chemin = g + '/' + uid + '/' + Date.now() + '.jpg';
+      var depot = sb.storage.from('vestiaire');
+      ok(await depot.upload(chemin, blob, { contentType: 'image/jpeg', cacheControl: '31536000' }));
+      var ancien = etat.cheminsPhotos[uid];
+      var r = ancien
+        ? await sb.from('vest_photos').update({ path: chemin }).eq('groupe', g).eq('user_id', uid)
+        : await sb.from('vest_photos').insert({ groupe: g, user_id: uid, path: chemin });
+      if (r.error) { await depot.remove([chemin]); throw r.error; }
+      if (ancien) await depot.remove([ancien]);
+      await charger();
+      msg('Photo enregistrée.', 'ok');
+    });
+  };
+  async function retirerPhoto(uid) {
+    var chemin = etat.cheminsPhotos[uid];
+    if (!chemin) return;
+    ok(await sb.from('vest_photos').delete().eq('groupe', etat.courante).eq('user_id', uid));
+    await sb.storage.from('vestiaire').remove([chemin]);
+    await charger();
   }
 
   // --- Planning ---
@@ -236,6 +313,7 @@
       lignes.forEach(function (l) {
         var actuelle = conv.find(function (x) { return x.user_id === l.j.user_id; });
         var li = el('li', 'rep-' + l.rep);
+        li.appendChild(avatar(l.j.user_id, l.j.nom, 'xs'));
         li.appendChild(el('span', 'vs-nom', l.j.nom));
         li.appendChild(el('span', 'vs-etat', l.rep === 'sans' ? 'sans réponse' : libelle(ev, l.rep).toLowerCase()));
         var choix = el('span', 'vs-placer-choix');
@@ -339,6 +417,7 @@
           t.dateTime = x.maj;
           t.title = 'Réponse du ' + quand(x.maj);
           li.appendChild(t);
+          li.appendChild(avatar(x.user_id, nomJoueur(x.user_id), 'xs'));
           li.appendChild(el('span', '', nomJoueur(x.user_id) + (x.commentaire ? ' — ' + x.commentaire : '')));
           ul.appendChild(li);
         });
@@ -347,7 +426,12 @@
       if (sans.length) {
         d.appendChild(el('h4', 'sans', 'Sans réponse (' + sans.length + ')'));
         var ul2 = el('ul', 'vs-l sans');
-        sans.forEach(function (j) { ul2.appendChild(el('li', '', j.nom)); });
+        sans.forEach(function (j) {
+          var li = el('li');
+          li.appendChild(avatar(j.user_id, j.nom, 'xs'));
+          li.appendChild(el('span', '', j.nom));
+          ul2.appendChild(li);
+        });
         d.appendChild(ul2);
       }
       c.appendChild(d);
@@ -524,12 +608,23 @@
   };
 
   // --- Effectif ---
-  function ligneMembre(nom, extra) {
+  function ligneMembre(nom, extra, uid) {
     var li = el('li');
-    li.appendChild(el('span', 'vs-av', (nom || '?').split(/\s+/).map(function (p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase()));
+    li.appendChild(avatar(uid, nom));
     li.appendChild(el('span', 'vs-nom', nom));
     (extra || []).forEach(function (x) { li.appendChild(x); });
     return li;
+  }
+  // Boutons photo : pour soi, et pour tout le monde du groupe quand on est coach
+  function boutonsPhoto(uid, coach) {
+    if (!uid || !(coach || uid === etat.session.user.id)) return [];
+    var b = [];
+    var choisir = el('button', 'lnk', etat.cheminsPhotos[uid] ? 'Changer la photo' : 'Ajouter une photo');
+    choisir.type = 'button';
+    choisir.onclick = function () { choisirPhoto(uid); };
+    b.push(choisir);
+    if (etat.cheminsPhotos[uid]) b.push(bouton('Enlever la photo', 'lnk', function () { return retirerPhoto(uid); }));
+    return b;
   }
   function rendreEffectif() {
     var e = etat.courante, coach = estCoach(e);
@@ -552,15 +647,19 @@
       ]));
     });
     var lc = $('vs-coachs'); lc.replaceChildren();
-    etat.coachs.filter(function (c) { return c.groupe === e; }).forEach(function (c) { lc.appendChild(ligneMembre(nomMembre(c.membre))); });
+    etat.coachs.filter(function (c) { return c.groupe === e; }).forEach(function (c) {
+      var compte = etat.comptesCoachs.find(function (x) { return x.membre === c.membre; });
+      var uid = compte && compte.user_id;
+      lc.appendChild(ligneMembre(nomMembre(c.membre), boutonsPhoto(uid, coach), uid));
+    });
     var lj = $('vs-joueurs'); lj.replaceChildren();
     if (!valides.length) lj.appendChild(el('li', 'muted', coach ? 'Aucun joueur : partagez le lien de cette page aux joueurs, chacun fait sa demande.' : 'Aucun joueur pour l\'instant.'));
     valides.forEach(function (j) {
-      lj.appendChild(ligneMembre(j.nom, coach ? [bouton('Retirer', 'lnk', async function () {
+      lj.appendChild(ligneMembre(j.nom, boutonsPhoto(j.user_id, coach).concat(coach ? [bouton('Retirer du vestiaire', 'lnk', async function () {
         if (!window.confirm('Retirer ' + j.nom + ' du vestiaire ?')) return;
         ok(await sb.from('vest_joueurs').delete().eq('groupe', e).eq('user_id', j.user_id));
         await charger();
-      })] : []));
+      })] : []), j.user_id));
     });
   }
 

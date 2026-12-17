@@ -5,6 +5,7 @@ La page `vestiaire.html` est l'espace privé des Séniors, sur le modèle d'une 
 Les joueurs appartiennent au **groupe Séniors**, pas à une équipe. Un joueur de C peut jouer en B une semaine et revenir en C la suivante. Les équipes A, B et C n'existent qu'au moment de composer un match.
 
 - **Planning :** séances, matchs et activités, avec une option de répétition chaque semaine.
+- **Photos :** chaque joueur (et chaque coach) peut mettre sa photo dans l'onglet Effectif ; un coach peut mettre ou enlever celle de n'importe qui. Les photos sont privées : stockées dans le bucket non public « vestiaire », elles ne sont visibles que par les membres du groupe (liens temporaires d'une heure).
 - **Présences :** chaque joueur, et chaque coach, répond présent ou absent, avec un commentaire facultatif. Les coachs apparaissent avec leur nom, comme les joueurs, et peuvent être placés dans une équipe. Pour un match, les boutons deviennent « disponible » ou « indisponible ». Tout le monde voit les réponses.
 - **Composition des équipes :** pour un match, par exemple un événement « Matchs du week-end » avec les trois rencontres dans les infos, le coach clique sur **Faire les équipes**. Il place chaque joueur en A, B ou C d'un clic, les disponibles en premier.
   - Les joueurs ne voient la composition qu'après **Publier les équipes**. Chacun voit alors « Tu joues en Séniors B » et les listes des trois équipes.

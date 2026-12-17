@@ -197,6 +197,9 @@ def test_vestiaire_appli_notifications(dist):
     sw = (dist / "sw.js").read_text(encoding="utf-8")
     assert "addEventListener('push'" in sw and "addEventListener('notificationclick'" in sw
     sql = (ROOT / "supabase" / "vestiaire.sql").read_text(encoding="utf-8")
+    # Photos : bucket privé, table protégée
+    assert "values ('vestiaire', 'vestiaire', false," in sql
+    assert "alter table public.vest_photos enable row level security" in sql
     for table in ("vest_abonnements", "vest_notifs"):
         assert f"alter table public.{table} enable row level security" in sql, table
     assert "revoke all on public.vest_notifs from anon, authenticated;" in sql

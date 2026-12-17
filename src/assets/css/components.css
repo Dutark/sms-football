@@ -38,6 +38,8 @@
 .promo{background:var(--grad);color:#fff;clip-path:polygon(0 40px,100% 0,100% calc(100% - 40px),0 100%);padding:100px 0;margin:24px 0}
 .promo-in{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
 .promo h2{font-size:clamp(2.2rem,5vw,3.8rem)}.promo p{max-width:50ch;margin:0;font-size:1.1rem}
+/* Accueil : étiquette, titre puis texte bien espacés (boutique et réseaux) */
+.promo p.kicker,.social p.kicker{margin-bottom:20px}.promo h2,.social h2{margin-bottom:.45em}.promo p:not(.kicker),.social-in p:not(.kicker){line-height:1.6}
 /* Cartes façon actualités */
 .news{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
 .nc{background:var(--surf);text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}

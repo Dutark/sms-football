@@ -31,7 +31,7 @@
         },
         {
           "nom": "Ronan BLAIN",
-          "role": "",
+          "role": "Entraîneur adjoint",
           "tel": ""
         },
         {
@@ -63,12 +63,12 @@
           "tel": ""
         },
         {
-          "nom": "Didier TINTAUD",
-          "role": "",
+          "nom": "Lilian CHEREL",
+          "role": "Entraîneur adjoint",
           "tel": ""
         },
         {
-          "nom": "Lilian CHEREL",
+          "nom": "Didier TINTAUD",
           "role": "Dirigeant",
           "tel": ""
         },
@@ -98,11 +98,6 @@
         {
           "nom": "Geoffrey BABIN",
           "role": "Coach principal",
-          "tel": ""
-        },
-        {
-          "nom": "Yvan DAVIET",
-          "role": "",
           "tel": ""
         }
       ],

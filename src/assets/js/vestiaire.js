@@ -198,7 +198,7 @@
         var col = el('div', 'vs-compo-col');
         col.appendChild(el('h4', '', nomEquipe(eq) + ' (' + liste.length + ')'));
         var ul = el('ul');
-        liste.map(function (x) { return nomJoueur(x.user_id); }).sort().forEach(function (n) { ul.appendChild(el('li', '', n)); });
+        liste.map(function (x) { return nomJoueur(x.user_id); }).sort(function (a, b) { return a.localeCompare(b, 'fr'); }).forEach(function (n) { ul.appendChild(el('li', '', n)); });
         col.appendChild(ul);
         grille.appendChild(col);
       });

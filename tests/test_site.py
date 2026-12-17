@@ -187,18 +187,19 @@ def test_vestiaire(dist):
     html = (dist / "vestiaire.html").read_text(encoding="utf-8")
     assert "assets/vestiaire.js" in html and 'id="vest-app"' in html
     for e in club["vestiaire"]:
-        assert f'href="vestiaire.html#{e}"' in (dist / f"equipe-{e}.html").read_text(encoding="utf-8")
+        assert 'href="vestiaire.html"' in (dist / f"equipe-{e}.html").read_text(encoding="utf-8")
     sql = (ROOT / "supabase" / "vestiaire.sql").read_text(encoding="utf-8")
-    tables = ("vest_equipes", "vest_coachs", "vest_joueurs", "vest_evenements", "vest_reponses", "vest_messages")
+    tables = ("vest_groupes", "vest_equipes", "vest_coachs", "vest_joueurs", "vest_evenements", "vest_reponses",
+              "vest_convocations", "vest_messages")
     for t in tables:
         assert re.search(rf"alter table public\.{t}\s+enable row level security", sql), t
     # Aucun droit pour les visiteurs non connectés
     assert not re.search(r"grant [^;]*to anon", sql)
     # Les coachs ne s'ajoutent qu'en SQL : aucune écriture accordée sur vest_coachs
-    assert "grant select on public.vest_equipes, public.vest_coachs to authenticated;" in sql
+    assert "grant select on public.vest_groupes, public.vest_equipes, public.vest_coachs to authenticated;" in sql
     assert "vest_coachs: ajout" not in sql
     # Réponses fermées au début de l'événement, auteur des messages fixé par le serveur
     assert "e.debut > now()" in sql and "new.auteur := auth.uid()" in sql
     slugs = set(collect_membres(load_data()))
-    coachs = re.findall(r"'([a-z0-9-]+)'", re.search(r"cross join \(values (.*?)\) m \(membre\)", sql).group(1))
+    coachs = re.findall(r"\('seniors', '([a-z0-9-]+)'\)", re.search(r"insert into public\.vest_coachs .*", sql).group(0))
     assert coachs and set(coachs) <= slugs, coachs

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}<div class="wrap">
 <header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Vestiaire</p><h1>Vestiaire <span class="lvl">Séniors</span></h1>
-<p>L'espace privé de l'équipe : planning des séances, matchs et activités, réponses présent / absent et fil d'actualité du coach.</p></header>
+<p>L'espace privé des Séniors : planning des séances, matchs et activités, disponibilités, composition des équipes A, B, C et fil d'actualité des coachs.</p></header>
 {% if not (supabase.url and supabase.cle_publique) %}<p class="empty">Le vestiaire n'est pas encore activé sur ce site.</p>{% else %}
 <div class="vs" id="vest-app" data-membres="{{ membres_json }}">
 <p class="msg" id="vs-msg" role="status" hidden></p>
@@ -12,13 +12,13 @@
 <div class="row"><button class="btn" type="submit" id="b-vs-auth">Se connecter</button><a class="lnk" href="compte.html">Mot de passe oublié ?</a></div></form></section>
 
 <div id="vs-app" hidden>
-<nav class="vs-equipes" id="vs-equipes" aria-label="Équipes"></nav>{% for e in club.vestiaire %}<span id="{{ e }}" hidden></span>{% endfor %}
+<nav class="vs-equipes" id="vs-groupes" aria-label="Groupes" hidden></nav>
 
-<section id="vs-rejoindre" class="card pr-card" hidden><h3>Rejoindre l'équipe</h3>
-<p class="muted small">Votre demande est envoyée au coach, qui la valide. Vous verrez ensuite le planning et le fil d'actualité.</p>
+<section id="vs-rejoindre" class="card pr-card" hidden><h3>Rejoindre les <span id="vs-nom-groupe">Séniors</span></h3>
+<p class="muted small">Votre demande est envoyée aux coachs, qui la valident. Vous verrez ensuite le planning, les compositions et le fil d'actualité.</p>
 <form id="f-vs-rejoindre" class="form"><label>Prénom et nom<input name="nom" required minlength="2" maxlength="40" autocomplete="name"></label>
 <div class="row"><button class="btn" type="submit">Envoyer ma demande</button></div></form></section>
-<section id="vs-attente" class="card pr-card" hidden><h3>Demande envoyée</h3><p>Le coach doit valider votre demande avant que vous puissiez voir le vestiaire de cette équipe.</p>
+<section id="vs-attente" class="card pr-card" hidden><h3>Demande envoyée</h3><p>Un coach doit valider votre demande avant que vous puissiez entrer au vestiaire.</p>
 <div class="row"><button type="button" class="lnk" id="b-vs-annuler">Annuler ma demande</button></div></section>
 
 <div id="vs-equipe" hidden>
@@ -27,7 +27,6 @@
 <section id="v-planning" class="vs-vue">
 <div class="vs-outils"><button type="button" class="btn" id="b-vs-nouveau" hidden>+ Nouvel événement</button><button type="button" class="lnk" id="b-vs-passes">Voir les événements passés</button></div>
 <form id="f-vs-evenement" class="card pr-card form vs-form" hidden><h3 id="vs-form-titre">Nouvel événement</h3>
-<label>Pour<select name="pour"></select></label>
 <label>Type<select name="type"><option value="seance">Séance</option><option value="match">Match</option><option value="activite">Activité</option></select></label>
 <label>Titre<input name="titre" required minlength="2" maxlength="80" placeholder="Entraînement, match contre…, repas d'équipe…"></label>
 <div class="vs-2"><label>Date<input type="date" name="date" required></label><label>Heure<input type="time" name="heure" required value="19:30"></label></div>
@@ -39,7 +38,6 @@
 </section>
 
 <section id="v-fil" class="vs-vue" hidden>
-<p class="muted small vs-commun">Fil commun aux Séniors A, B et C : chaque message est lu par toutes les équipes.</p>
 <form id="f-vs-message" class="card pr-card form" hidden><label>Nouveau message<textarea name="texte" required maxlength="2000" rows="3" placeholder="Un message pour tous les Séniors…"></textarea></label>
 <div class="row"><button class="btn" type="submit">Publier</button></div></form>
 <div class="vs-fil" id="vs-fil"></div>
@@ -49,7 +47,7 @@
 <div id="vs-demandes" hidden><h3 class="vs-h">Demandes en attente</h3><ul class="vs-membres" id="vs-demandes-liste"></ul></div>
 <h3 class="vs-h">Coachs</h3><ul class="vs-membres" id="vs-coachs"></ul>
 <h3 class="vs-h">Joueurs</h3><ul class="vs-membres" id="vs-joueurs"></ul>
-<div class="row"><button type="button" class="lnk" id="b-vs-quitter" hidden>Quitter l'équipe</button></div>
+<div class="row"><button type="button" class="lnk" id="b-vs-quitter" hidden>Quitter le vestiaire</button></div>
 </section>
 </div>
 <p class="vs-pied muted small"><span id="vs-qui"></span> · <button type="button" class="lnk" id="b-vs-logout">Se déconnecter</button></p>

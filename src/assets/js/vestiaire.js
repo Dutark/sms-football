@@ -1,4 +1,5 @@
-// Vestiaire (page vestiaire.html) : planning, réponses présent / absent, fil d'actualité commun et effectif.
+// Vestiaire (page vestiaire.html) : planning, disponibilités, composition des équipes, fil d'actualité et effectif
+// d'un groupe de joueurs (les Séniors). Les joueurs sont dans le groupe ; les équipes A, B, C ne servent qu'aux compositions.
 // Les droits (coachs, joueurs validés, réponses fermées au début de l'événement) sont appliqués
 // par la base Supabase (supabase/vestiaire.sql) ; ce script n'affiche que ce qu'elle autorise.
 (function () {
@@ -12,7 +13,7 @@
   var TYPES = { seance: 'Séance', match: 'Match', activite: 'Activité' };
   var REPONSES = [['present', 'Présent'], ['absent', 'Absent']];
   var etat = {
-    session: null, membre: null, equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
+    session: null, membre: null, groupes: [], equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
     mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], convocations: [], compoOuverte: null
   };
 
@@ -39,7 +40,7 @@
     [/Password should be/i, 'Le mot de passe doit contenir au moins 8 caractères.']
   ];
   var ERREURS_CODE = {
-    '23505': 'Vous avez déjà fait une demande pour cette équipe.',
+    '23505': 'Vous avez déjà fait une demande.',
     '23514': 'Texte invalide (vérifiez la longueur, sans < > & ").',
     '42501': 'Action non autorisée (ou trop tard : l\'événement a commencé).',
     '42P01': 'Le vestiaire ouvre très bientôt : revenez dans quelques jours !'
@@ -63,7 +64,7 @@
     b.onclick = function () { void action(b, fn); };
     return b;
   }
-  function estCoach(e) { return etat.coachs.some(function (c) { return c.equipe === e && c.membre === etat.membre; }); }
+  function estCoach(g) { return etat.coachs.some(function (c) { return c.groupe === g && c.membre === etat.membre; }); }
   function monStatut(e) { return etat.mesDemandes[e] || null; }
   function membreDe(e) { return estCoach(e) || monStatut(e) === 'valide'; }
 
@@ -75,37 +76,43 @@
     if (!etat.session) return;
     var uid = etat.session.user.id;
     var res = await Promise.all([
-      sb.from('vest_equipes').select('slug,nom').order('slug'),
-      sb.from('vest_coachs').select('equipe,membre'),
+      sb.from('vest_groupes').select('slug,nom').order('slug'),
+      sb.from('vest_coachs').select('groupe,membre'),
       sb.from('comptes').select('membre,statut').eq('user_id', uid).maybeSingle(),
-      sb.from('vest_joueurs').select('equipe,statut,nom').eq('user_id', uid)
+      sb.from('vest_joueurs').select('groupe,statut,nom').eq('user_id', uid),
+      sb.from('vest_equipes').select('slug,groupe,nom,ordre').order('ordre')
     ]);
-    etat.equipes = ok(res[0]) || [];
+    etat.groupes = ok(res[0]) || [];
     etat.coachs = ok(res[1]) || [];
     var compte = ok(res[2]);
     etat.membre = compte && compte.statut === 'valide' ? compte.membre : null;
     etat.mesDemandes = {};
     etat.monNom = '';
-    (ok(res[3]) || []).forEach(function (j) { etat.mesDemandes[j.equipe] = j.statut; etat.monNom = j.nom; });
+    (ok(res[3]) || []).forEach(function (j) { etat.mesDemandes[j.groupe] = j.statut; etat.monNom = j.nom; });
+    etat.toutesEquipes = ok(res[4]) || [];
     $('vs-qui').textContent = 'Connecté : ' + (etat.membre ? nomMembre(etat.membre) : etat.monNom || etat.session.user.email);
     var voulue = location.hash.slice(1);
-    var slugs = etat.equipes.map(function (e) { return e.slug; });
+    var slugs = etat.groupes.map(function (g) { return g.slug; });
     if (slugs.indexOf(voulue) === -1) voulue = etat.courante;
     if (slugs.indexOf(voulue) === -1) voulue = slugs.filter(membreDe)[0] || slugs[0];
     etat.courante = voulue;
-    rendreEquipes();
+    // Équipes du groupe courant (pour les compositions)
+    etat.equipes = etat.toutesEquipes.filter(function (q) { return q.groupe === voulue; });
+    rendreGroupes();
     await rendreEquipe();
   }
 
-  function rendreEquipes() {
-    var nav = $('vs-equipes');
+  // Un seul groupe pour l'instant (Séniors) : les onglets n'apparaissent qu'à partir de deux
+  function rendreGroupes() {
+    var nav = $('vs-groupes');
     nav.replaceChildren();
-    etat.equipes.forEach(function (e) {
+    nav.hidden = etat.groupes.length < 2;
+    etat.groupes.forEach(function (e) {
       var a = el('a', e.slug === etat.courante ? 'on' : '');
       a.href = '#' + e.slug;
       a.appendChild(el('b', '', e.nom));
       var s = monStatut(e.slug);
-      a.appendChild(el('span', '', estCoach(e.slug) ? 'Coach' : s === 'valide' ? 'Mon équipe' : s === 'en_attente' ? 'Demande envoyée' : 'Rejoindre'));
+      a.appendChild(el('span', '', estCoach(e.slug) ? 'Coach' : s === 'valide' ? 'Mon groupe' : s === 'en_attente' ? 'Demande envoyée' : 'Rejoindre'));
       nav.appendChild(a);
     });
   }
@@ -114,6 +121,8 @@
     var e = etat.courante;
     if (!e) return;
     var coach = estCoach(e), statut = monStatut(e), dedans = coach || statut === 'valide';
+    var groupe = etat.groupes.find(function (g) { return g.slug === e; });
+    $('vs-nom-groupe').textContent = groupe ? groupe.nom : '';
     show('vs-rejoindre', !dedans && !statut);
     show('vs-attente', !dedans && statut === 'en_attente');
     show('vs-equipe', dedans);
@@ -129,20 +138,18 @@
     var e = etat.courante;
     var maintenant = new Date();
     var depuis = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
-    // Événements de l'équipe + événements communs à tous les Séniors (equipe vide)
-    var qEv = sb.from('vest_evenements').select('*').or('equipe.is.null,equipe.eq.' + e);
+    var qEv = sb.from('vest_evenements').select('*').eq('groupe', e);
     qEv = etat.passes
       ? qEv.lt('debut', depuis.toISOString()).order('debut', { ascending: false }).limit(30)
       : qEv.gte('debut', depuis.toISOString()).order('debut').limit(60);
     var res = await Promise.all([
       qEv,
-      sb.from('vest_joueurs').select('equipe,user_id,nom,statut,created_at').order('nom'),
-      sb.from('vest_messages').select('*').is('equipe', null).order('created_at', { ascending: false }).limit(50)
+      sb.from('vest_joueurs').select('groupe,user_id,nom,statut,created_at').eq('groupe', e).order('nom'),
+      sb.from('vest_messages').select('*').eq('groupe', e).order('created_at', { ascending: false }).limit(50)
     ]);
     etat.evenements = ok(res[0]) || [];
-    // Tous les joueurs visibles (toutes équipes, pour les événements communs) ; etat.joueurs = cette équipe
-    etat.tous = ok(res[1]) || [];
-    etat.joueurs = etat.tous.filter(function (j) { return j.equipe === e; });
+    etat.joueurs = ok(res[1]) || [];
+    etat.tous = etat.joueurs;
     etat.messages = ok(res[2]) || [];
     var ids = etat.evenements.map(function (x) { return x.id; });
     var suite = ids.length ? await Promise.all([
@@ -161,14 +168,9 @@
     var j = etat.tous.find(function (x) { return x.user_id === uid; });
     return j ? j.nom : 'Joueur';
   }
-  // Joueurs concernés par un événement : son équipe, ou tous les Séniors (sans doublon) s'il est commun
-  function concernes(ev) {
-    var vus = {};
-    return etat.tous.filter(function (j) {
-      if (j.statut !== 'valide' || (ev.equipe && j.equipe !== ev.equipe) || vus[j.user_id]) return false;
-      vus[j.user_id] = true;
-      return true;
-    });
+  // Joueurs concernés par un événement : tous les joueurs validés du groupe
+  function concernes() {
+    return etat.joueurs.filter(function (j) { return j.statut === 'valide'; });
   }
   function nomEquipe(slug) {
     var e = etat.equipes.find(function (x) { return x.slug === slug; });
@@ -186,7 +188,7 @@
     var moi = etat.session.user.id;
     var conv = etat.convocations.filter(function (x) { return x.evenement_id === ev.id; });
     var box = el('div', 'vs-compo');
-    var equipesPossibles = ev.equipe ? [ev.equipe] : etat.equipes.map(function (x) { return x.slug; });
+    var equipesPossibles = etat.equipes.map(function (x) { return x.slug; });
     if (conv.length && (ev.compo_publiee || coach)) {
       var mienne = conv.find(function (x) { return x.user_id === moi; });
       if (mienne) box.appendChild(el('p', 'vs-convoc', 'Tu joues en ' + nomEquipe(mienne.equipe)));
@@ -250,10 +252,7 @@
     var ouvert = new Date(ev.debut) > new Date();
     var c = el('article', 'card vs-ev vs-' + ev.type + (ouvert ? '' : ' passe'));
     var top = el('div', 'vs-ev-top');
-    var tags = el('span', 'vs-tags');
-    tags.appendChild(el('span', 'vs-type', TYPES[ev.type] || ev.type));
-    tags.appendChild(el('span', 'vs-pour' + (ev.equipe ? '' : ' commun'), ev.equipe ? nomEquipe(ev.equipe) : 'Tous les Séniors'));
-    top.appendChild(tags);
+    top.appendChild(el('span', 'vs-type', TYPES[ev.type] || ev.type));
     top.appendChild(el('b', '', quand(ev.debut)));
     c.appendChild(top);
     c.appendChild(el('h3', 'vs-ev-titre', ev.titre));
@@ -261,7 +260,7 @@
     if (ev.details) c.appendChild(el('p', 'vs-details', ev.details));
 
     var reps = etat.reponses.filter(function (r) { return r.evenement_id === ev.id; });
-    var valides = concernes(ev);
+    var valides = concernes();
     var compte = el('div', 'vs-compte');
     REPONSES.forEach(function (r) {
       var n = reps.filter(function (x) { return x.reponse === r[0]; }).length;
@@ -370,10 +369,6 @@
     f.reset();
     $('vs-form-titre').textContent = ev ? 'Modifier l\'événement' : 'Nouvel événement';
     show('vs-repeter', !ev);
-    var pour = f.pour;
-    pour.replaceChildren(new Option('Tous les Séniors', ''));
-    etat.equipes.filter(function (x) { return estCoach(x.slug); }).forEach(function (x) { pour.appendChild(new Option(x.nom + ' seulement', x.slug)); });
-    pour.value = ev ? ev.equipe || '' : '';
     if (ev) {
       var d = new Date(ev.debut);
       f.type.value = ev.type; f.titre.value = ev.titre; f.lieu.value = ev.lieu; f.details.value = ev.details;
@@ -393,14 +388,14 @@
     void action(f.querySelectorAll('button'), async function () {
       var debut = new Date(f.date.value + 'T' + f.heure.value);
       if (Number.isNaN(debut.getTime())) throw new Error('Date ou heure invalide.');
-      var champs = { equipe: f.pour.value || null, type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim() };
+      var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim() };
       if (etat.edition) {
         ok(await sb.from('vest_evenements').update(Object.assign({ debut: debut.toISOString() }, champs)).eq('id', etat.edition.id));
       } else {
         var lignes = [];
         for (var k = 0; k < Number(f.repeter.value); k++) {
           var d = new Date(debut); d.setDate(d.getDate() + 7 * k);
-          lignes.push(Object.assign({ debut: d.toISOString() }, champs));
+          lignes.push(Object.assign({ groupe: etat.courante, debut: d.toISOString() }, champs));
         }
         ok(await sb.from('vest_evenements').insert(lignes));
       }
@@ -440,7 +435,7 @@
     x.preventDefault();
     var f = x.target;
     void action(f.querySelectorAll('button'), async function () {
-      ok(await sb.from('vest_messages').insert({ texte: f.texte.value.trim() }));
+      ok(await sb.from('vest_messages').insert({ groupe: etat.courante, texte: f.texte.value.trim() }));
       f.reset();
       await charger();
       msg('Message publié.', 'ok');
@@ -466,23 +461,23 @@
     attente.forEach(function (j) {
       ld.appendChild(ligneMembre(j.nom, [
         bouton('Valider', 'mini', async function () {
-          ok(await sb.from('vest_joueurs').update({ statut: 'valide' }).eq('equipe', e).eq('user_id', j.user_id));
+          ok(await sb.from('vest_joueurs').update({ statut: 'valide' }).eq('groupe', e).eq('user_id', j.user_id));
           await charger();
         }),
         bouton('Refuser', 'mini ghost', async function () {
-          ok(await sb.from('vest_joueurs').delete().eq('equipe', e).eq('user_id', j.user_id));
+          ok(await sb.from('vest_joueurs').delete().eq('groupe', e).eq('user_id', j.user_id));
           await charger();
         })
       ]));
     });
     var lc = $('vs-coachs'); lc.replaceChildren();
-    etat.coachs.filter(function (c) { return c.equipe === e; }).forEach(function (c) { lc.appendChild(ligneMembre(nomMembre(c.membre))); });
+    etat.coachs.filter(function (c) { return c.groupe === e; }).forEach(function (c) { lc.appendChild(ligneMembre(nomMembre(c.membre))); });
     var lj = $('vs-joueurs'); lj.replaceChildren();
-    if (!valides.length) lj.appendChild(el('li', 'muted', coach ? 'Aucun joueur : partagez le lien de cette page à l\'équipe, chacun fait sa demande.' : 'Aucun joueur pour l\'instant.'));
+    if (!valides.length) lj.appendChild(el('li', 'muted', coach ? 'Aucun joueur : partagez le lien de cette page aux joueurs, chacun fait sa demande.' : 'Aucun joueur pour l\'instant.'));
     valides.forEach(function (j) {
       lj.appendChild(ligneMembre(j.nom, coach ? [bouton('Retirer', 'lnk', async function () {
-        if (!window.confirm('Retirer ' + j.nom + ' de l\'équipe ?')) return;
-        ok(await sb.from('vest_joueurs').delete().eq('equipe', e).eq('user_id', j.user_id));
+        if (!window.confirm('Retirer ' + j.nom + ' du vestiaire ?')) return;
+        ok(await sb.from('vest_joueurs').delete().eq('groupe', e).eq('user_id', j.user_id));
         await charger();
       })] : []));
     });
@@ -493,22 +488,22 @@
     x.preventDefault();
     var f = x.target;
     void action(f.querySelectorAll('button'), async function () {
-      ok(await sb.from('vest_joueurs').insert({ equipe: etat.courante, user_id: etat.session.user.id, nom: f.nom.value.trim() }));
+      ok(await sb.from('vest_joueurs').insert({ groupe: etat.courante, user_id: etat.session.user.id, nom: f.nom.value.trim() }));
       f.reset();
       await rendre();
-      msg('Demande envoyée au coach.', 'ok');
+      msg('Demande envoyée aux coachs.', 'ok');
     });
   };
   $('b-vs-annuler').onclick = function () {
     void action($('b-vs-annuler'), async function () {
-      ok(await sb.from('vest_joueurs').delete().eq('equipe', etat.courante).eq('user_id', etat.session.user.id));
+      ok(await sb.from('vest_joueurs').delete().eq('groupe', etat.courante).eq('user_id', etat.session.user.id));
       await rendre();
     });
   };
   $('b-vs-quitter').onclick = function () {
-    if (!window.confirm('Quitter cette équipe ? Il faudra refaire une demande pour revenir.')) return;
+    if (!window.confirm('Quitter le vestiaire ? Il faudra refaire une demande pour revenir.')) return;
     void action($('b-vs-quitter'), async function () {
-      ok(await sb.from('vest_joueurs').delete().eq('equipe', etat.courante).eq('user_id', etat.session.user.id));
+      ok(await sb.from('vest_joueurs').delete().eq('groupe', etat.courante).eq('user_id', etat.session.user.id));
       await rendre();
     });
   };

@@ -37,3 +37,26 @@
     })
     .catch(function () { /* hors ligne : on garde les initiales */ });
 })();
+
+// Mode sombre : bouton dans la barre du haut ; sans choix mémorisé, on suit le réglage de l'appareil
+(function () {
+  var root = document.documentElement, btn = document.querySelector('.theme-btn');
+  function memorise() { try { return localStorage.getItem('theme'); } catch (e) { return null; } }
+  function maj() {
+    if (!btn) return;
+    var sombre = root.dataset.theme === 'dark';
+    btn.setAttribute('aria-pressed', String(sombre));
+    btn.title = sombre ? 'Passer en mode clair' : 'Passer en mode sombre';
+  }
+  if (btn) btn.addEventListener('click', function () {
+    var t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = t;
+    try { localStorage.setItem('theme', t); } catch (e) { /* navigation privée : choix non mémorisé */ }
+    maj();
+  });
+  var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq && mq.addEventListener) mq.addEventListener('change', function (e) {
+    if (!memorise()) { root.dataset.theme = e.matches ? 'dark' : 'light'; maj(); }
+  });
+  maj();
+})();

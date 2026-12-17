@@ -1,4 +1,5 @@
 """Génère le site statique dans dist/ à partir de src/ (python -m builder.build)."""
+import hashlib
 import json
 import re
 import shutil
@@ -10,7 +11,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoes
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
-CSS_ORDER = ["base", "header", "hero", "components", "footer", "responsive"]
+CSS_ORDER = ["base", "header", "hero", "components", "footer", "responsive", "dark"]
 
 # page -> (fichier, template, titre, rubrique active du menu)
 PAGES = [
@@ -142,8 +143,29 @@ def build():
         shutil.rmtree(DIST)
     (DIST / "assets").mkdir(parents=True)
 
+    css = "\n".join((SRC / "assets" / "css" / f"{n}.css").read_text(encoding="utf-8") for n in CSS_ORDER)
+    (DIST / "assets" / "style.css").write_text(css, encoding="utf-8")
+    for js in (SRC / "assets" / "js").glob("*.js"):
+        shutil.copy(js, DIST / "assets" / js.name)
+    shutil.copytree(SRC / "assets" / "vendor", DIST / "assets" / "vendor")
+    shutil.copytree(SRC / "assets" / "img", DIST / "assets" / "img")
+    shutil.copytree(SRC / "assets" / "sponsors", DIST / "assets" / "sponsors")
+    # Fichiers servis à la racine (appli installable : manifeste et service worker)
+    for f in (SRC / "static").iterdir():
+        shutil.copy(f, DIST / f.name)
+    # Empreinte du contenu ajoutée aux liens CSS/JS : un fichier modifié change d'adresse,
+    # le navigateur ne peut donc pas garder l'ancienne version en cache
+    empreintes = {}
+
+    def versionne(m):
+        chemin = m.group(1)
+        if chemin not in empreintes:
+            empreintes[chemin] = hashlib.sha256((DIST / chemin).read_bytes()).hexdigest()[:10]
+        return f'"{chemin}?v={empreintes[chemin]}"'
+
     def render(fichier, template, title, active, **extra):
         html = env.get_template(template).render(title=title, active=active, description=None, **data, **extra)
+        html = re.sub(r'"(assets/[\w/.-]+\.(?:css|js))"', versionne, html)
         (DIST / fichier).write_text(html, encoding="utf-8")
 
     for fichier, template, title, active in PAGES:
@@ -155,16 +177,6 @@ def build():
         render(f'equipe-{t["slug"]}.html', "equipe.html", titre, "teams",
                equipe=t, famille=familles[t["famille"]])
 
-    css = "\n".join((SRC / "assets" / "css" / f"{n}.css").read_text(encoding="utf-8") for n in CSS_ORDER)
-    (DIST / "assets" / "style.css").write_text(css, encoding="utf-8")
-    for js in (SRC / "assets" / "js").glob("*.js"):
-        shutil.copy(js, DIST / "assets" / js.name)
-    shutil.copytree(SRC / "assets" / "vendor", DIST / "assets" / "vendor")
-    shutil.copytree(SRC / "assets" / "img", DIST / "assets" / "img")
-    shutil.copytree(SRC / "assets" / "sponsors", DIST / "assets" / "sponsors")
-    # Fichiers servis à la racine (appli installable : manifeste et service worker)
-    for f in (SRC / "static").iterdir():
-        shutil.copy(f, DIST / f.name)
     (DIST / ".nojekyll").touch()
     return DIST
 

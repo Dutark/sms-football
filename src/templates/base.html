@@ -3,6 +3,7 @@
 <title>{{ title }}</title><meta name="description" content="{{ description or club.description }}">
 <meta property="og:title" content="{{ title }}"><meta property="og:description" content="{{ description or club.description }}"><meta property="og:type" content="website">
 <meta name="theme-color" content="#101114">
+<script>try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 {% if supabase.url and supabase.cle_publique %}<meta name="sb-url" content="{{ supabase.url }}"><meta name="sb-key" content="{{ supabase.cle_publique }}">{% endif %}
 <link rel="icon" href="assets/img/favicon.png"><link rel="stylesheet" href="assets/style.css">{% block head %}{% endblock %}</head>
 <body id="top">{% include "partials/header.html" %}<main>{% block content %}{% endblock %}</main>{% include "partials/footer.html" %}

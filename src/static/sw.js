@@ -2,7 +2,7 @@
 // (dernière version vue), sans jamais servir une page périmée quand le réseau répond.
 // Seules les ressources du site sont gérées ; Supabase et Score'n'co passent toujours par le réseau.
 'use strict';
-var CACHE = 'sms-applis-v3';
+var CACHE = 'sms-applis-v4';
 var COQUILLE = ['pronostics.html', 'assets/style.css', 'assets/pronos.js', 'assets/site.js', 'assets/vendor/supabase.js', 'assets/img/logo.png', 'assets/img/app-192.png', 'appli.html', 'assets/appli.js', 'vestiaire.html', 'assets/vestiaire.js'];
 
 self.addEventListener('install', function (e) {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', function (e) {
     if (rep.ok) { var copie = rep.clone(); void caches.open(CACHE).then(function (c) { return c.put(req, copie); }); }
     return rep;
   }).catch(function () {
-    return caches.match(req).then(function (r) { return r || caches.match('pronostics.html'); });
+    return caches.match(req, { ignoreSearch: true }).then(function (r) { return r || caches.match('pronostics.html'); });
   }));
 });
 

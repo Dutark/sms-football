@@ -106,6 +106,7 @@ create or replace function public.pronos_sync() returns int
   as $$
   declare
     eq record; code int; contenu text; rep jsonb; ev jsonb; nous jsonb; dom jsonb; ext jsonb; n int := 0;
+    vus bigint[];
   begin
     -- Appel possible par pg_cron (sans utilisateur) ou par un admin connecté
     if auth.uid() is not null and not public.est_admin() then
@@ -120,6 +121,7 @@ create or replace function public.pronos_sync() returns int
         continue;
       end if;
       rep := contenu::jsonb;
+      vus := '{}';
       for ev in select e.value from jsonb_array_elements(coalesce(rep -> 'competitions_event_detail_by_club_id_between_dates', '[]')) e loop
         continue when jsonb_typeof(ev -> 'teams') is distinct from 'array' or jsonb_array_length(ev -> 'teams') < 2;
         select t.value into nous from jsonb_array_elements(ev -> 'teams') t where (t.value ->> 'team_id')::bigint = eq.team_id limit 1;
@@ -140,8 +142,26 @@ create or replace function public.pronos_sync() returns int
           statut = excluded.statut, dom_nom = excluded.dom_nom, dom_logo = excluded.dom_logo,
           ext_nom = excluded.ext_nom, ext_logo = excluded.ext_logo, sms_dom = excluded.sms_dom,
           score_dom = excluded.score_dom, score_ext = excluded.score_ext, url = excluded.url, maj = now();
+        vus := vus || (ev ->> 'id')::bigint;
         n := n + 1;
       end loop;
+      -- Score'n'co recrée parfois un match sous un nouvel identifiant : l'ancienne version disparaît de
+      -- sa réponse. On reporte les pronos sur la version actuelle (mêmes équipes, même compétition),
+      -- puis on supprime l'ancienne si elle n'était pas terminée. Rien n'est supprimé si la réponse est vide.
+      continue when cardinality(vus) = 0;
+      insert into public.pronostics (user_id, match_id, buts_dom, buts_ext)
+      select distinct on (p.user_id, nv.id) p.user_id, nv.id, p.buts_dom, p.buts_ext
+        from public.pronostics p
+        join public.pronos_matchs vieux on vieux.id = p.match_id
+        join public.pronos_matchs nv on nv.team_id = vieux.team_id and nv.id = any(vus) and nv.statut = 'to_come'
+          and nv.dom_nom = vieux.dom_nom and nv.ext_nom = vieux.ext_nom and nv.competition = vieux.competition
+       where vieux.team_id = eq.team_id and vieux.id <> all(vus) and vieux.statut is distinct from 'finish'
+         and vieux.coup_envoi >= current_date - 120 and vieux.coup_envoi < current_date + 121
+       order by p.user_id, nv.id, p.maj desc
+      on conflict (user_id, match_id) do nothing;
+      delete from public.pronos_matchs vieux
+       where vieux.team_id = eq.team_id and vieux.id <> all(vus) and vieux.statut is distinct from 'finish'
+         and vieux.coup_envoi >= current_date - 120 and vieux.coup_envoi < current_date + 121;
     end loop;
     return n;
   end $$;

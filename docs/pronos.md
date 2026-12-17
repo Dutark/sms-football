@@ -10,7 +10,7 @@ Une page `pronostics.html`, installable comme une appli sur téléphone, où cha
 
 | Élément | Où |
 |---|---|
-| Matchs et scores | recopiés de Score'n'co dans `pronos_matchs` par `pronos_sync()`, toutes les 20 minutes (pg_cron) |
+| Matchs et scores | recopiés de Score'n'co dans `pronos_matchs` par `pronos_sync()`, toutes les 20 minutes (pg_cron). Si Score'n'co recrée un match sous un nouvel identifiant, l'ancienne version est supprimée et ses pronos sont reportés sur la nouvelle |
 | Fermeture au coup d'envoi | règles RLS de `pronostics` (fonction `pronos_ouvert`) : la base refuse tout prono tardif, même envoyé hors du site |
 | Pronos des autres | visibles seulement une fois le match commencé |
 | Classement | fonction `pronos_classement()`, publique, qui n'expose que les pseudos |
@@ -44,7 +44,8 @@ Le SQL a été vérifié dans PGlite (PostgreSQL en WebAssembly), avec des bouch
 - impossibilité de jouer à la place d'un autre joueur ;
 - pronos des autres cachés avant le match ;
 - calcul des points et classement ;
-- synchro qui résiste à une panne de Score'n'co.
+- synchro qui résiste à une panne de Score'n'co ;
+- doublons d'un match recréé par Score'n'co : supprimés, pronos reportés, rien de supprimé si la réponse est vide.
 
 ## L'appli à installer (`appli.html`)
 

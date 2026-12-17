@@ -306,11 +306,12 @@
       });
       box.appendChild(grille);
     }
-    if (coach && etat.compoOuverte === ev.id) {
-      var etatPub = el('p', 'muted small', ev.compo_publiee
-        ? 'Équipes publiées : les joueurs les voient.'
-        : 'Brouillon : les joueurs ne voient pas encore les équipes.');
-      box.appendChild(etatPub);
+    if (coach && ev.compo_publiee && conv.length) {
+      box.appendChild(el('p', 'muted small', 'Équipes publiées : les joueurs ont été prévenus. La composition est définitive.'));
+    }
+    // Composition : brouillon tant qu'elle n'est pas publiée, puis définitive (publiée une seule fois)
+    if (coach && !ev.compo_publiee && etat.compoOuverte === ev.id) {
+      box.appendChild(el('p', 'muted small', 'Brouillon : les joueurs ne voient pas encore les équipes.'));
       var ordre = { present: 0, sans: 1, absent: 2 };
       var lignes = valides.map(function (j) {
         var r = reps.find(function (x) { return x.user_id === j.user_id; });
@@ -338,10 +339,12 @@
         ul.appendChild(li);
       });
       box.appendChild(ul);
-      box.appendChild(bouton(ev.compo_publiee ? 'Masquer les équipes' : 'Publier les équipes', 'mini', async function () {
-        ok(await sb.from('vest_evenements').update({ compo_publiee: !ev.compo_publiee }).eq('id', ev.id));
+      box.appendChild(bouton('Publier les équipes', 'mini', async function () {
+        if (!window.confirm('Publier les équipes ? Chaque joueur sera prévenu (retenu ou non) et la composition ne pourra plus être modifiée.')) return;
+        ok(await sb.from('vest_evenements').update({ compo_publiee: true }).eq('id', ev.id));
+        etat.compoOuverte = null;
         await charger();
-        msg(ev.compo_publiee ? 'Équipes masquées.' : 'Équipes publiées : chaque joueur est prévenu, retenu ou non.', 'ok');
+        msg('Équipes publiées : chaque joueur est prévenu, retenu ou non.', 'ok');
       }));
     }
     return box.childNodes.length ? box : null;
@@ -476,7 +479,7 @@
 
     if (coach && plein) {
       var outils = el('div', 'vs-ev-outils');
-      if (ev.type === 'match') {
+      if (ev.type === 'match' && !ev.compo_publiee) {
         var fe = el('button', 'lnk', etat.compoOuverte === ev.id ? 'Fermer la composition' : 'Faire les équipes'); fe.type = 'button';
         fe.onclick = function () { etat.compoOuverte = etat.compoOuverte === ev.id ? null : ev.id; rendrePlanning(); };
         outils.appendChild(fe);

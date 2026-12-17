@@ -14,7 +14,8 @@
 --   * un joueur demande à rejoindre le groupe ; un coach valide ou refuse la demande ;
 --   * seuls les coachs créent les événements, composent les équipes et écrivent dans le fil ;
 --   * chaque joueur (et chaque coach) ne répond que pour lui, et seulement avant le début de l'événement ;
---   * les joueurs ne voient la composition d'un match qu'une fois publiée par un coach ;
+--   * les joueurs ne voient la composition d'un match qu'une fois publiée par un coach ; la publication
+--     est définitive (une seule fois, ex. le vendredi soir) : ensuite plus aucun changement d'équipe ;
 --   * photos des joueurs : stockage privé (bucket « vestiaire »), visibles par le groupe seulement ;
 --     chacun met la sienne, un coach peut mettre ou retirer celle de n'importe qui du groupe ;
 --   * notifications : chaque appareil s'abonne pour son propre compte ; la liste des destinataires
@@ -151,11 +152,12 @@ create or replace function public.vest_staff(g text) returns table (user_id uuid
   as $$ select c.user_id, c.membre from public.comptes c join public.vest_coachs v on v.membre = c.membre
        where v.groupe = g and c.statut = 'valide' and public.vest_membre(g) $$;
 
--- Composition : un coach du groupe place un joueur dans une équipe de ce même groupe
+-- Composition : un coach du groupe place un joueur dans une équipe de ce même groupe, tant que
+-- les équipes ne sont pas publiées
 create or replace function public.vest_compose(ev bigint, eq text) returns boolean
   language sql stable security definer set search_path = public
   as $$ select exists (select 1 from public.vest_evenements e join public.vest_equipes q on q.groupe = e.groupe
-                       where e.id = ev and q.slug = eq and public.vest_coach(e.groupe)) $$;
+                       where e.id = ev and q.slug = eq and not e.compo_publiee and public.vest_coach(e.groupe)) $$;
 
 -- Composition visible : par les coachs toujours, par les joueurs une fois publiée
 create or replace function public.vest_compo_visible(ev bigint) returns boolean
@@ -324,7 +326,11 @@ create or replace function public.vest_auteur() returns trigger
       new.auteur := auth.uid(); new.auteur_membre := public.mon_membre(); new.created_at := now();
     elsif tg_table_name = 'vest_evenements' then
       if tg_op = 'INSERT' then new.auteur := auth.uid(); new.created_at := now();
-      else new.auteur := old.auteur; new.created_at := old.created_at; end if;
+      else
+        new.auteur := old.auteur; new.created_at := old.created_at;
+        -- Équipes publiées une seule fois : impossible de les masquer ensuite
+        new.compo_publiee := old.compo_publiee or new.compo_publiee;
+      end if;
     elsif tg_table_name in ('vest_reponses', 'vest_photos') then
       new.maj := now();
     end if;

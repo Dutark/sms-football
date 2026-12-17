@@ -479,7 +479,6 @@
       // Dans le planning : seulement « Tu joues en … » une fois les équipes publiées
       var convoc = ev.compo_publiee && etat.convocations.find(function (x) { return x.evenement_id === ev.id && x.user_id === moi; });
       if (convoc) c.appendChild(el('p', 'vs-convoc', tuJoues(ev, convoc.equipe)));
-      c.appendChild(el('p', 'vs-voir', (ev.type === 'match' ? 'Voir les disponibilités' : 'Voir qui vient') + ' ›'));
       c.classList.add('cliquable');
       c.tabIndex = 0;
       c.onclick = function (x) {

@@ -362,3 +362,18 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 @media(max-width:600px){.vs-liste{grid-template-columns:1fr}.vs-2{grid-template-columns:1fr}.vs-equipes a{padding:10px 12px}.vs-equipes a b{font-size:1.1rem}}
 #f-vs-message{max-width:760px}
 .vs-commun{margin:0 0 12px}
+.vs-compo{display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.vs-convoc{margin:0;padding:8px 12px;background:var(--ink);color:#fff;font:700 1rem/1.2 var(--fd);text-transform:uppercase;letter-spacing:.04em;border-left:4px solid var(--red)}
+.vs-convoc.non{background:#f1f0ee;color:var(--mut);border-left-color:var(--line)}
+.vs-compo-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.vs-compo-col h4{margin:0 0 4px;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+.vs-compo-col ul{margin:0;padding-left:16px;font-size:.88rem}
+.vs-placer{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.vs-placer li{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#f7f6f4;font-size:.9rem}
+.vs-placer li.rep-absent{opacity:.6}
+.vs-placer .vs-nom{flex:1;min-width:0}
+.vs-etat{font-size:.72rem;color:var(--mut)}
+.vs-placer li.rep-present .vs-etat{color:#1c6b37;font-weight:700}
+.vs-placer-choix{display:flex;gap:3px}
+.vs-pl{width:32px;height:30px;border:2px solid var(--line);background:#fff;font:700 .9rem var(--fd);cursor:pointer;color:var(--ink);touch-action:manipulation}
+.vs-pl.on{background:var(--ink);border-color:var(--ink);color:#fff}

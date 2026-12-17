@@ -13,7 +13,7 @@
   var REPONSES = [['present', 'Présent'], ['absent', 'Absent']];
   var etat = {
     session: null, membre: null, equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
-    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], messages: []
+    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], convocations: [], compoOuverte: null
   };
 
   function el(tag, cls, text) {
@@ -145,7 +145,12 @@
     etat.joueurs = etat.tous.filter(function (j) { return j.equipe === e; });
     etat.messages = ok(res[2]) || [];
     var ids = etat.evenements.map(function (x) { return x.id; });
-    etat.reponses = ids.length ? ok(await sb.from('vest_reponses').select('*').in('evenement_id', ids)) || [] : [];
+    var suite = ids.length ? await Promise.all([
+      sb.from('vest_reponses').select('*').in('evenement_id', ids),
+      sb.from('vest_convocations').select('*').in('evenement_id', ids)
+    ]) : null;
+    etat.reponses = suite ? ok(suite[0]) || [] : [];
+    etat.convocations = suite ? ok(suite[1]) || [] : [];
     rendrePlanning();
     rendreFil();
     rendreEffectif();
@@ -169,6 +174,76 @@
     var e = etat.equipes.find(function (x) { return x.slug === slug; });
     return e ? e.nom : slug;
   }
+  // Libellés des réponses : « Disponible / Indisponible » pour un match, « Présent / Absent » sinon
+  function libelle(ev, code) {
+    if (ev.type === 'match') return code === 'present' ? 'Disponible' : 'Indisponible';
+    return REPONSES.find(function (r) { return r[0] === code; })[1];
+  }
+  function court(slug) { return nomEquipe(slug).replace(/^Séniors\s+/i, ''); }
+
+  // Composition des équipes : affichage pour tous (une fois publiée), outil de placement pour les coachs
+  function blocCompo(ev, valides, reps, coach) {
+    var moi = etat.session.user.id;
+    var conv = etat.convocations.filter(function (x) { return x.evenement_id === ev.id; });
+    var box = el('div', 'vs-compo');
+    var equipesPossibles = ev.equipe ? [ev.equipe] : etat.equipes.map(function (x) { return x.slug; });
+    if (conv.length && (ev.compo_publiee || coach)) {
+      var mienne = conv.find(function (x) { return x.user_id === moi; });
+      if (mienne) box.appendChild(el('p', 'vs-convoc', 'Tu joues en ' + nomEquipe(mienne.equipe)));
+      else if (ev.compo_publiee && valides.some(function (j) { return j.user_id === moi; })) box.appendChild(el('p', 'vs-convoc non', 'Pas retenu cette fois'));
+      var grille = el('div', 'vs-compo-grille');
+      equipesPossibles.forEach(function (eq) {
+        var liste = conv.filter(function (x) { return x.equipe === eq; });
+        if (!liste.length) return;
+        var col = el('div', 'vs-compo-col');
+        col.appendChild(el('h4', '', nomEquipe(eq) + ' (' + liste.length + ')'));
+        var ul = el('ul');
+        liste.map(function (x) { return nomJoueur(x.user_id); }).sort().forEach(function (n) { ul.appendChild(el('li', '', n)); });
+        col.appendChild(ul);
+        grille.appendChild(col);
+      });
+      box.appendChild(grille);
+    }
+    if (coach && etat.compoOuverte === ev.id) {
+      var etatPub = el('p', 'muted small', ev.compo_publiee
+        ? 'Équipes publiées : les joueurs les voient.'
+        : 'Brouillon : les joueurs ne voient pas encore les équipes.');
+      box.appendChild(etatPub);
+      var ordre = { present: 0, sans: 1, absent: 2 };
+      var lignes = valides.map(function (j) {
+        var r = reps.find(function (x) { return x.user_id === j.user_id; });
+        return { j: j, rep: r ? r.reponse : 'sans' };
+      }).sort(function (a, b) { return ordre[a.rep] - ordre[b.rep] || a.j.nom.localeCompare(b.j.nom); });
+      var ul = el('ul', 'vs-placer');
+      lignes.forEach(function (l) {
+        var actuelle = conv.find(function (x) { return x.user_id === l.j.user_id; });
+        var li = el('li', 'rep-' + l.rep);
+        li.appendChild(el('span', 'vs-nom', l.j.nom));
+        li.appendChild(el('span', 'vs-etat', l.rep === 'sans' ? 'sans réponse' : libelle(ev, l.rep).toLowerCase()));
+        var choix = el('span', 'vs-placer-choix');
+        equipesPossibles.concat(['']).forEach(function (eq) {
+          var on = eq ? actuelle && actuelle.equipe === eq : !actuelle;
+          choix.appendChild(bouton(eq ? court(eq) : '–', 'vs-pl' + (on ? ' on' : ''), async function () {
+            var cible = sb.from('vest_convocations');
+            if (!eq) { if (actuelle) ok(await cible.delete().eq('evenement_id', ev.id).eq('user_id', l.j.user_id)); }
+            else if (actuelle) ok(await cible.update({ equipe: eq }).eq('evenement_id', ev.id).eq('user_id', l.j.user_id));
+            else ok(await cible.insert({ evenement_id: ev.id, user_id: l.j.user_id, equipe: eq }));
+            await charger();
+          }));
+        });
+        li.appendChild(choix);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      box.appendChild(bouton(ev.compo_publiee ? 'Masquer les équipes' : 'Publier les équipes', 'mini', async function () {
+        ok(await sb.from('vest_evenements').update({ compo_publiee: !ev.compo_publiee }).eq('id', ev.id));
+        await charger();
+        msg(ev.compo_publiee ? 'Équipes masquées.' : 'Équipes publiées : les joueurs voient leur équipe.', 'ok');
+      }));
+    }
+    return box.childNodes.length ? box : null;
+  }
+
   function carteEvenement(ev) {
     var coach = estCoach(etat.courante);
     var moi = etat.session.user.id;
@@ -190,7 +265,7 @@
     var compte = el('div', 'vs-compte');
     REPONSES.forEach(function (r) {
       var n = reps.filter(function (x) { return x.reponse === r[0]; }).length;
-      compte.appendChild(el('span', 'vs-n ' + r[0], n + ' ' + r[1].toLowerCase() + (n > 1 ? 's' : '')));
+      compte.appendChild(el('span', 'vs-n ' + r[0], n + ' ' + libelle(ev, r[0]).toLowerCase() + (n > 1 ? 's' : '')));
     });
     var sans = valides.filter(function (j) { return !reps.some(function (x) { return x.user_id === j.user_id; }); });
     compte.appendChild(el('span', 'vs-n sans', sans.length + ' sans réponse'));
@@ -202,7 +277,7 @@
     if (joueur && ouvert) {
       var choix = el('div', 'vs-choix');
       REPONSES.forEach(function (r) {
-        var b = bouton(r[1], 'vs-rep ' + r[0] + (mienne && mienne.reponse === r[0] ? ' on' : ''), async function () {
+        var b = bouton(libelle(ev, r[0]), 'vs-rep ' + r[0] + (mienne && mienne.reponse === r[0] ? ' on' : ''), async function () {
           // Pas d'upsert : la base n'autorise la modification que de la réponse et du commentaire
           if (mienne) ok(await sb.from('vest_reponses').update({ reponse: r[0] }).eq('evenement_id', ev.id).eq('user_id', moi));
           else ok(await sb.from('vest_reponses').insert({ evenement_id: ev.id, user_id: moi, reponse: r[0] }));
@@ -228,17 +303,17 @@
         c.appendChild(f);
       }
     } else if (joueur && mienne) {
-      c.appendChild(el('p', 'muted small', 'Ma réponse : ' + REPONSES.find(function (r) { return r[0] === mienne.reponse; })[1]));
+      c.appendChild(el('p', 'muted small', 'Ma réponse : ' + libelle(ev, mienne.reponse)));
     }
 
     // Détail des réponses
     if (reps.length || sans.length) {
       var d = el('details', 'vs-qui');
-      d.appendChild(el('summary', '', 'Voir qui vient'));
+      d.appendChild(el('summary', '', ev.type === 'match' ? 'Voir les disponibilités' : 'Voir qui vient'));
       REPONSES.forEach(function (r) {
         var liste = reps.filter(function (x) { return x.reponse === r[0]; });
         if (!liste.length) return;
-        d.appendChild(el('h4', r[0], r[1] + 's (' + liste.length + ')'));
+        d.appendChild(el('h4', r[0], libelle(ev, r[0]) + 's (' + liste.length + ')'));
         var ul = el('ul');
         liste.forEach(function (x) { ul.appendChild(el('li', '', nomJoueur(x.user_id) + (x.commentaire ? ' — ' + x.commentaire : ''))); });
         d.appendChild(ul);
@@ -252,8 +327,16 @@
       c.appendChild(d);
     }
 
+    var compo = blocCompo(ev, valides, reps, coach);
+    if (compo) c.appendChild(compo);
+
     if (coach) {
       var outils = el('div', 'vs-ev-outils');
+      if (ev.type === 'match') {
+        var fe = el('button', 'lnk', etat.compoOuverte === ev.id ? 'Fermer la composition' : 'Faire les équipes'); fe.type = 'button';
+        fe.onclick = function () { etat.compoOuverte = etat.compoOuverte === ev.id ? null : ev.id; rendrePlanning(); };
+        outils.appendChild(fe);
+      }
       var m = el('button', 'lnk', 'Modifier'); m.type = 'button';
       m.onclick = function () { ouvrirFormulaire(ev); };
       outils.appendChild(m);

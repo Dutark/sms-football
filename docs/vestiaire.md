@@ -4,6 +4,9 @@ La page `vestiaire.html` est l'espace privé de chaque équipe, sur le modèle d
 
 - **Planning :** séances, matchs et activités, avec une option de répétition chaque semaine. Chaque événement est soit pour **tous les Séniors** (le choix par défaut : par exemple un entraînement commun, où tous les joueurs des A, B et C répondent sur le même événement), soit pour une seule équipe (un match, par exemple).
 - **Présences :** chaque joueur répond présent ou absent, avec un commentaire facultatif. Tout le monde voit qui vient.
+- **Composition des équipes :** pour un match, les joueurs répondent « disponible » ou « indisponible ».
+  - Le coach clique sur **Faire les équipes** et place chaque joueur en A, B ou C. Par exemple, on crée un seul événement « Matchs du week-end » pour tous les Séniors, avec les trois rencontres dans les infos.
+  - Les joueurs ne voient la composition qu'une fois le coach passé sur **Publier les équipes**. Chacun voit alors « Tu joues en Séniors B » et les listes des trois équipes.
 - **Fil d'actualité :** un fil commun à toutes les équipes du vestiaire (Séniors A, B et C). Les coachs y écrivent, tous les joueurs validés le lisent.
 - **Effectif :** demandes d'accès, coachs et joueurs.
 
@@ -13,7 +16,7 @@ Rien n'est public. Il faut être connecté et membre de l'équipe pour voir quoi
 
 | Rôle | Comment on l'obtient | Ce qu'il peut faire |
 |---|---|---|
-| Coach | fiche membre listée dans `vest_coachs`, avec un compte **validé** relié à cette fiche (page Mon compte) | créer, modifier et supprimer les événements ; écrire et supprimer dans le fil ; valider, refuser ou retirer des joueurs |
+| Coach | fiche membre listée dans `vest_coachs`, avec un compte **validé** relié à cette fiche (page Mon compte) | créer, modifier et supprimer les événements ; composer et publier les équipes d'un match ; écrire et supprimer dans le fil ; valider, refuser ou retirer des joueurs |
 | Joueur | n'importe quel compte du site : il demande à rejoindre l'équipe sur la page, puis un coach valide la demande | voir le planning, le fil et l'effectif ; répondre pour lui-même jusqu'au début de l'événement ; quitter l'équipe |
 | Autres comptes | — | voir la liste des équipes et faire une demande |
 

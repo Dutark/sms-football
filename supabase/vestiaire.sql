@@ -10,7 +10,9 @@
 --     il doit avoir un compte validé relié à cette fiche (page Mon compte) ;
 --   * un joueur demande à rejoindre l'équipe ; un coach valide ou refuse la demande ;
 --   * seuls les coachs créent les événements et écrivent dans le fil ;
---   * chaque joueur ne répond que pour lui, et seulement avant le début de l'événement.
+--   * chaque joueur ne répond que pour lui, et seulement avant le début de l'événement ;
+--   * les coachs composent les équipes d'un événement (vest_convocations) ; les joueurs ne voient
+--     la composition qu'une fois publiée par un coach.
 
 -- Équipes ouvertes au vestiaire (slug = celui de la page équipe du site)
 create table if not exists public.vest_equipes (
@@ -73,6 +75,16 @@ delete from public.vest_reponses where reponse not in ('present', 'absent');
 alter table public.vest_reponses drop constraint if exists vest_reponses_reponse_check;
 alter table public.vest_reponses add constraint vest_reponses_reponse_check check (reponse in ('present', 'absent'));
 
+-- Composition des équipes d'un événement (ex. les trois matchs Séniors du week-end) :
+-- chaque joueur retenu est placé dans une équipe ; visible des joueurs une fois publiée
+alter table public.vest_evenements add column if not exists compo_publiee boolean not null default false;
+create table if not exists public.vest_convocations (
+  evenement_id bigint not null references public.vest_evenements on delete cascade,
+  user_id      uuid not null references auth.users on delete cascade,
+  equipe       text not null references public.vest_equipes on delete cascade,
+  primary key (evenement_id, user_id)
+);
+
 -- Fil d'actualité commun à toutes les équipes du vestiaire (messages des coachs ; equipe reste vide)
 create table if not exists public.vest_messages (
   id            bigint generated always as identity primary key,
@@ -133,12 +145,16 @@ create or replace function public.vest_peut_repondre(ev bigint) returns boolean
                        where e.id = ev and e.debut > now()) $$;
 
 alter table public.vest_equipes    enable row level security;
+alter table public.vest_convocations enable row level security;
 alter table public.vest_coachs     enable row level security;
 alter table public.vest_joueurs    enable row level security;
 alter table public.vest_evenements enable row level security;
 alter table public.vest_reponses   enable row level security;
 alter table public.vest_messages   enable row level security;
 
+revoke all on public.vest_convocations from anon, authenticated;
+grant select, insert, delete on public.vest_convocations to authenticated;
+grant update (equipe) on public.vest_convocations to authenticated;
 revoke all on public.vest_equipes, public.vest_coachs, public.vest_joueurs, public.vest_evenements,
               public.vest_reponses, public.vest_messages from anon, authenticated;
 grant select on public.vest_equipes, public.vest_coachs to authenticated;
@@ -214,6 +230,33 @@ create policy "vest_messages: ajout" on public.vest_messages for insert to authe
 drop policy if exists "vest_messages: suppression" on public.vest_messages;
 create policy "vest_messages: suppression" on public.vest_messages for delete to authenticated
   using (public.vest_coach_un());
+
+-- Composition : gérée par les coachs de l'événement ; lue par les joueurs une fois publiée.
+-- L'équipe choisie doit être celle de l'événement (ou n'importe laquelle s'il est commun).
+create or replace function public.vest_compose(ev bigint, eq text) returns boolean
+  language sql stable security definer set search_path = public
+  as $$ select exists (select 1 from public.vest_evenements e
+                       where e.id = ev and public.vest_gere(e.equipe) and (e.equipe is null or e.equipe = eq)
+                         and public.vest_coach(eq)) $$;
+create or replace function public.vest_compo_visible(ev bigint) returns boolean
+  language sql stable security definer set search_path = public
+  as $$ select exists (select 1 from public.vest_evenements e
+                       where e.id = ev and public.vest_voit(e.equipe) and (e.compo_publiee or public.vest_gere(e.equipe))) $$;
+revoke all on function public.vest_compose(bigint, text), public.vest_compo_visible(bigint) from public, anon;
+grant execute on function public.vest_compose(bigint, text), public.vest_compo_visible(bigint) to authenticated;
+
+drop policy if exists "vest_convocations: lecture" on public.vest_convocations;
+create policy "vest_convocations: lecture" on public.vest_convocations for select to authenticated
+  using (public.vest_compo_visible(evenement_id));
+drop policy if exists "vest_convocations: ajout" on public.vest_convocations;
+create policy "vest_convocations: ajout" on public.vest_convocations for insert to authenticated
+  with check (public.vest_compose(evenement_id, equipe));
+drop policy if exists "vest_convocations: modification" on public.vest_convocations;
+create policy "vest_convocations: modification" on public.vest_convocations for update to authenticated
+  using (public.vest_compose(evenement_id, equipe)) with check (public.vest_compose(evenement_id, equipe));
+drop policy if exists "vest_convocations: suppression" on public.vest_convocations;
+create policy "vest_convocations: suppression" on public.vest_convocations for delete to authenticated
+  using (public.vest_compose(evenement_id, equipe));
 
 -- Auteur, date et heure toujours fixés par le serveur
 create or replace function public.vest_auteur() returns trigger

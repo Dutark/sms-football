@@ -31,17 +31,25 @@
     var m = $('vs-msg');
     m.textContent = text || ''; m.className = 'msg ' + (type || ''); m.hidden = !text;
   }
+  // Messages d'erreur : selon le texte renvoyé par Supabase Auth, ou le code Postgres / PostgREST
+  var ERREURS_AUTH = [
+    [/Invalid login credentials/i, 'E-mail ou mot de passe incorrect.'],
+    [/Email not confirmed/i, 'Confirmez d\'abord votre e-mail grâce au lien reçu.'],
+    [/already registered/i, 'Un compte existe déjà avec cet e-mail : connectez-vous.'],
+    [/Password should be/i, 'Le mot de passe doit contenir au moins 8 caractères.']
+  ];
+  var ERREURS_CODE = {
+    '23505': 'Vous avez déjà fait une demande pour cette équipe.',
+    '23514': 'Texte invalide (vérifiez la longueur, sans < > & ").',
+    '42501': 'Action non autorisée (ou trop tard : l\'événement a commencé).',
+    '42P01': 'Le vestiaire ouvre très bientôt : revenez dans quelques jours !'
+  };
+  ERREURS_CODE.PGRST205 = ERREURS_CODE.PGRST202 = ERREURS_CODE['42P01'];
   function traduire(e) {
-    var m = (e && e.message) || String(e);
-    if (/Invalid login credentials/i.test(m)) return 'E-mail ou mot de passe incorrect.';
-    if (/Email not confirmed/i.test(m)) return 'Confirmez d\'abord votre e-mail grâce au lien reçu.';
-    if (/already registered/i.test(m)) return 'Un compte existe déjà avec cet e-mail : connectez-vous.';
-    if (/Password should be/i.test(m)) return 'Le mot de passe doit contenir au moins 8 caractères.';
-    if (e && e.code === '23505') return 'Vous avez déjà fait une demande pour cette équipe.';
-    if (e && e.code === '23514') return 'Texte invalide (vérifiez la longueur, sans < > & ").';
-    if (e && e.code === '42501') return 'Action non autorisée (ou trop tard : l\'événement a commencé).';
-    if (e && (e.code === '42P01' || e.code === 'PGRST205' || e.code === 'PGRST202')) return 'Le vestiaire ouvre très bientôt : revenez dans quelques jours !';
-    return 'Erreur : ' + m;
+    var texte = (e && e.message) || String(e);
+    var auth = ERREURS_AUTH.find(function (x) { return x[0].test(texte); });
+    if (auth) return auth[1];
+    return ERREURS_CODE[e && e.code] || 'Erreur : ' + texte;
   }
   async function action(boutons, fn) {
     boutons = [].concat(boutons);
@@ -278,7 +286,7 @@
     var f = x.target;
     void action(f.querySelectorAll('button'), async function () {
       var debut = new Date(f.date.value + 'T' + f.heure.value);
-      if (isNaN(debut)) throw new Error('Date ou heure invalide.');
+      if (Number.isNaN(debut.getTime())) throw new Error('Date ou heure invalide.');
       var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim() };
       if (etat.edition) {
         ok(await sb.from('vest_evenements').update(Object.assign({ debut: debut.toISOString() }, champs)).eq('id', etat.edition.id));
@@ -428,12 +436,14 @@
     x.preventDefault();
     var f = x.target;
     void action(f.querySelectorAll('button'), async function () {
-      var id = { email: f.email.value.trim(), password: f.password.value };
-      if (etat.mode === 'login') {
-        ok(await sb.auth.signInWithPassword(id));
-      } else {
-        var r = ok(await sb.auth.signUp(Object.assign(id, { options: { emailRedirectTo: location.origin + location.pathname } })));
-        if (!r.session) { msg('Compte créé ! Cliquez sur le lien reçu par e-mail pour l\'activer, puis revenez ici.', 'ok'); return; }
+      var identifiants = { email: f.email.value.trim(), password: f.password.value };
+      var inscription = etat.mode !== 'login';
+      var r = inscription
+        ? await sb.auth.signUp(Object.assign(identifiants, { options: { emailRedirectTo: location.origin + location.pathname } }))
+        : await sb.auth.signInWithPassword(identifiants);
+      if (!ok(r).session) {
+        msg('Compte créé ! Cliquez sur le lien reçu par e-mail pour l\'activer, puis revenez ici.', 'ok');
+        return;
       }
       await rendre();
     });

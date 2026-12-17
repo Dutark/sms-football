@@ -284,7 +284,9 @@
       REPONSES.forEach(function (r) {
         var b = bouton(libelle(ev, r[0]), 'vs-rep ' + r[0] + (mienne && mienne.reponse === r[0] ? ' on' : ''), async function () {
           // Pas d'upsert : la base n'autorise la modification que de la réponse et du commentaire
-          if (mienne) ok(await sb.from('vest_reponses').update({ reponse: r[0] }).eq('evenement_id', ev.id).eq('user_id', moi));
+          // Changer de réponse efface le commentaire (il concernait l'ancienne réponse)
+          if (mienne && mienne.reponse === r[0]) return;
+          if (mienne) ok(await sb.from('vest_reponses').update({ reponse: r[0], commentaire: '' }).eq('evenement_id', ev.id).eq('user_id', moi));
           else ok(await sb.from('vest_reponses').insert({ evenement_id: ev.id, user_id: moi, reponse: r[0] }));
           await charger();
         });

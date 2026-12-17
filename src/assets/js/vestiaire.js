@@ -649,6 +649,8 @@
     var match = $('f-vs-evenement').type.value === 'match';
     show('vs-adversaires', match);
     show('vs-lieu-general', !match);
+    show('vs-heure-generale', !match);
+    $('f-vs-evenement').heure.required = !match;
   }
   $('f-vs-evenement').type.onchange = typeChoisi;
   function fermerFormulaire() { etat.edition = null; show('f-vs-evenement', false); }
@@ -658,7 +660,14 @@
     x.preventDefault();
     var f = x.target;
     void action(f.querySelectorAll('button'), async function () {
-      var debut = new Date(f.date.value + 'T' + f.heure.value);
+      // Match : l'événement commence à l'heure du premier match des équipes qui jouent (15h si aucune)
+      var heure = f.heure.value;
+      if (f.type.value === 'match') {
+        heure = etat.equipes.map(function (q) {
+          return f['joue-' + q.slug] && f['joue-' + q.slug].checked && f['match-' + q.slug].value.slice(0, 5);
+        }).filter(Boolean).sort()[0] || '15:00';
+      }
+      var debut = new Date(f.date.value + 'T' + heure);
       if (Number.isNaN(debut.getTime())) throw new Error('Date ou heure invalide.');
       var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim(), adversaires: {}, rendez_vous: {}, coups_envoi: {}, terrains: {}, stades: {}, competitions: {}, equipes_jouent: [] };
       if (champs.type === 'match') {

@@ -328,6 +328,9 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 .vs-ev.passe{opacity:.75}
 .vs-ev-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.85rem}
 .vs-type{font:700 .78rem/1 var(--fd);text-transform:uppercase;letter-spacing:.06em;padding:5px 8px;background:var(--red);color:#fff}
+.vs-tags{display:flex;flex-wrap:wrap;gap:4px}
+.vs-pour{font:700 .78rem/1 var(--fd);text-transform:uppercase;letter-spacing:.06em;padding:5px 8px;background:#f1f0ee;color:var(--ink)}
+.vs-pour.commun{background:var(--ink);color:#fff}
 .vs-match .vs-type{background:var(--ink)}.vs-activite .vs-type{background:var(--orange)}
 .vs-ev-titre{margin:0;font-size:1.35rem}
 .vs-lieu,.vs-details{margin:0;font-size:.92rem}

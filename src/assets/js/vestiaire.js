@@ -129,17 +129,20 @@
     var e = etat.courante;
     var maintenant = new Date();
     var depuis = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
-    var qEv = sb.from('vest_evenements').select('*').eq('equipe', e);
+    // Événements de l'équipe + événements communs à tous les Séniors (equipe vide)
+    var qEv = sb.from('vest_evenements').select('*').or('equipe.is.null,equipe.eq.' + e);
     qEv = etat.passes
       ? qEv.lt('debut', depuis.toISOString()).order('debut', { ascending: false }).limit(30)
       : qEv.gte('debut', depuis.toISOString()).order('debut').limit(60);
     var res = await Promise.all([
       qEv,
-      sb.from('vest_joueurs').select('user_id,nom,statut,created_at').eq('equipe', e).order('nom'),
+      sb.from('vest_joueurs').select('equipe,user_id,nom,statut,created_at').order('nom'),
       sb.from('vest_messages').select('*').is('equipe', null).order('created_at', { ascending: false }).limit(50)
     ]);
     etat.evenements = ok(res[0]) || [];
-    etat.joueurs = ok(res[1]) || [];
+    // Tous les joueurs visibles (toutes équipes, pour les événements communs) ; etat.joueurs = cette équipe
+    etat.tous = ok(res[1]) || [];
+    etat.joueurs = etat.tous.filter(function (j) { return j.equipe === e; });
     etat.messages = ok(res[2]) || [];
     var ids = etat.evenements.map(function (x) { return x.id; });
     etat.reponses = ids.length ? ok(await sb.from('vest_reponses').select('*').in('evenement_id', ids)) || [] : [];
@@ -150,8 +153,21 @@
 
   // --- Planning ---
   function nomJoueur(uid) {
-    var j = etat.joueurs.find(function (x) { return x.user_id === uid; });
+    var j = etat.tous.find(function (x) { return x.user_id === uid; });
     return j ? j.nom : 'Joueur';
+  }
+  // Joueurs concernés par un événement : son équipe, ou tous les Séniors (sans doublon) s'il est commun
+  function concernes(ev) {
+    var vus = {};
+    return etat.tous.filter(function (j) {
+      if (j.statut !== 'valide' || (ev.equipe && j.equipe !== ev.equipe) || vus[j.user_id]) return false;
+      vus[j.user_id] = true;
+      return true;
+    });
+  }
+  function nomEquipe(slug) {
+    var e = etat.equipes.find(function (x) { return x.slug === slug; });
+    return e ? e.nom : slug;
   }
   function carteEvenement(ev) {
     var coach = estCoach(etat.courante);
@@ -159,7 +175,10 @@
     var ouvert = new Date(ev.debut) > new Date();
     var c = el('article', 'card vs-ev vs-' + ev.type + (ouvert ? '' : ' passe'));
     var top = el('div', 'vs-ev-top');
-    top.appendChild(el('span', 'vs-type', TYPES[ev.type] || ev.type));
+    var tags = el('span', 'vs-tags');
+    tags.appendChild(el('span', 'vs-type', TYPES[ev.type] || ev.type));
+    tags.appendChild(el('span', 'vs-pour' + (ev.equipe ? '' : ' commun'), ev.equipe ? nomEquipe(ev.equipe) : 'Tous les Séniors'));
+    top.appendChild(tags);
     top.appendChild(el('b', '', quand(ev.debut)));
     c.appendChild(top);
     c.appendChild(el('h3', 'vs-ev-titre', ev.titre));
@@ -167,7 +186,7 @@
     if (ev.details) c.appendChild(el('p', 'vs-details', ev.details));
 
     var reps = etat.reponses.filter(function (r) { return r.evenement_id === ev.id; });
-    var valides = etat.joueurs.filter(function (j) { return j.statut === 'valide'; });
+    var valides = concernes(ev);
     var compte = el('div', 'vs-compte');
     REPONSES.forEach(function (r) {
       var n = reps.filter(function (x) { return x.reponse === r[0]; }).length;
@@ -268,6 +287,10 @@
     f.reset();
     $('vs-form-titre').textContent = ev ? 'Modifier l\'événement' : 'Nouvel événement';
     show('vs-repeter', !ev);
+    var pour = f.pour;
+    pour.replaceChildren(new Option('Tous les Séniors', ''));
+    etat.equipes.filter(function (x) { return estCoach(x.slug); }).forEach(function (x) { pour.appendChild(new Option(x.nom + ' seulement', x.slug)); });
+    pour.value = ev ? ev.equipe || '' : '';
     if (ev) {
       var d = new Date(ev.debut);
       f.type.value = ev.type; f.titre.value = ev.titre; f.lieu.value = ev.lieu; f.details.value = ev.details;
@@ -287,14 +310,14 @@
     void action(f.querySelectorAll('button'), async function () {
       var debut = new Date(f.date.value + 'T' + f.heure.value);
       if (Number.isNaN(debut.getTime())) throw new Error('Date ou heure invalide.');
-      var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim() };
+      var champs = { equipe: f.pour.value || null, type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim() };
       if (etat.edition) {
         ok(await sb.from('vest_evenements').update(Object.assign({ debut: debut.toISOString() }, champs)).eq('id', etat.edition.id));
       } else {
         var lignes = [];
         for (var k = 0; k < Number(f.repeter.value); k++) {
           var d = new Date(debut); d.setDate(d.getDate() + 7 * k);
-          lignes.push(Object.assign({ equipe: etat.courante, debut: d.toISOString() }, champs));
+          lignes.push(Object.assign({ debut: d.toISOString() }, champs));
         }
         ok(await sb.from('vest_evenements').insert(lignes));
       }

@@ -27,6 +27,7 @@
 <section id="v-planning" class="vs-vue">
 <div class="vs-outils"><button type="button" class="btn" id="b-vs-nouveau" hidden>+ Nouvel événement</button><button type="button" class="lnk" id="b-vs-passes">Voir les événements passés</button></div>
 <form id="f-vs-evenement" class="card pr-card form vs-form" hidden><h3 id="vs-form-titre">Nouvel événement</h3>
+<label>Pour<select name="pour"></select></label>
 <label>Type<select name="type"><option value="seance">Séance</option><option value="match">Match</option><option value="activite">Activité</option></select></label>
 <label>Titre<input name="titre" required minlength="2" maxlength="80" placeholder="Entraînement, match contre…, repas d'équipe…"></label>
 <div class="vs-2"><label>Date<input type="date" name="date" required></label><label>Heure<input type="time" name="heure" required value="19:30"></label></div>

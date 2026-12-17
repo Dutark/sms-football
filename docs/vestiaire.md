@@ -2,7 +2,7 @@
 
 La page `vestiaire.html` est l'espace privé de chaque équipe, sur le modèle d'une appli de gestion d'équipe :
 
-- **Planning :** séances, matchs et activités, avec une option de répétition chaque semaine.
+- **Planning :** séances, matchs et activités, avec une option de répétition chaque semaine. Chaque événement est soit pour **tous les Séniors** (le choix par défaut : par exemple un entraînement commun, où tous les joueurs des A, B et C répondent sur le même événement), soit pour une seule équipe (un match, par exemple).
 - **Présences :** chaque joueur répond présent ou absent, avec un commentaire facultatif. Tout le monde voit qui vient.
 - **Fil d'actualité :** un fil commun à toutes les équipes du vestiaire (Séniors A, B et C). Les coachs y écrivent, tous les joueurs validés le lisent.
 - **Effectif :** demandes d'accès, coachs et joueurs.

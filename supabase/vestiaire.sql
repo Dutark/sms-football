@@ -4,7 +4,8 @@
 --
 -- Sécurité (appliquée par la base, pas par le navigateur) :
 --   * rien n'est public : seuls les coachs de l'équipe et ses joueurs validés voient son planning
---     et ses réponses ; le fil d'actualité est commun : tous les coachs et joueurs validés le lisent ;
+--     et ses réponses ; le fil d'actualité et les événements « Tous les Séniors » (equipe vide)
+--     sont communs : tous les coachs et joueurs validés les voient, et y répondent ;
 --   * un coach est une fiche membre (slug, ex. « thibaud-mouchet ») listée dans vest_coachs :
 --     il doit avoir un compte validé relié à cette fiche (page Mon compte) ;
 --   * un joueur demande à rejoindre l'équipe ; un coach valide ou refuse la demande ;
@@ -42,10 +43,10 @@ create table if not exists public.vest_joueurs (
   primary key (equipe, user_id)
 );
 
--- Événements : séance, match ou activité
+-- Événements : séance, match ou activité, pour une équipe ou pour tous les Séniors (equipe vide)
 create table if not exists public.vest_evenements (
   id         bigint generated always as identity primary key,
-  equipe     text not null references public.vest_equipes on delete cascade,
+  equipe     text references public.vest_equipes on delete cascade,
   type       text not null check (type in ('seance', 'match', 'activite')),
   titre      text not null check (char_length(btrim(titre)) between 2 and 80),
   debut      timestamptz not null,
@@ -54,6 +55,7 @@ create table if not exists public.vest_evenements (
   auteur     uuid default auth.uid() references auth.users on delete set null,
   created_at timestamptz not null default now()
 );
+alter table public.vest_evenements alter column equipe drop not null;
 create index if not exists vest_evenements_equipe_debut on public.vest_evenements (equipe, debut);
 
 -- Réponses des joueurs à un événement
@@ -104,16 +106,30 @@ create or replace function public.vest_membre_un() returns boolean
   as $$ select public.vest_coach_un() or exists (select 1 from public.vest_joueurs j
                                                  where j.user_id = auth.uid() and j.statut = 'valide') $$;
 
--- Équipe d'un événement (pour les règles des réponses)
+-- Événements visibles : ceux de son équipe, et les événements communs (equipe vide) pour tout membre
+create or replace function public.vest_voit(e text) returns boolean
+  language sql stable security definer set search_path = public
+  as $$ select case when e is null then public.vest_membre_un() else public.vest_membre(e) end $$;
+-- Gestion : coach de l'équipe, ou coach d'au moins une équipe pour un événement commun
+create or replace function public.vest_gere(e text) returns boolean
+  language sql stable security definer set search_path = public
+  as $$ select case when e is null then public.vest_coach_un() else public.vest_coach(e) end $$;
+
+-- Équipe d'un événement et visibilité (pour les règles des réponses)
 create or replace function public.vest_equipe_de(ev bigint) returns text
   language sql stable security definer set search_path = public
   as $$ select equipe from public.vest_evenements where id = ev $$;
+create or replace function public.vest_voit_evenement(ev bigint) returns boolean
+  language sql stable security definer set search_path = public
+  as $$ select exists (select 1 from public.vest_evenements e where e.id = ev and public.vest_voit(e.equipe)) $$;
 
--- Un joueur validé peut-il encore répondre à cet événement ?
+-- Un joueur validé (de l'équipe, ou de n'importe quelle équipe si l'événement est commun)
+-- peut-il encore répondre à cet événement ?
 create or replace function public.vest_peut_repondre(ev bigint) returns boolean
   language sql stable security definer set search_path = public
   as $$ select exists (select 1 from public.vest_evenements e
-                       join public.vest_joueurs j on j.equipe = e.equipe and j.user_id = auth.uid() and j.statut = 'valide'
+                       join public.vest_joueurs j on (e.equipe is null or j.equipe = e.equipe)
+                                                  and j.user_id = auth.uid() and j.statut = 'valide'
                        where e.id = ev and e.debut > now()) $$;
 
 alter table public.vest_equipes    enable row level security;
@@ -133,19 +149,22 @@ grant select, insert, delete on public.vest_reponses to authenticated;
 grant update (reponse, commentaire) on public.vest_reponses to authenticated;
 grant select, insert, delete on public.vest_messages to authenticated;
 revoke all on function public.vest_coach(text), public.vest_membre(text), public.vest_equipe_de(bigint),
-                       public.vest_peut_repondre(bigint), public.vest_coach_un(), public.vest_membre_un() from public, anon;
+                       public.vest_peut_repondre(bigint), public.vest_coach_un(), public.vest_membre_un(),
+                       public.vest_voit(text), public.vest_gere(text), public.vest_voit_evenement(bigint) from public, anon;
 grant execute on function public.vest_coach(text), public.vest_membre(text), public.vest_equipe_de(bigint),
-                          public.vest_peut_repondre(bigint), public.vest_coach_un(), public.vest_membre_un() to authenticated;
+                          public.vest_peut_repondre(bigint), public.vest_coach_un(), public.vest_membre_un(),
+                          public.vest_voit(text), public.vest_gere(text), public.vest_voit_evenement(bigint) to authenticated;
 
 drop policy if exists "vest_equipes: lecture" on public.vest_equipes;
 create policy "vest_equipes: lecture" on public.vest_equipes for select to authenticated using (true);
 drop policy if exists "vest_coachs: lecture" on public.vest_coachs;
 create policy "vest_coachs: lecture" on public.vest_coachs for select to authenticated using (true);
 
--- Joueurs : chacun voit sa demande ; l'équipe voit ses joueurs validés ; le coach voit aussi les demandes
+-- Joueurs : chacun voit sa demande ; les membres voient les joueurs validés de toutes les équipes
+-- (pour les événements communs) ; le coach voit aussi les demandes de son équipe
 drop policy if exists "vest_joueurs: lecture" on public.vest_joueurs;
 create policy "vest_joueurs: lecture" on public.vest_joueurs for select to authenticated
-  using (user_id = auth.uid() or public.vest_coach(equipe) or (statut = 'valide' and public.vest_membre(equipe)));
+  using (user_id = auth.uid() or public.vest_coach(equipe) or (statut = 'valide' and public.vest_membre_un()));
 drop policy if exists "vest_joueurs: demande" on public.vest_joueurs;
 create policy "vest_joueurs: demande" on public.vest_joueurs for insert to authenticated
   with check (user_id = auth.uid() and statut = 'en_attente');
@@ -156,24 +175,24 @@ drop policy if exists "vest_joueurs: depart" on public.vest_joueurs;
 create policy "vest_joueurs: depart" on public.vest_joueurs for delete to authenticated
   using (user_id = auth.uid() or public.vest_coach(equipe));
 
--- Événements : lus par l'équipe, gérés par ses coachs
+-- Événements : lus par l'équipe (ou par tous s'ils sont communs), gérés par les coachs
 drop policy if exists "vest_evenements: lecture" on public.vest_evenements;
 create policy "vest_evenements: lecture" on public.vest_evenements for select to authenticated
-  using (public.vest_membre(equipe));
+  using (public.vest_voit(equipe));
 drop policy if exists "vest_evenements: ajout" on public.vest_evenements;
 create policy "vest_evenements: ajout" on public.vest_evenements for insert to authenticated
-  with check (public.vest_coach(equipe));
+  with check (public.vest_gere(equipe));
 drop policy if exists "vest_evenements: modification" on public.vest_evenements;
 create policy "vest_evenements: modification" on public.vest_evenements for update to authenticated
-  using (public.vest_coach(equipe)) with check (public.vest_coach(equipe));
+  using (public.vest_gere(equipe)) with check (public.vest_gere(equipe));
 drop policy if exists "vest_evenements: suppression" on public.vest_evenements;
 create policy "vest_evenements: suppression" on public.vest_evenements for delete to authenticated
-  using (public.vest_coach(equipe));
+  using (public.vest_gere(equipe));
 
 -- Réponses : visibles par l'équipe ; chaque joueur validé gère la sienne avant le début
 drop policy if exists "vest_reponses: lecture" on public.vest_reponses;
 create policy "vest_reponses: lecture" on public.vest_reponses for select to authenticated
-  using (public.vest_membre(public.vest_equipe_de(evenement_id)));
+  using (public.vest_voit_evenement(evenement_id));
 drop policy if exists "vest_reponses: ajout" on public.vest_reponses;
 create policy "vest_reponses: ajout" on public.vest_reponses for insert to authenticated
   with check (user_id = auth.uid() and public.vest_peut_repondre(evenement_id));

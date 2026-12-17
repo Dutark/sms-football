@@ -276,9 +276,15 @@
   }
   // Adversaire d'une équipe pour ce match (saisi par le coach), ou ''
   function adversaire(ev, slug) { return ((ev.adversaires || {})[slug] || '').trim(); }
+  // Heure de rendez-vous d'une équipe (« 13:45 » → « 13h45 »), ou ''
+  function rdv(ev, slug) { var h = (ev.rendez_vous || {})[slug]; return h ? h.replace(':', 'h') : ''; }
+  // « Tiffauges · 15h à domicile · RDV 13h45 »
+  function affiche(ev, slug) {
+    return [adversaire(ev, slug), rdv(ev, slug) ? 'RDV ' + rdv(ev, slug) : ''].filter(Boolean).join(' · ');
+  }
   function tuJoues(ev, slug) {
     var contre = adversaire(ev, slug);
-    return 'Tu joues en ' + nomEquipe(slug) + (contre ? ' contre ' + contre : '');
+    return 'Tu joues en ' + nomEquipe(slug) + (contre ? ' contre ' + contre : '') + (rdv(ev, slug) ? ' · RDV ' + rdv(ev, slug) : '');
   }
   function court(slug) { return nomEquipe(slug).replace(/^Séniors\s+/i, ''); }
 
@@ -299,6 +305,7 @@
         var col = el('div', 'vs-compo-col');
         col.appendChild(el('h4', '', nomEquipe(eq) + ' (' + liste.length + ')'));
         if (adversaire(ev, eq)) col.appendChild(el('p', 'vs-contre', 'contre ' + adversaire(ev, eq)));
+        if (rdv(ev, eq)) col.appendChild(el('p', 'vs-contre', 'RDV ' + rdv(ev, eq)));
         var ul = el('ul');
         liste.map(function (x) { return nomJoueur(x.user_id); }).sort(function (a, b) { return a.localeCompare(b, 'fr'); }).forEach(function (n) { ul.appendChild(el('li', '', n)); });
         col.appendChild(ul);
@@ -364,13 +371,13 @@
     c.appendChild(el('h3', 'vs-ev-titre', ev.titre));
     if (ev.lieu) c.appendChild(el('p', 'vs-lieu', '📍 ' + ev.lieu));
     if (ev.type === 'match') {
-      var affiches = etat.equipes.filter(function (q) { return adversaire(ev, q.slug); });
+      var affiches = etat.equipes.filter(function (q) { return affiche(ev, q.slug); });
       if (affiches.length) {
         var ula = el('ul', 'vs-affiches');
         affiches.forEach(function (q) {
           var li = el('li');
           li.appendChild(el('b', '', court(q.slug)));
-          li.appendChild(el('span', '', adversaire(ev, q.slug)));
+          li.appendChild(el('span', '', affiche(ev, q.slug)));
           ula.appendChild(li);
         });
         c.appendChild(ula);
@@ -557,7 +564,7 @@
     f.reset();
     $('vs-form-titre').textContent = ev ? 'Modifier l\'événement' : 'Nouvel événement';
     show('vs-repeter', !ev);
-    champsAdversaires(ev ? ev.adversaires : {});
+    champsAdversaires(ev ? ev.adversaires : {}, ev ? ev.rendez_vous : {});
     if (ev) {
       var d = new Date(ev.debut);
       f.type.value = ev.type; f.titre.value = ev.titre; f.lieu.value = ev.lieu; f.details.value = ev.details;
@@ -569,17 +576,26 @@
     f.scrollIntoView({ behavior: 'smooth', block: 'start' });
     f.titre.focus({ preventScroll: true });
   }
-  // Un champ « adversaire » par équipe du groupe (matchs seulement)
-  function champsAdversaires(valeurs) {
+  // Pour chaque équipe du groupe (matchs seulement) : adversaire et heure de rendez-vous
+  function champsAdversaires(adversaires, rendezVous) {
     var box = $('vs-adv-champs');
     box.replaceChildren();
     etat.equipes.forEach(function (q) {
-      var l = el('label', '', nomEquipe(q.slug) + ' contre');
+      var ligne = el('div', 'vs-adv-ligne');
+      ligne.appendChild(el('b', 'vs-adv-eq', nomEquipe(q.slug)));
+      var l = el('label', '', 'Adversaire');
       var i = el('input');
       i.name = 'adv-' + q.slug; i.maxLength = 80; i.placeholder = 'ex. Tiffauges · 15h à domicile';
-      i.value = (valeurs || {})[q.slug] || '';
+      i.value = (adversaires || {})[q.slug] || '';
       l.appendChild(i);
-      box.appendChild(l);
+      var lr = el('label', 'vs-adv-rdv', 'Rendez-vous');
+      var h = el('input');
+      h.type = 'time'; h.name = 'rdv-' + q.slug;
+      h.value = (rendezVous || {})[q.slug] || '';
+      lr.appendChild(h);
+      ligne.appendChild(l);
+      ligne.appendChild(lr);
+      box.appendChild(ligne);
     });
   }
   $('f-vs-evenement').type.onchange = function () { show('vs-adversaires', this.value === 'match'); };
@@ -592,11 +608,13 @@
     void action(f.querySelectorAll('button'), async function () {
       var debut = new Date(f.date.value + 'T' + f.heure.value);
       if (Number.isNaN(debut.getTime())) throw new Error('Date ou heure invalide.');
-      var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim(), adversaires: {} };
+      var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim(), adversaires: {}, rendez_vous: {} };
       if (champs.type === 'match') {
         etat.equipes.forEach(function (q) {
           var v = f['adv-' + q.slug] && f['adv-' + q.slug].value.trim();
           if (v) champs.adversaires[q.slug] = v;
+          var h = f['rdv-' + q.slug] && f['rdv-' + q.slug].value;
+          if (h) champs.rendez_vous[q.slug] = h.slice(0, 5);
         });
       }
       if (etat.edition) {

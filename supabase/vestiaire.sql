@@ -94,6 +94,15 @@ alter table public.vest_evenements add column if not exists adversaires jsonb no
 alter table public.vest_evenements drop constraint if exists vest_evenements_adversaires_check;
 alter table public.vest_evenements add constraint vest_evenements_adversaires_check
   check (jsonb_typeof(adversaires) = 'object' and char_length(adversaires::text) <= 800);
+-- Heure de rendez-vous de chaque équipe pour un match : {"seniors-a": "13:45", …}
+create or replace function public.vest_heures_ok(j jsonb) returns boolean language sql immutable
+  as $$ select jsonb_typeof(j) = 'object'
+               and not exists (select 1 from jsonb_each(j) x
+                               where jsonb_typeof(x.value) <> 'string' or x.value #>> '{}' !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$') $$;
+alter table public.vest_evenements add column if not exists rendez_vous jsonb not null default '{}'::jsonb;
+alter table public.vest_evenements drop constraint if exists vest_evenements_rendez_vous_check;
+alter table public.vest_evenements add constraint vest_evenements_rendez_vous_check
+  check (public.vest_heures_ok(rendez_vous) and char_length(rendez_vous::text) <= 400);
 
 -- Réponses des joueurs à un événement
 create table if not exists public.vest_reponses (
@@ -464,7 +473,9 @@ create or replace function public.vest_compo_notifier() returns trigger
       insert into public.vest_notifs (groupe, type, titre, texte, cible)
       values (new.groupe, 'compo',
               'Tu joues en ' || r.nom || coalesce(' contre ' || nullif(btrim(new.adversaires ->> r.slug), ''), ''),
-              new.titre || ' · ' || jour || ' · Retrouve ton équipe dans le vestiaire.', 'joueur:' || r.user_id);
+              new.titre || ' · ' || jour
+                || coalesce(' · Rendez-vous à ' || replace(new.rendez_vous ->> r.slug, ':', 'h'), '')
+                || ' · Retrouve ton équipe dans le vestiaire.', 'joueur:' || r.user_id);
     end loop;
     for r in select j.user_id from public.vest_joueurs j
              where j.groupe = new.groupe and j.statut = 'valide'

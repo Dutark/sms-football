@@ -1,10 +1,10 @@
 -- Vestiaire : espace privé de chaque équipe (planning des séances, matchs et activités,
--- réponses présent / absent / incertain, fil d'actualité du coach). À exécuter après schema.sql.
+-- réponses présent / absent, fil d'actualité commun à toutes les équipes). À exécuter après schema.sql.
 -- SQL Editor → coller ce fichier → Run. Ré-exécutable sans risque.
 --
 -- Sécurité (appliquée par la base, pas par le navigateur) :
---   * rien n'est public : seuls les coachs de l'équipe et ses joueurs validés voient son planning,
---     ses réponses et son fil d'actualité ;
+--   * rien n'est public : seuls les coachs de l'équipe et ses joueurs validés voient son planning
+--     et ses réponses ; le fil d'actualité est commun : tous les coachs et joueurs validés le lisent ;
 --   * un coach est une fiche membre (slug, ex. « thibaud-mouchet ») listée dans vest_coachs :
 --     il doit avoir un compte validé relié à cette fiche (page Mon compte) ;
 --   * un joueur demande à rejoindre l'équipe ; un coach valide ou refuse la demande ;
@@ -60,21 +60,28 @@ create index if not exists vest_evenements_equipe_debut on public.vest_evenement
 create table if not exists public.vest_reponses (
   evenement_id bigint not null references public.vest_evenements on delete cascade,
   user_id      uuid not null default auth.uid() references auth.users on delete cascade,
-  reponse      text not null check (reponse in ('present', 'absent', 'incertain')),
+  reponse      text not null check (reponse in ('present', 'absent')),
   commentaire  text not null default '' check (char_length(commentaire) <= 140),
   maj          timestamptz not null default now(),
   primary key (evenement_id, user_id)
 );
 
--- Fil d'actualité de l'équipe (messages des coachs)
+-- Réponse « incertain » retirée : seuls présent et absent restent
+delete from public.vest_reponses where reponse not in ('present', 'absent');
+alter table public.vest_reponses drop constraint if exists vest_reponses_reponse_check;
+alter table public.vest_reponses add constraint vest_reponses_reponse_check check (reponse in ('present', 'absent'));
+
+-- Fil d'actualité commun à toutes les équipes du vestiaire (messages des coachs ; equipe reste vide)
 create table if not exists public.vest_messages (
   id            bigint generated always as identity primary key,
-  equipe        text not null references public.vest_equipes on delete cascade,
+  equipe        text references public.vest_equipes on delete cascade,
   auteur        uuid default auth.uid() references auth.users on delete set null,
   auteur_membre text,
   texte         text not null check (char_length(btrim(texte)) between 1 and 2000),
   created_at    timestamptz not null default now()
 );
+alter table public.vest_messages alter column equipe drop not null;
+update public.vest_messages set equipe = null where equipe is not null; -- anciens messages par équipe : versés au fil commun
 create index if not exists vest_messages_equipe_date on public.vest_messages (equipe, created_at desc);
 
 -- L'utilisateur connecté est-il coach de cette équipe ?
@@ -87,6 +94,15 @@ create or replace function public.vest_membre(e text) returns boolean
   language sql stable security definer set search_path = public
   as $$ select public.vest_coach(e) or exists (select 1 from public.vest_joueurs j
                                                where j.equipe = e and j.user_id = auth.uid() and j.statut = 'valide') $$;
+
+-- Coach d'au moins une équipe ? Membre d'au moins une équipe ? (pour le fil commun)
+create or replace function public.vest_coach_un() returns boolean
+  language sql stable security definer set search_path = public
+  as $$ select exists (select 1 from public.vest_coachs c where c.membre = public.mon_membre()) $$;
+create or replace function public.vest_membre_un() returns boolean
+  language sql stable security definer set search_path = public
+  as $$ select public.vest_coach_un() or exists (select 1 from public.vest_joueurs j
+                                                 where j.user_id = auth.uid() and j.statut = 'valide') $$;
 
 -- Équipe d'un événement (pour les règles des réponses)
 create or replace function public.vest_equipe_de(ev bigint) returns text
@@ -117,9 +133,9 @@ grant select, insert, delete on public.vest_reponses to authenticated;
 grant update (reponse, commentaire) on public.vest_reponses to authenticated;
 grant select, insert, delete on public.vest_messages to authenticated;
 revoke all on function public.vest_coach(text), public.vest_membre(text), public.vest_equipe_de(bigint),
-                       public.vest_peut_repondre(bigint) from public, anon;
+                       public.vest_peut_repondre(bigint), public.vest_coach_un(), public.vest_membre_un() from public, anon;
 grant execute on function public.vest_coach(text), public.vest_membre(text), public.vest_equipe_de(bigint),
-                          public.vest_peut_repondre(bigint) to authenticated;
+                          public.vest_peut_repondre(bigint), public.vest_coach_un(), public.vest_membre_un() to authenticated;
 
 drop policy if exists "vest_equipes: lecture" on public.vest_equipes;
 create policy "vest_equipes: lecture" on public.vest_equipes for select to authenticated using (true);
@@ -169,16 +185,16 @@ drop policy if exists "vest_reponses: retrait" on public.vest_reponses;
 create policy "vest_reponses: retrait" on public.vest_reponses for delete to authenticated
   using (user_id = auth.uid() and public.vest_peut_repondre(evenement_id));
 
--- Fil d'actualité : lu par l'équipe, écrit par ses coachs ; l'auteur ou un coach peut retirer un message
+-- Fil d'actualité commun : lu par tous les membres, écrit par les coachs ; un coach peut retirer un message
 drop policy if exists "vest_messages: lecture" on public.vest_messages;
 create policy "vest_messages: lecture" on public.vest_messages for select to authenticated
-  using (public.vest_membre(equipe));
+  using (public.vest_membre_un());
 drop policy if exists "vest_messages: ajout" on public.vest_messages;
 create policy "vest_messages: ajout" on public.vest_messages for insert to authenticated
-  with check (public.vest_coach(equipe));
+  with check (equipe is null and public.vest_coach_un());
 drop policy if exists "vest_messages: suppression" on public.vest_messages;
 create policy "vest_messages: suppression" on public.vest_messages for delete to authenticated
-  using (auteur = auth.uid() or public.vest_coach(equipe));
+  using (public.vest_coach_un());
 
 -- Auteur, date et heure toujours fixés par le serveur
 create or replace function public.vest_auteur() returns trigger

@@ -1,4 +1,4 @@
-// Vestiaire (page vestiaire.html) : planning, réponses présent / absent, fil d'actualité et effectif.
+// Vestiaire (page vestiaire.html) : planning, réponses présent / absent, fil d'actualité commun et effectif.
 // Les droits (coachs, joueurs validés, réponses fermées au début de l'événement) sont appliqués
 // par la base Supabase (supabase/vestiaire.sql) ; ce script n'affiche que ce qu'elle autorise.
 (function () {
@@ -10,7 +10,7 @@
   var root = $('vest-app');
   var MEMBRES = JSON.parse(root.dataset.membres || '{}');
   var TYPES = { seance: 'Séance', match: 'Match', activite: 'Activité' };
-  var REPONSES = [['present', 'Présent'], ['incertain', 'Incertain'], ['absent', 'Absent']];
+  var REPONSES = [['present', 'Présent'], ['absent', 'Absent']];
   var etat = {
     session: null, membre: null, equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
     mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], messages: []
@@ -136,7 +136,7 @@
     var res = await Promise.all([
       qEv,
       sb.from('vest_joueurs').select('user_id,nom,statut,created_at').eq('equipe', e).order('nom'),
-      sb.from('vest_messages').select('*').eq('equipe', e).order('created_at', { ascending: false }).limit(50)
+      sb.from('vest_messages').select('*').is('equipe', null).order('created_at', { ascending: false }).limit(50)
     ]);
     etat.evenements = ok(res[0]) || [];
     etat.joueurs = ok(res[1]) || [];
@@ -334,7 +334,7 @@
     x.preventDefault();
     var f = x.target;
     void action(f.querySelectorAll('button'), async function () {
-      ok(await sb.from('vest_messages').insert({ equipe: etat.courante, texte: f.texte.value.trim() }));
+      ok(await sb.from('vest_messages').insert({ texte: f.texte.value.trim() }));
       f.reset();
       await charger();
       msg('Message publié.', 'ok');

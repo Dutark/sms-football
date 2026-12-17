@@ -3,8 +3,8 @@
 La page `vestiaire.html` est l'espace privé de chaque équipe, sur le modèle d'une appli de gestion d'équipe :
 
 - **Planning :** séances, matchs et activités, avec une option de répétition chaque semaine.
-- **Présences :** chaque joueur répond présent, incertain ou absent, avec un commentaire facultatif. Tout le monde voit qui vient.
-- **Fil d'actualité :** les messages du coach à l'équipe.
+- **Présences :** chaque joueur répond présent ou absent, avec un commentaire facultatif. Tout le monde voit qui vient.
+- **Fil d'actualité :** un fil commun à toutes les équipes du vestiaire (Séniors A, B et C). Les coachs y écrivent, tous les joueurs validés le lisent.
 - **Effectif :** demandes d'accès, coachs et joueurs.
 
 Rien n'est public. Il faut être connecté et membre de l'équipe pour voir quoi que ce soit.

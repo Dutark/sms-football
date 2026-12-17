@@ -343,6 +343,8 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 .vs-com{display:flex;gap:6px}
 .vs-com input{flex:1;min-width:0;font:inherit;font-size:.9rem;padding:8px 10px;border:2px solid var(--line)}
 .vs-qui summary{cursor:pointer;font-weight:700;font-size:.88rem;color:var(--red-d)}
+.vs-ev.cliquable{cursor:pointer;transition:box-shadow .15s}.vs-ev.cliquable:hover{box-shadow:0 2px 0 var(--line),0 6px 18px #10111414}
+.vs-ev.cliquable .vs-compo,.vs-ev.cliquable .vs-com{cursor:auto}
 .vs-qui h4{margin:10px 0 4px;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
 .vs-qui ul{margin:0;padding-left:18px;font-size:.9rem}
 .vs-ev-outils{display:flex;gap:16px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:.88rem}

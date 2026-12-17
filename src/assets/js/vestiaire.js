@@ -14,7 +14,7 @@
   var REPONSES = [['present', 'Présent'], ['absent', 'Absent']];
   var etat = {
     session: null, membre: null, groupes: [], equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
-    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], convocations: [], compoOuverte: null
+    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], convocations: [], compoOuverte: null, ouverts: {}
   };
 
   function el(tag, cls, text) {
@@ -317,6 +317,16 @@
     if (reps.length || sans.length) {
       var d = el('details', 'vs-qui');
       d.appendChild(el('summary', '', ev.type === 'match' ? 'Voir les disponibilités' : 'Voir qui vient'));
+      // La liste reste ouverte après une réponse ou un rechargement
+      d.open = !!etat.ouverts[ev.id];
+      d.ontoggle = function () { etat.ouverts[ev.id] = d.open; };
+      // Toucher la carte (hors boutons, champs et liens) ouvre ou ferme la liste de cette carte
+      c.classList.add('cliquable');
+      c.onclick = function (x) {
+        if (x.target.closest('button, a, input, select, textarea, label, summary, .vs-compo, .vs-com')) return;
+        if (window.getSelection && String(window.getSelection())) return;
+        d.open = !d.open;
+      };
       REPONSES.forEach(function (r) {
         var liste = reps.filter(function (x) { return x.reponse === r[0]; });
         if (!liste.length) return;

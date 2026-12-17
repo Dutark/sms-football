@@ -8,7 +8,7 @@
     {
       "id": "groupement",
       "nom": "Groupement",
-      "description": "Les catégories U13 à U18, en groupement."
+      "description": "Les catégories jouées en groupement avec les clubs voisins, dès U8 chez les filles."
     },
     {
       "id": "ecole",
@@ -400,6 +400,32 @@
         {
           "src": "photos/u13-f.jpg",
           "titre": "Groupement féminin U12/U13"
+        }
+      ]
+    },
+    {
+      "slug": "u8-u11-f",
+      "nom": "U8-U11 F",
+      "niveau": "",
+      "famille": "groupement",
+      "widget": null,
+      "encadrement": [
+        {
+          "nom": "Mathis MABIT",
+          "role": "Référent Herbergement",
+          "tel": "07 71 86 44 48"
+        },
+        {
+          "nom": "Jean-François MARTIN",
+          "role": "Coordinateur technique jeunes (BEF)",
+          "tel": "06 12 16 75 06"
+        }
+      ],
+      "scorenco": [],
+      "photos": [
+        {
+          "src": "photos/gf-u8-u11.jpg",
+          "titre": "Groupement féminin U8/U9/U10/U11"
         }
       ]
     },

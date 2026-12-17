@@ -155,7 +155,7 @@
     // Les coachs répondent aussi : ils figurent avec les joueurs dans les présences et les compositions
     etat.staff = (ok(res[3]) || []).filter(function (c) {
       return !etat.joueurs.some(function (j) { return j.user_id === c.user_id; });
-    }).map(function (c) { return { user_id: c.user_id, nom: nomMembre(c.membre) + ' (coach)', statut: 'valide', coach: true }; });
+    }).map(function (c) { return { user_id: c.user_id, nom: nomMembre(c.membre), statut: 'valide', coach: true }; });
     etat.tous = etat.joueurs.concat(etat.staff);
     var ids = etat.evenements.map(function (x) { return x.id; });
     var suite = ids.length ? await Promise.all([

@@ -665,7 +665,7 @@
       if (f.type.value === 'match') {
         heure = etat.equipes.map(function (q) {
           return f['joue-' + q.slug] && f['joue-' + q.slug].checked && f['match-' + q.slug].value.slice(0, 5);
-        }).filter(Boolean).sort()[0] || '15:00';
+        }).filter(Boolean).sort(function (a, b) { return a.localeCompare(b); })[0] || '15:00';
       }
       var debut = new Date(f.date.value + 'T' + heure);
       if (Number.isNaN(debut.getTime())) throw new Error('Date ou heure invalide.');

@@ -14,8 +14,8 @@
   var REPONSES = [['present', 'Présent'], ['absent', 'Absent']];
   var etat = {
     session: null, membre: null, groupes: [], equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
-    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], commentaires: [], convocations: [], compoOuverte: null, detail: null, conversation: null,
-    photos: {}, cheminsPhotos: {}, comptesCoachs: []
+    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], commentaires: [], convocations: [], compoOuverte: null, detail: null,
+    conversation: null, photos: {}, cheminsPhotos: {}, comptesCoachs: []
   };
 
   function el(tag, cls, text) {

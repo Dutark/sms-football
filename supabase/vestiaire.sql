@@ -435,7 +435,7 @@ create trigger vest_reponses_maj before insert or update on public.vest_reponses
 
 -- ============================================================================================
 -- Notifications (appli installée) : nouvel événement, nouveau message, rappel du lundi 20h,
--- équipes publiées, rappel 24 h avant le match aux joueurs convoqués et commentaire sous une
+-- équipes publiées, rappel la veille du match à 21h aux joueurs convoqués et commentaire sous une
 -- publication (prévient le coach qui l'a écrite).
 -- Envoi par la fonction Supabase « vestiaire-push » (supabase/functions/vestiaire-push), appelée
 -- par la base (pg_net) dès qu'une notification attend dans la file vest_notifs.
@@ -624,10 +624,9 @@ create or replace function public.vest_rappel_lundi() returns void
   end $$;
 revoke all on function public.vest_rappel_lundi() from public, anon, authenticated;
 
--- Rappel 24 h avant le match : chaque joueur convoqué (équipes publiées) reçoit un rappel pour SON
--- match (heure du match de son équipe, ou heure de l'événement). Passage toutes les 15 min : on prévient
--- les matchs qui commencent dans 22 h à 24 h, une seule fois par joueur (vest_rappels_match).
--- Équipes publiées moins de 22 h avant le match : pas de rappel, la notification de composition suffit.
+-- Rappel la veille du match à 21h (heure de Paris) : chaque joueur convoqué (équipes publiées) reçoit
+-- un rappel pour SON match (match le dimanche → rappel le samedi à 21h), une seule fois par joueur
+-- (vest_rappels_match). Équipes publiées après 21h la veille : pas de rappel.
 create table if not exists public.vest_rappels_match (
   evenement_id bigint not null references public.vest_evenements on delete cascade,
   user_id      uuid not null references auth.users on delete cascade,
@@ -636,10 +635,14 @@ create table if not exists public.vest_rappels_match (
 );
 alter table public.vest_rappels_match enable row level security;
 revoke all on public.vest_rappels_match from anon, authenticated;
-create or replace function public.vest_rappel_match() returns void
+-- (p_maintenant : l'heure de passage, modifiable seulement pour les tests)
+drop function if exists public.vest_rappel_match();
+create or replace function public.vest_rappel_match(p_maintenant timestamptz default now()) returns void
   language plpgsql security definer set search_path = public as $$
   declare r record;
   begin
+    -- pg_cron tourne en heure UTC : la tâche passe à 19h et 20h UTC, on ne garde que 21h à Paris
+    if extract(hour from p_maintenant at time zone 'Europe/Paris') <> 21 then return; end if;
     for r in
       select e.id, e.groupe, c.user_id, q.nom, h.coup,
              nullif(btrim(e.adversaires ->> q.slug), '') as adv,
@@ -653,7 +656,7 @@ create or replace function public.vest_rappel_match() returns void
       cross join lateral (select coalesce(((e.debut at time zone 'Europe/Paris')::date
                                            + (e.coups_envoi ->> q.slug)::time) at time zone 'Europe/Paris', e.debut) as coup) h
       where e.type = 'match' and e.compo_publiee
-        and h.coup > now() + interval '22 hours' and h.coup <= now() + interval '24 hours'
+        and (e.debut at time zone 'Europe/Paris')::date = (p_maintenant at time zone 'Europe/Paris')::date + 1
         and not exists (select 1 from public.vest_rappels_match x where x.evenement_id = e.id and x.user_id = c.user_id)
     loop
       insert into public.vest_rappels_match (evenement_id, user_id) values (r.id, r.user_id);
@@ -666,7 +669,7 @@ create or replace function public.vest_rappel_match() returns void
     end loop;
     perform public.vest_push_envoyer();
   end $$;
-revoke all on function public.vest_rappel_match() from public, anon, authenticated;
+revoke all on function public.vest_rappel_match(timestamptz) from public, anon, authenticated;
 
 -- Pour la fonction d'envoi (clé service uniquement) : prend les notifications en attente…
 create or replace function public.vest_notifs_a_envoyer() returns setof public.vest_notifs
@@ -693,7 +696,7 @@ create or replace function public.vest_destinataires(p_groupe text, p_cible text
 revoke all on function public.vest_notifs_a_envoyer(), public.vest_destinataires(text, text, uuid) from public, anon, authenticated;
 grant execute on function public.vest_notifs_a_envoyer(), public.vest_destinataires(text, text, uuid) to service_role;
 
--- Tâches planifiées : rappel du lundi, rappel 24 h avant les matchs, et filet de sécurité si un envoi a échoué
+-- Tâches planifiées : rappel du lundi, rappel la veille des matchs à 21h, et filet de sécurité si un envoi a échoué
 select cron.schedule('vest-rappel-lundi', '0 18,19 * * 1', 'select public.vest_rappel_lundi()');
 select cron.schedule('vest-push', '*/10 * * * *', 'select public.vest_push_envoyer()');
-select cron.schedule('vest-rappel-match', '*/15 * * * *', 'select public.vest_rappel_match()');
+select cron.schedule('vest-rappel-match', '0 19,20 * * *', 'select public.vest_rappel_match()');

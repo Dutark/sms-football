@@ -48,7 +48,7 @@ Notifications envoyées :
 - **nouveau commentaire** sous une publication : au coach qui l'a écrite (« Lucas Martin a commenté ta publication »), sauf s'il commente lui-même ;
 - **équipes publiées** (match) : chaque joueur reçoit sa propre notification, « Tu joues en Séniors A contre … » avec domicile ou extérieur, l'heure du match et du rendez-vous (saisis pour chaque équipe dans le match) ou « Pas retenu cette fois » ; ceux qui avaient répondu indisponible ne sont pas dérangés. La publication est définitive : une seule fois, puis plus de changement d'équipe ;
 - **rappel du lundi 20h** (heure de Paris) : aux joueurs qui n'ont pas répondu à un événement des 7 jours suivants.
-- **rappel 24 h avant le match** : chaque joueur convoqué (équipes publiées) reçoit « Rappel : tu joues demain en Séniors A » avec adversaire, compétition, heure, domicile / extérieur, stade et rendez-vous de son équipe. Vérifié toutes les 15 min, une seule fois par joueur ; si les équipes sont publiées moins de 22 h avant, pas de rappel (la notification de composition suffit) ;
+- **rappel la veille du match à 21h** (heure de Paris) : chaque joueur convoqué (équipes publiées) reçoit « Rappel : tu joues demain en Séniors A » avec adversaire, compétition, heure, domicile / extérieur, stade et rendez-vous de son équipe (match le dimanche → rappel le samedi à 21h). Une seule fois par joueur ; équipes publiées après 21h la veille : pas de rappel ;
 
 Fonctionnement : chaque appareil s'enregistre dans `vest_abonnements` (`vest_abonner`). Les déclencheurs posent la
 notification dans `vest_notifs` puis réveillent la fonction Supabase `vestiaire-push` (`pg_net`), qui envoie et

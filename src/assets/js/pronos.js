@@ -52,6 +52,64 @@
     }
     return w;
   }
+  // --- Forme des équipes : 5 derniers matchs de championnat, lus sur Score'n'co ---
+  // Le classement de la poule donne la « série » de chaque équipe (2 victoire, 1 nul, 0 défaite,
+  // la plus récente en premier). On relie chaque match à ses équipes par le calendrier du club.
+  var formes = {};      // team_in_season_id → série, ou null si inconnue
+  var equipesDe = {};   // id du match → { dom, ext } (team_in_season_id)
+  var formesChargees = null;
+  function iso(d) { return fmt(d, { year: 'numeric' }) + '-' + fmt(d, { month: '2-digit' }) + '-' + fmt(d, { day: '2-digit' }); }
+  async function lireJson(url) {
+    var r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+  async function chargerFormes(matchs) {
+    var d = root.dataset;
+    if (!matchs.length || !d.apiSemaine || !d.apiClassement) return;
+    var cal = await lireJson(d.apiSemaine + '?clubId=' + encodeURIComponent(d.club) + '&startDate=' + iso(new Date())
+      + '&endDate=' + iso(new Date(matchs[matchs.length - 1].coup_envoi)));
+    (cal.competitions_event_detail_by_club_id_between_dates || []).forEach(function (e) {
+      if (!Array.isArray(e.teams)) return;
+      var dom = e.teams.filter(function (t) { return t.role === 'home'; })[0];
+      var ext = e.teams.filter(function (t) { return t !== dom; })[0];
+      if (dom && ext) equipesDe[e.id] = { dom: dom.team_in_season_id, ext: ext.team_in_season_id };
+    });
+    var aLire = [];
+    matchs.forEach(function (m) {
+      var q = equipesDe[m.id];
+      if (q) [q.dom, q.ext].forEach(function (t) { if (t && aLire.indexOf(t) === -1) aLire.push(t); });
+    });
+    // Une poule lue sert pour toutes ses équipes : on ne lit que les classements manquants
+    for (var i = 0; i < aLire.length; i++) {
+      var tis = aLire[i];
+      if (tis in formes) continue;
+      try {
+        var t = (await lireJson(d.apiClassement + '?teamId=' + encodeURIComponent(tis))).teams_team_detail_by_pk[0];
+        var comp = t.team_in_season.last_competition_with_ranking[0];
+        comp.rankings.forEach(function (l) { if (Array.isArray(l.serie)) formes[l.team_in_season_id] = l.serie.slice(0, 5); });
+      } catch (e) { /* équipe sans classement (coupe, amical) : pas de forme */ }
+      if (!(tis in formes)) formes[tis] = null;
+    }
+  }
+  function remplirFormes() {
+    document.querySelectorAll('.pm-forme[data-match]').forEach(function (f) {
+      var q = equipesDe[f.dataset.match], serie = q && formes[q[f.dataset.cote]];
+      f.textContent = '';
+      if (!serie || !serie.length) return;
+      var mots = { 2: ['v', 'V', 'victoire'], 1: ['n', 'N', 'nul'], 0: ['d', 'D', 'défaite'] };
+      var lus = [];
+      serie.slice().reverse().forEach(function (x) {
+        var m = mots[x];
+        if (!m) return;
+        f.appendChild(el('i', m[0], m[1]));
+        lus.push(m[2]);
+      });
+      f.setAttribute('aria-label', 'Forme, du plus ancien au plus récent : ' + lus.join(', '));
+      f.title = '5 derniers matchs de championnat, le plus récent à droite';
+    });
+  }
+
   function ouvert(m) { return (m.statut === 'to_come' || m.statut === 'postponed') && new Date(m.coup_envoi) > new Date(); }
   function delai(d) {
     var min = Math.round((new Date(d) - new Date()) / 60000);
@@ -72,10 +130,12 @@
     h.appendChild(el('span', '', m.competition));
     return h;
   }
-  function ligne(nom, url, sms, droite) {
+  function ligne(nom, url, sms, droite, forme) {
     var l = el('div', 'pm-row' + (sms ? ' sms' : ''));
     l.appendChild(logo(url, nom));
-    l.appendChild(el('span', 'pm-nom', sms ? 'SMS L\'Herbergement' : nom));
+    var n = el('span', 'pm-nom', sms ? 'SMS L\'Herbergement' : nom);
+    if (forme) { n = el('span', 'pm-noms'); n.appendChild(el('span', 'pm-nom', sms ? 'SMS L\'Herbergement' : nom)); n.appendChild(forme); }
+    l.appendChild(n);
     l.appendChild(droite);
     return l;
   }
@@ -117,8 +177,9 @@
         statut.textContent = traduire(e); statut.className = 'pm-etat err';
       }
     }
-    c.appendChild(ligne(m.dom_nom, m.dom_logo, m.sms_dom, stepper('dom')));
-    c.appendChild(ligne(m.ext_nom, m.ext_logo, !m.sms_dom, stepper('ext')));
+    function forme(cote) { var f = el('span', 'pm-forme'); f.dataset.match = m.id; f.dataset.cote = cote; return f; }
+    c.appendChild(ligne(m.dom_nom, m.dom_logo, m.sms_dom, stepper('dom'), forme('dom')));
+    c.appendChild(ligne(m.ext_nom, m.ext_logo, !m.sms_dom, stepper('ext'), forme('ext')));
     var bas = el('div', 'pm-foot');
     var verrou = el('span', 'pm-lock', 'Fermeture dans ' + delai(m.coup_envoi));
     etat.minuteurs.push({ m: m, el: verrou });
@@ -204,6 +265,13 @@
       });
     }
     rendreMatchs(stats);
+    remplirFormes();
+    // Forme des équipes : lue une fois par visite, sans bloquer le jeu si Score'n'co ne répond pas
+    if (!formesChargees) {
+      formesChargees = chargerFormes(etat.matchs.filter(ouvert).slice(0, 8))
+        .then(remplirFormes)
+        .catch(function (e) { console.warn('Forme des équipes indisponible :', e); });
+    }
     rendreClassement(ok(res[1]) || []);
   }
 

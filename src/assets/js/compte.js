@@ -110,26 +110,47 @@
   function afficheUrl(path) { return SB_URL + '/storage/v1/object/public/affiches/' + encodeURI(path); }
   function aujourdhui() { return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date()); } // AAAA-MM-JJ
   async function renderAffiches() {
-    var rows = ok(await sb.from('affiches').select('id,titre,date_evenement,path').order('date_evenement', { ascending: false }));
+    var rows = ok(await sb.from('affiches').select('id,titre,date_evenement,path').order('date_evenement', { ascending: false }).order('created_at', { ascending: true }));
     var ul = $('aff-liste'), auj = aujourdhui();
     ul.textContent = '';
     if (!rows.length) ul.appendChild(el('li', 'Aucune affiche pour l\'instant.', 'muted'));
+    // Même regroupement que sur l'accueil : même date et même titre (casse et espaces ignorés) = un seul événement
+    var evenements = [], parCle = {};
     rows.forEach(function (r) {
-      var li = el('li', '', r.date_evenement < auj ? 'passee' : '');
-      var img = new Image(); img.src = afficheUrl(r.path); img.alt = ''; img.loading = 'lazy'; img.className = 'aff-mini';
+      var cle = r.date_evenement + '|' + r.titre.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!parCle[cle]) { parCle[cle] = { titre: r.titre.trim(), date_evenement: r.date_evenement, affiches: [] }; evenements.push(parCle[cle]); }
+      parCle[cle].affiches.push(r);
+    });
+    function supprimer(affiches, texte) {
+      if (!confirm(texte)) return;
+      void action(null, async function () {
+        ok(await sb.from('affiches').delete().in('id', affiches.map(function (a) { return a.id; })));
+        await sb.storage.from('affiches').remove(affiches.map(function (a) { return a.path; }));
+        msg(affiches.length > 1 ? 'Affiches supprimées.' : 'Affiche supprimée.', 'ok'); await renderAffiches();
+      });
+    }
+    evenements.forEach(function (ev) {
+      var n = ev.affiches.length, passee = ev.date_evenement < auj;
+      var li = el('li', '', passee ? 'passee' : '');
+      var minis = el('span', '', 'aff-minis');
+      ev.affiches.forEach(function (r, i) {
+        var cadre = el('span', '', 'aff-cadre');
+        var img = new Image(); img.src = afficheUrl(r.path); img.alt = ''; img.loading = 'lazy'; img.className = 'aff-mini';
+        cadre.appendChild(img);
+        if (n > 1) {
+          var x = el('button', '×', 'aff-x'); x.type = 'button';
+          x.setAttribute('aria-label', 'Supprimer l\'affiche ' + (i + 1) + ' sur ' + n);
+          x.onclick = function () { supprimer([r], 'Supprimer l\'affiche ' + (i + 1) + ' sur ' + n + ' de « ' + ev.titre + ' » ?'); };
+          cadre.appendChild(x);
+        }
+        minis.appendChild(cadre);
+      });
       var txt = el('span');
-      txt.appendChild(el('b', r.titre));
-      txt.appendChild(el('small', new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(r.date_evenement + 'T12:00:00')) + (r.date_evenement < auj ? ' · passée, plus affichée' : '')));
+      txt.appendChild(el('b', ev.titre));
+      txt.appendChild(el('small', new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ev.date_evenement + 'T12:00:00')) + (n > 1 ? ' · ' + n + ' affiches' : '') + (passee ? ' · passée, plus affichée' : '')));
       var b = el('button', 'Supprimer', 'mini ghost'); b.type = 'button';
-      b.onclick = function () {
-        if (!confirm('Supprimer l\'affiche « ' + r.titre + ' » ?')) return;
-        void action(null, async function () {
-          ok(await sb.from('affiches').delete().eq('id', r.id));
-          await sb.storage.from('affiches').remove([r.path]);
-          msg('Affiche supprimée.', 'ok'); await renderAffiches();
-        });
-      };
-      li.appendChild(img); li.appendChild(txt); li.appendChild(b);
+      b.onclick = function () { supprimer(ev.affiches, n > 1 ? 'Supprimer l\'événement « ' + ev.titre + ' » et ses ' + n + ' affiches ?' : 'Supprimer l\'affiche « ' + ev.titre + ' » ?'); };
+      li.appendChild(minis); li.appendChild(txt); li.appendChild(b);
       ul.appendChild(li);
     });
   }

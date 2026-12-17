@@ -14,7 +14,7 @@
   var REPONSES = [['present', 'Présent'], ['absent', 'Absent']];
   var etat = {
     session: null, membre: null, groupes: [], equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
-    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], commentaires: [], convocations: [], compoOuverte: null, detail: null,
+    mode: 'login', edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], commentaires: [], convocations: [], compoOuverte: null, detail: null,
     photos: {}, cheminsPhotos: {}, comptesCoachs: []
   };
 
@@ -151,9 +151,8 @@
     var maintenant = new Date();
     var depuis = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
     var qEv = sb.from('vest_evenements').select('*').eq('groupe', e);
-    qEv = etat.passes
-      ? qEv.lt('debut', depuis.toISOString()).order('debut', { ascending: false }).limit(30)
-      : qEv.gte('debut', depuis.toISOString()).order('debut').limit(60);
+    // Seuls les événements du jour et à venir : la veille et avant, ils disparaissent du planning
+    qEv = qEv.gte('debut', depuis.toISOString()).order('debut').limit(60);
     var res = await Promise.all([
       qEv,
       sb.from('vest_joueurs').select('groupe,user_id,nom,statut,created_at').eq('groupe', e).order('nom'),
@@ -526,9 +525,8 @@
   function rendrePlanning() {
     var box = $('vs-planning');
     box.replaceChildren();
-    $('b-vs-passes').textContent = etat.passes ? 'Revenir aux événements à venir' : 'Voir les événements passés';
     if (!etat.evenements.length) {
-      box.appendChild(el('p', 'empty', etat.passes ? 'Aucun événement passé.' : estCoach(etat.courante)
+      box.appendChild(el('p', 'empty', estCoach(etat.courante)
         ? 'Aucun événement prévu. Ajoutez la prochaine séance avec « + Nouvel événement ».'
         : 'Aucun événement prévu pour l\'instant.'));
     }
@@ -702,12 +700,10 @@
       }
       var n = etat.edition ? 0 : Number(f.repeter.value);
       fermerFormulaire();
-      etat.passes = false;
       await charger();
       msg(n > 1 ? n + ' événements ajoutés au planning.' : 'Planning mis à jour.', 'ok');
     });
   };
-  $('b-vs-passes').onclick = function () { etat.passes = !etat.passes; void action([], charger); };
 
   // --- Fil d'actualité ---
   // Commentaires des publications affichées (tous les membres du groupe peuvent commenter)
@@ -887,7 +883,6 @@
   });
   window.addEventListener('hashchange', function () {
     if (!etat.session) return;
-    etat.passes = false;
     fermerFormulaire();
     void rendre().catch(function (e) { msg(traduire(e), 'err'); });
   });

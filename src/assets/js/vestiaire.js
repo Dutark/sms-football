@@ -281,10 +281,23 @@
   // Heure du match et terrain (domicile / extérieur) de chaque équipe
   function coupEnvoi(ev, slug) { var h = (ev.coups_envoi || {})[slug]; return h ? h.replace(':', 'h') : ''; }
   var TERRAINS = { domicile: 'Domicile', exterieur: 'Extérieur' };
+  var COMPETITIONS = [['championnat', 'Championnat'], ['amical', 'Amical'], ['coupe_vendee', 'Coupe de Vendée'],
+    ['challenge_vendee', 'Challenge de Vendée'], ['coupe_pdl', 'Coupe Pays de la Loire'], ['coupe_france', 'Coupe de France'],
+    ['challenge_reserves', 'Challenge des réserves']];
+  function competition(ev, slug) {
+    var c = COMPETITIONS.find(function (x) { return x[0] === (ev.competitions || {})[slug]; });
+    return c ? c[1] : '';
+  }
+  // Équipes qui jouent ce match (liste vide = toutes : anciens matchs)
+  function equipesDuMatch(ev) {
+    var j = ev.equipes_jouent || [];
+    return etat.equipes.filter(function (q) { return !j.length || j.indexOf(q.slug) !== -1; });
+  }
   function terrain(ev, slug) { return TERRAINS[(ev.terrains || {})[slug]] || ''; }
   // « Tiffauges · 15h00 · Domicile · RDV 13h45 »
-  function affiche(ev, slug) {
-    return [adversaire(ev, slug), coupEnvoi(ev, slug), terrain(ev, slug), rdv(ev, slug) ? 'RDV ' + rdv(ev, slug) : '']
+  function affiche(ev, slug, avecContre) {
+    var contre = adversaire(ev, slug);
+    return [competition(ev, slug), contre && avecContre ? 'contre ' + contre : contre, coupEnvoi(ev, slug), terrain(ev, slug), rdv(ev, slug) ? 'RDV ' + rdv(ev, slug) : '']
       .filter(Boolean).join(' · ');
   }
   function tuJoues(ev, slug) {
@@ -299,7 +312,7 @@
     var moi = etat.session.user.id;
     var conv = etat.convocations.filter(function (x) { return x.evenement_id === ev.id; });
     var box = el('div', 'vs-compo');
-    var equipesPossibles = etat.equipes.map(function (x) { return x.slug; });
+    var equipesPossibles = equipesDuMatch(ev).map(function (x) { return x.slug; });
     if (conv.length && (ev.compo_publiee || coach)) {
       var mienne = conv.find(function (x) { return x.user_id === moi; });
       if (mienne) box.appendChild(el('p', 'vs-convoc', tuJoues(ev, mienne.equipe)));
@@ -310,7 +323,7 @@
         if (!liste.length) return;
         var col = el('div', 'vs-compo-col');
         col.appendChild(el('h4', '', nomEquipe(eq) + ' (' + liste.length + ')'));
-        if (affiche(ev, eq)) col.appendChild(el('p', 'vs-contre', (adversaire(ev, eq) ? 'contre ' : '') + affiche(ev, eq)));
+        if (affiche(ev, eq)) col.appendChild(el('p', 'vs-contre', affiche(ev, eq, true)));
         var ul = el('ul');
         liste.map(function (x) { return nomJoueur(x.user_id); }).sort(function (a, b) { return a.localeCompare(b, 'fr'); }).forEach(function (n) { ul.appendChild(el('li', '', n)); });
         col.appendChild(ul);
@@ -376,13 +389,13 @@
     c.appendChild(el('h3', 'vs-ev-titre', ev.titre));
     if (ev.lieu) c.appendChild(el('p', 'vs-lieu', '📍 ' + ev.lieu));
     if (ev.type === 'match') {
-      var affiches = etat.equipes.filter(function (q) { return affiche(ev, q.slug); });
+      var affiches = equipesDuMatch(ev);
       if (affiches.length) {
         var ula = el('ul', 'vs-affiches');
         affiches.forEach(function (q) {
           var li = el('li');
           li.appendChild(el('b', '', court(q.slug)));
-          li.appendChild(el('span', '', affiche(ev, q.slug)));
+          li.appendChild(el('span', '', affiche(ev, q.slug) || 'Joue ce week-end'));
           ula.appendChild(li);
         });
         c.appendChild(ula);
@@ -586,29 +599,42 @@
     l.appendChild(controle);
     return l;
   }
+  function liste(nom, options, valeur) {
+    var t = el('select');
+    t.name = nom;
+    options.forEach(function (o) { var opt = el('option', '', o[1]); opt.value = o[0]; t.appendChild(opt); });
+    t.value = valeur || '';
+    return t;
+  }
   function champsAdversaires(ev) {
     var box = $('vs-adv-champs');
     box.replaceChildren();
+    var jouent = new Set(equipesDuMatch(ev).map(function (q) { return q.slug; }));
     etat.equipes.forEach(function (q) {
       var ligne = el('div', 'vs-adv-ligne');
-      ligne.appendChild(el('b', 'vs-adv-eq', nomEquipe(q.slug)));
+      // Case « joue ce week-end » : décochée, l'équipe est ignorée (pas de match, pas de composition)
+      var joue = el('input');
+      joue.type = 'checkbox'; joue.name = 'joue-' + q.slug; joue.checked = jouent.has(q.slug);
+      var tete = el('label', 'vs-adv-eq');
+      tete.appendChild(joue);
+      tete.appendChild(el('b', '', nomEquipe(q.slug) + ' joue ce week-end'));
+      ligne.appendChild(tete);
+      var corps = el('div', 'vs-adv-corps');
+      corps.hidden = !joue.checked;
+      joue.onchange = function () { corps.hidden = !joue.checked; };
+      corps.appendChild(champ('Compétition', 'vs-adv-nom', liste('competition-' + q.slug, COMPETITIONS, (ev.competitions || {})[q.slug] || 'championnat')));
       var i = el('input');
       i.name = 'adv-' + q.slug; i.maxLength = 80; i.placeholder = 'ex. Tiffauges';
       i.value = (ev.adversaires || {})[q.slug] || '';
-      ligne.appendChild(champ('Adversaire', 'vs-adv-nom', i));
+      corps.appendChild(champ('Adversaire', 'vs-adv-nom', i));
       var m = el('input');
       m.type = 'time'; m.name = 'match-' + q.slug; m.value = (ev.coups_envoi || {})[q.slug] || '';
-      ligne.appendChild(champ('Heure du match', '', m));
+      corps.appendChild(champ('Heure du match', '', m));
       var r = el('input');
       r.type = 'time'; r.name = 'rdv-' + q.slug; r.value = (ev.rendez_vous || {})[q.slug] || '';
-      ligne.appendChild(champ('Rendez-vous', '', r));
-      var t = el('select');
-      t.name = 'terrain-' + q.slug;
-      [['', '—'], ['domicile', 'Domicile'], ['exterieur', 'Extérieur']].forEach(function (o) {
-        var opt = el('option', '', o[1]); opt.value = o[0]; t.appendChild(opt);
-      });
-      t.value = (ev.terrains || {})[q.slug] || '';
-      ligne.appendChild(champ('Lieu', '', t));
+      corps.appendChild(champ('Rendez-vous', '', r));
+      corps.appendChild(champ('Lieu', '', liste('terrain-' + q.slug, [['', '—'], ['domicile', 'Domicile'], ['exterieur', 'Extérieur']], (ev.terrains || {})[q.slug])));
+      ligne.appendChild(corps);
       box.appendChild(ligne);
     });
   }
@@ -622,9 +648,12 @@
     void action(f.querySelectorAll('button'), async function () {
       var debut = new Date(f.date.value + 'T' + f.heure.value);
       if (Number.isNaN(debut.getTime())) throw new Error('Date ou heure invalide.');
-      var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim(), adversaires: {}, rendez_vous: {}, coups_envoi: {}, terrains: {} };
+      var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim(), adversaires: {}, rendez_vous: {}, coups_envoi: {}, terrains: {}, competitions: {}, equipes_jouent: [] };
       if (champs.type === 'match') {
         etat.equipes.forEach(function (q) {
+          if (!f['joue-' + q.slug] || !f['joue-' + q.slug].checked) return;
+          champs.equipes_jouent.push(q.slug);
+          champs.competitions[q.slug] = f['competition-' + q.slug].value;
           var v = f['adv-' + q.slug] && f['adv-' + q.slug].value.trim();
           if (v) champs.adversaires[q.slug] = v;
           var h = f['rdv-' + q.slug] && f['rdv-' + q.slug].value;
@@ -634,6 +663,7 @@
           var t = f['terrain-' + q.slug] && f['terrain-' + q.slug].value;
           if (t) champs.terrains[q.slug] = t;
         });
+        if (!champs.equipes_jouent.length) throw new Error('Cochez au moins une équipe qui joue ce week-end.');
       }
       if (etat.edition) {
         ok(await sb.from('vest_evenements').update(Object.assign({ debut: debut.toISOString() }, champs)).eq('id', etat.edition.id));

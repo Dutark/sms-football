@@ -408,6 +408,7 @@ body.vs-plein #vs-msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env
 .vs-affiches{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
 .vs-affiches li{display:flex;gap:10px;align-items:baseline}.vs-affiches b{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;background:var(--ink);color:#fff;font:700 .75rem var(--fd)}
 .vs-contre{margin:-2px 0 4px;font-size:.8rem;color:var(--mut)}
-.vs-adv-ligne{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.vs-adv-ligne{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.vs-adv .vs-adv-eq{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;text-align:left;cursor:pointer}.vs-adv .vs-adv-eq input{flex:none;width:20px;height:20px;margin:0;padding:0;accent-color:var(--red)}
+.vs-adv-corps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px}.vs-adv-corps[hidden]{display:none}
 .vs-adv-nom{grid-column:1/-1}
-.vs-adv-eq{grid-column:1/-1;font-size:.95rem}

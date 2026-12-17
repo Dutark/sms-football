@@ -6,6 +6,7 @@ Les joueurs appartiennent au **groupe Séniors**, pas à une équipe. Un joueur 
 
 - **Planning :** séances, matchs et activités, avec une option de répétition chaque semaine.
 - **Photos :** chaque joueur (et chaque coach) peut mettre sa photo dans l'onglet Effectif ; un coach peut mettre ou enlever celle de n'importe qui. Les photos sont privées : stockées dans le bucket non public « vestiaire », elles ne sont visibles que par les membres du groupe (liens temporaires d'une heure).
+- **Matchs :** le coach coche les équipes qui jouent (A, B, C) et, pour chacune, la compétition (championnat, amical, Coupe de Vendée, Challenge de Vendée, Coupe Pays de la Loire, Coupe de France, Challenge des réserves), l'adversaire, l'heure du match, le rendez-vous et domicile / extérieur. Une équipe qui ne joue pas n'apparaît pas et ne peut pas être composée.
 - **Présences :** chaque joueur, et chaque coach, répond présent ou absent, avec un commentaire facultatif. Les coachs apparaissent avec leur nom, comme les joueurs, et peuvent être placés dans une équipe. Pour un match, les boutons deviennent « disponible » ou « indisponible ». Tout le monde voit les réponses.
 - **Composition des équipes :** pour un match, par exemple un événement « Matchs du week-end » avec les trois rencontres dans les infos, le coach clique sur **Faire les équipes**. Il place chaque joueur en A, B ou C d'un clic, les disponibles en premier.
   - Les joueurs ne voient la composition qu'après **Publier les équipes**. Chacun voit alors « Tu joues en Séniors B » et les listes des trois équipes.

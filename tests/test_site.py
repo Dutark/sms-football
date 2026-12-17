@@ -18,7 +18,7 @@ def dist():
 
 def test_toutes_les_pages_existent(dist):
     data = load_data()
-    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "appli", "404"}
+    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "appli", "vestiaire", "404"}
     attendues |= {f'equipe-{t["slug"]}' for t in data["equipes"]}
     assert attendues <= {p.stem for p in dist.glob("*.html")}
 
@@ -179,3 +179,26 @@ def test_agenda_affiches(dist):
     for regle in ("affiches: ajout admin", "affiches: modification admin", "affiches: suppression admin", "affiches: depot admin"):
         bloc = sql.split(f'"{regle}"')[-1].split(";")[0]
         assert "public.est_admin()" in bloc, regle
+
+
+def test_vestiaire(dist):
+    """Vestiaire : page réservée (rien de public côté base), coachs déclarés en SQL, lien depuis les pages équipe."""
+    club = load_data()["club"]
+    html = (dist / "vestiaire.html").read_text(encoding="utf-8")
+    assert "assets/vestiaire.js" in html and 'id="vest-app"' in html
+    for e in club["vestiaire"]:
+        assert f'href="vestiaire.html#{e}"' in (dist / f"equipe-{e}.html").read_text(encoding="utf-8")
+    sql = (ROOT / "supabase" / "vestiaire.sql").read_text(encoding="utf-8")
+    tables = ("vest_equipes", "vest_coachs", "vest_joueurs", "vest_evenements", "vest_reponses", "vest_messages")
+    for t in tables:
+        assert re.search(rf"alter table public\.{t}\s+enable row level security", sql), t
+    # Aucun droit pour les visiteurs non connectés
+    assert not re.search(r"grant [^;]*to anon", sql)
+    # Les coachs ne s'ajoutent qu'en SQL : aucune écriture accordée sur vest_coachs
+    assert "grant select on public.vest_equipes, public.vest_coachs to authenticated;" in sql
+    assert "vest_coachs: ajout" not in sql
+    # Réponses fermées au début de l'événement, auteur des messages fixé par le serveur
+    assert "e.debut > now()" in sql and "new.auteur := auth.uid()" in sql
+    slugs = set(collect_membres(load_data()))
+    coachs = re.findall(r"'([a-z0-9-]+)'", re.search(r"cross join \(values (.*?)\) m \(membre\)", sql).group(1))
+    assert coachs and set(coachs) <= slugs, coachs

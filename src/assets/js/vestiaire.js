@@ -1,0 +1,453 @@
+// Vestiaire (page vestiaire.html) : planning, réponses présent / absent, fil d'actualité et effectif.
+// Les droits (coachs, joueurs validés, réponses fermées au début de l'événement) sont appliqués
+// par la base Supabase (supabase/vestiaire.sql) ; ce script n'affiche que ce qu'elle autorise.
+(function () {
+  'use strict';
+  var TZ = 'Europe/Paris';
+  function meta(n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : ''; }
+  var sb = window.supabase.createClient(meta('sb-url'), meta('sb-key'));
+  var $ = function (id) { return document.getElementById(id); };
+  var root = $('vest-app');
+  var MEMBRES = JSON.parse(root.dataset.membres || '{}');
+  var TYPES = { seance: 'Séance', match: 'Match', activite: 'Activité' };
+  var REPONSES = [['present', 'Présent'], ['incertain', 'Incertain'], ['absent', 'Absent']];
+  var etat = {
+    session: null, membre: null, equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
+    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], messages: []
+  };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function show(id, on) { $(id).hidden = !on; }
+  function ok(r) { if (r.error) throw r.error; return r.data; }
+  function fmt(d, opts) { return new Intl.DateTimeFormat('fr-FR', Object.assign({ timeZone: TZ }, opts)).format(new Date(d)); }
+  function quand(d) { return fmt(d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + fmt(d, { hour: '2-digit', minute: '2-digit' }); }
+  function nomMembre(slug) { return (MEMBRES[slug] && MEMBRES[slug].nom) || 'Coach'; }
+  function msg(text, type) {
+    var m = $('vs-msg');
+    m.textContent = text || ''; m.className = 'msg ' + (type || ''); m.hidden = !text;
+  }
+  function traduire(e) {
+    var m = (e && e.message) || String(e);
+    if (/Invalid login credentials/i.test(m)) return 'E-mail ou mot de passe incorrect.';
+    if (/Email not confirmed/i.test(m)) return 'Confirmez d\'abord votre e-mail grâce au lien reçu.';
+    if (/already registered/i.test(m)) return 'Un compte existe déjà avec cet e-mail : connectez-vous.';
+    if (/Password should be/i.test(m)) return 'Le mot de passe doit contenir au moins 8 caractères.';
+    if (e && e.code === '23505') return 'Vous avez déjà fait une demande pour cette équipe.';
+    if (e && e.code === '23514') return 'Texte invalide (vérifiez la longueur, sans < > & ").';
+    if (e && e.code === '42501') return 'Action non autorisée (ou trop tard : l\'événement a commencé).';
+    if (e && (e.code === '42P01' || e.code === 'PGRST205' || e.code === 'PGRST202')) return 'Le vestiaire ouvre très bientôt : revenez dans quelques jours !';
+    return 'Erreur : ' + m;
+  }
+  async function action(boutons, fn) {
+    boutons = [].concat(boutons);
+    boutons.forEach(function (b) { b.disabled = true; });
+    try { msg(''); await fn(); } catch (e) { msg(traduire(e), 'err'); }
+    boutons.forEach(function (b) { b.disabled = false; });
+  }
+  function bouton(texte, cls, fn) {
+    var b = el('button', cls, texte);
+    b.type = 'button';
+    b.onclick = function () { void action(b, fn); };
+    return b;
+  }
+  function estCoach(e) { return etat.coachs.some(function (c) { return c.equipe === e && c.membre === etat.membre; }); }
+  function monStatut(e) { return etat.mesDemandes[e] || null; }
+  function membreDe(e) { return estCoach(e) || monStatut(e) === 'valide'; }
+
+  // --- Chargement ---
+  async function rendre() {
+    etat.session = ok(await sb.auth.getSession()).session;
+    show('vs-auth', !etat.session);
+    show('vs-app', !!etat.session);
+    if (!etat.session) return;
+    var uid = etat.session.user.id;
+    var res = await Promise.all([
+      sb.from('vest_equipes').select('slug,nom').order('slug'),
+      sb.from('vest_coachs').select('equipe,membre'),
+      sb.from('comptes').select('membre,statut').eq('user_id', uid).maybeSingle(),
+      sb.from('vest_joueurs').select('equipe,statut,nom').eq('user_id', uid)
+    ]);
+    etat.equipes = ok(res[0]) || [];
+    etat.coachs = ok(res[1]) || [];
+    var compte = ok(res[2]);
+    etat.membre = compte && compte.statut === 'valide' ? compte.membre : null;
+    etat.mesDemandes = {};
+    etat.monNom = '';
+    (ok(res[3]) || []).forEach(function (j) { etat.mesDemandes[j.equipe] = j.statut; etat.monNom = j.nom; });
+    $('vs-qui').textContent = 'Connecté : ' + (etat.membre ? nomMembre(etat.membre) : etat.monNom || etat.session.user.email);
+    var voulue = location.hash.slice(1);
+    var slugs = etat.equipes.map(function (e) { return e.slug; });
+    if (slugs.indexOf(voulue) === -1) voulue = etat.courante;
+    if (slugs.indexOf(voulue) === -1) voulue = slugs.filter(membreDe)[0] || slugs[0];
+    etat.courante = voulue;
+    rendreEquipes();
+    await rendreEquipe();
+  }
+
+  function rendreEquipes() {
+    var nav = $('vs-equipes');
+    nav.replaceChildren();
+    etat.equipes.forEach(function (e) {
+      var a = el('a', e.slug === etat.courante ? 'on' : '');
+      a.href = '#' + e.slug;
+      a.appendChild(el('b', '', e.nom));
+      var s = monStatut(e.slug);
+      a.appendChild(el('span', '', estCoach(e.slug) ? 'Coach' : s === 'valide' ? 'Mon équipe' : s === 'en_attente' ? 'Demande envoyée' : 'Rejoindre'));
+      nav.appendChild(a);
+    });
+  }
+
+  async function rendreEquipe() {
+    var e = etat.courante;
+    if (!e) return;
+    var coach = estCoach(e), statut = monStatut(e), dedans = coach || statut === 'valide';
+    show('vs-rejoindre', !dedans && !statut);
+    show('vs-attente', !dedans && statut === 'en_attente');
+    show('vs-equipe', dedans);
+    if (!dedans) return;
+    show('b-vs-nouveau', coach);
+    show('f-vs-message', coach);
+    show('b-vs-quitter', !coach && statut === 'valide');
+    if (!coach) fermerFormulaire();
+    await charger();
+  }
+
+  async function charger() {
+    var e = etat.courante;
+    var maintenant = new Date();
+    var depuis = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+    var qEv = sb.from('vest_evenements').select('*').eq('equipe', e);
+    qEv = etat.passes
+      ? qEv.lt('debut', depuis.toISOString()).order('debut', { ascending: false }).limit(30)
+      : qEv.gte('debut', depuis.toISOString()).order('debut').limit(60);
+    var res = await Promise.all([
+      qEv,
+      sb.from('vest_joueurs').select('user_id,nom,statut,created_at').eq('equipe', e).order('nom'),
+      sb.from('vest_messages').select('*').eq('equipe', e).order('created_at', { ascending: false }).limit(50)
+    ]);
+    etat.evenements = ok(res[0]) || [];
+    etat.joueurs = ok(res[1]) || [];
+    etat.messages = ok(res[2]) || [];
+    var ids = etat.evenements.map(function (x) { return x.id; });
+    etat.reponses = ids.length ? ok(await sb.from('vest_reponses').select('*').in('evenement_id', ids)) || [] : [];
+    rendrePlanning();
+    rendreFil();
+    rendreEffectif();
+  }
+
+  // --- Planning ---
+  function nomJoueur(uid) {
+    var j = etat.joueurs.find(function (x) { return x.user_id === uid; });
+    return j ? j.nom : 'Joueur';
+  }
+  function carteEvenement(ev) {
+    var coach = estCoach(etat.courante);
+    var moi = etat.session.user.id;
+    var ouvert = new Date(ev.debut) > new Date();
+    var c = el('article', 'card vs-ev vs-' + ev.type + (ouvert ? '' : ' passe'));
+    var top = el('div', 'vs-ev-top');
+    top.appendChild(el('span', 'vs-type', TYPES[ev.type] || ev.type));
+    top.appendChild(el('b', '', quand(ev.debut)));
+    c.appendChild(top);
+    c.appendChild(el('h3', 'vs-ev-titre', ev.titre));
+    if (ev.lieu) c.appendChild(el('p', 'vs-lieu', '📍 ' + ev.lieu));
+    if (ev.details) c.appendChild(el('p', 'vs-details', ev.details));
+
+    var reps = etat.reponses.filter(function (r) { return r.evenement_id === ev.id; });
+    var valides = etat.joueurs.filter(function (j) { return j.statut === 'valide'; });
+    var compte = el('div', 'vs-compte');
+    REPONSES.forEach(function (r) {
+      var n = reps.filter(function (x) { return x.reponse === r[0]; }).length;
+      compte.appendChild(el('span', 'vs-n ' + r[0], n + ' ' + r[1].toLowerCase() + (n > 1 ? 's' : '')));
+    });
+    var sans = valides.filter(function (j) { return !reps.some(function (x) { return x.user_id === j.user_id; }); });
+    compte.appendChild(el('span', 'vs-n sans', sans.length + ' sans réponse'));
+    c.appendChild(compte);
+
+    // Ma réponse (joueurs validés, avant le début)
+    var joueur = valides.some(function (j) { return j.user_id === moi; });
+    var mienne = reps.find(function (x) { return x.user_id === moi; });
+    if (joueur && ouvert) {
+      var choix = el('div', 'vs-choix');
+      REPONSES.forEach(function (r) {
+        var b = bouton(r[1], 'vs-rep ' + r[0] + (mienne && mienne.reponse === r[0] ? ' on' : ''), async function () {
+          // Pas d'upsert : la base n'autorise la modification que de la réponse et du commentaire
+          if (mienne) ok(await sb.from('vest_reponses').update({ reponse: r[0] }).eq('evenement_id', ev.id).eq('user_id', moi));
+          else ok(await sb.from('vest_reponses').insert({ evenement_id: ev.id, user_id: moi, reponse: r[0] }));
+          await charger();
+        });
+        choix.appendChild(b);
+      });
+      c.appendChild(choix);
+      if (mienne) {
+        var f = el('form', 'vs-com');
+        var i = el('input');
+        i.name = 'commentaire'; i.maxLength = 140; i.placeholder = 'Un commentaire ? (retard, blessure…)'; i.value = mienne.commentaire || '';
+        var ok2 = el('button', 'mini ghost', 'OK'); ok2.type = 'submit';
+        f.appendChild(i); f.appendChild(ok2);
+        f.onsubmit = function (x) {
+          x.preventDefault();
+          void action(ok2, async function () {
+            ok(await sb.from('vest_reponses').update({ commentaire: i.value.trim() }).eq('evenement_id', ev.id).eq('user_id', moi));
+            await charger();
+            msg('Commentaire enregistré.', 'ok');
+          });
+        };
+        c.appendChild(f);
+      }
+    } else if (joueur && mienne) {
+      c.appendChild(el('p', 'muted small', 'Ma réponse : ' + REPONSES.find(function (r) { return r[0] === mienne.reponse; })[1]));
+    }
+
+    // Détail des réponses
+    if (reps.length || sans.length) {
+      var d = el('details', 'vs-qui');
+      d.appendChild(el('summary', '', 'Voir qui vient'));
+      REPONSES.forEach(function (r) {
+        var liste = reps.filter(function (x) { return x.reponse === r[0]; });
+        if (!liste.length) return;
+        d.appendChild(el('h4', r[0], r[1] + 's (' + liste.length + ')'));
+        var ul = el('ul');
+        liste.forEach(function (x) { ul.appendChild(el('li', '', nomJoueur(x.user_id) + (x.commentaire ? ' — ' + x.commentaire : ''))); });
+        d.appendChild(ul);
+      });
+      if (sans.length) {
+        d.appendChild(el('h4', 'sans', 'Sans réponse (' + sans.length + ')'));
+        var ul2 = el('ul');
+        sans.forEach(function (j) { ul2.appendChild(el('li', '', j.nom)); });
+        d.appendChild(ul2);
+      }
+      c.appendChild(d);
+    }
+
+    if (coach) {
+      var outils = el('div', 'vs-ev-outils');
+      var m = el('button', 'lnk', 'Modifier'); m.type = 'button';
+      m.onclick = function () { ouvrirFormulaire(ev); };
+      outils.appendChild(m);
+      outils.appendChild(bouton('Supprimer', 'lnk', async function () {
+        if (!window.confirm('Supprimer « ' + ev.titre + ' » du ' + quand(ev.debut) + ' ? Les réponses seront effacées.')) return;
+        ok(await sb.from('vest_evenements').delete().eq('id', ev.id));
+        await charger();
+      }));
+      c.appendChild(outils);
+    }
+    return c;
+  }
+  function rendrePlanning() {
+    var box = $('vs-planning');
+    box.replaceChildren();
+    $('b-vs-passes').textContent = etat.passes ? 'Revenir aux événements à venir' : 'Voir les événements passés';
+    if (!etat.evenements.length) {
+      box.appendChild(el('p', 'empty', etat.passes ? 'Aucun événement passé.' : estCoach(etat.courante)
+        ? 'Aucun événement prévu. Ajoutez la prochaine séance avec « + Nouvel événement ».'
+        : 'Aucun événement prévu pour l\'instant.'));
+      return;
+    }
+    etat.evenements.forEach(function (ev) { box.appendChild(carteEvenement(ev)); });
+  }
+
+  // --- Formulaire d'événement (coachs) ---
+  function deuxChiffres(n) { return (n < 10 ? '0' : '') + n; }
+  function ouvrirFormulaire(ev) {
+    var f = $('f-vs-evenement');
+    etat.edition = ev || null;
+    f.reset();
+    $('vs-form-titre').textContent = ev ? 'Modifier l\'événement' : 'Nouvel événement';
+    show('vs-repeter', !ev);
+    if (ev) {
+      var d = new Date(ev.debut);
+      f.type.value = ev.type; f.titre.value = ev.titre; f.lieu.value = ev.lieu; f.details.value = ev.details;
+      f.date.value = d.getFullYear() + '-' + deuxChiffres(d.getMonth() + 1) + '-' + deuxChiffres(d.getDate());
+      f.heure.value = deuxChiffres(d.getHours()) + ':' + deuxChiffres(d.getMinutes());
+    }
+    show('f-vs-evenement', true);
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    f.titre.focus({ preventScroll: true });
+  }
+  function fermerFormulaire() { etat.edition = null; show('f-vs-evenement', false); }
+  $('b-vs-nouveau').onclick = function () { ouvrirFormulaire(null); };
+  $('b-vs-form-annuler').onclick = fermerFormulaire;
+  $('f-vs-evenement').onsubmit = function (x) {
+    x.preventDefault();
+    var f = x.target;
+    void action(f.querySelectorAll('button'), async function () {
+      var debut = new Date(f.date.value + 'T' + f.heure.value);
+      if (isNaN(debut)) throw new Error('Date ou heure invalide.');
+      var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim() };
+      if (etat.edition) {
+        ok(await sb.from('vest_evenements').update(Object.assign({ debut: debut.toISOString() }, champs)).eq('id', etat.edition.id));
+      } else {
+        var lignes = [];
+        for (var k = 0; k < Number(f.repeter.value); k++) {
+          var d = new Date(debut); d.setDate(d.getDate() + 7 * k);
+          lignes.push(Object.assign({ equipe: etat.courante, debut: d.toISOString() }, champs));
+        }
+        ok(await sb.from('vest_evenements').insert(lignes));
+      }
+      var n = etat.edition ? 0 : Number(f.repeter.value);
+      fermerFormulaire();
+      etat.passes = false;
+      await charger();
+      msg(n > 1 ? n + ' événements ajoutés au planning.' : 'Planning mis à jour.', 'ok');
+    });
+  };
+  $('b-vs-passes').onclick = function () { etat.passes = !etat.passes; void action([], charger); };
+
+  // --- Fil d'actualité ---
+  function rendreFil() {
+    var box = $('vs-fil');
+    box.replaceChildren();
+    var coach = estCoach(etat.courante);
+    if (!etat.messages.length) { box.appendChild(el('p', 'empty', 'Aucun message pour l\'instant.')); return; }
+    etat.messages.forEach(function (m) {
+      var a = el('article', 'card vs-msg');
+      var h = el('div', 'vs-msg-top');
+      h.appendChild(el('b', '', nomMembre(m.auteur_membre)));
+      h.appendChild(el('span', 'muted small', fmt(m.created_at, { weekday: 'short', day: 'numeric', month: 'short' }) + ' à ' + fmt(m.created_at, { hour: '2-digit', minute: '2-digit' })));
+      a.appendChild(h);
+      a.appendChild(el('p', 'vs-texte', m.texte));
+      if (coach) {
+        a.appendChild(bouton('Supprimer', 'lnk vs-suppr', async function () {
+          if (!window.confirm('Supprimer ce message ?')) return;
+          ok(await sb.from('vest_messages').delete().eq('id', m.id));
+          await charger();
+        }));
+      }
+      box.appendChild(a);
+    });
+  }
+  $('f-vs-message').onsubmit = function (x) {
+    x.preventDefault();
+    var f = x.target;
+    void action(f.querySelectorAll('button'), async function () {
+      ok(await sb.from('vest_messages').insert({ equipe: etat.courante, texte: f.texte.value.trim() }));
+      f.reset();
+      await charger();
+      msg('Message publié.', 'ok');
+    });
+  };
+
+  // --- Effectif ---
+  function ligneMembre(nom, extra) {
+    var li = el('li');
+    li.appendChild(el('span', 'vs-av', (nom || '?').split(/\s+/).map(function (p) { return p.charAt(0); }).join('').slice(0, 2).toUpperCase()));
+    li.appendChild(el('span', 'vs-nom', nom));
+    (extra || []).forEach(function (x) { li.appendChild(x); });
+    return li;
+  }
+  function rendreEffectif() {
+    var e = etat.courante, coach = estCoach(e);
+    var attente = etat.joueurs.filter(function (j) { return j.statut === 'en_attente'; });
+    var valides = etat.joueurs.filter(function (j) { return j.statut === 'valide'; });
+    show('vs-demandes', coach && attente.length > 0);
+    $('vs-badge').textContent = attente.length;
+    show('vs-badge', coach && attente.length > 0);
+    var ld = $('vs-demandes-liste'); ld.replaceChildren();
+    attente.forEach(function (j) {
+      ld.appendChild(ligneMembre(j.nom, [
+        bouton('Valider', 'mini', async function () {
+          ok(await sb.from('vest_joueurs').update({ statut: 'valide' }).eq('equipe', e).eq('user_id', j.user_id));
+          await charger();
+        }),
+        bouton('Refuser', 'mini ghost', async function () {
+          ok(await sb.from('vest_joueurs').delete().eq('equipe', e).eq('user_id', j.user_id));
+          await charger();
+        })
+      ]));
+    });
+    var lc = $('vs-coachs'); lc.replaceChildren();
+    etat.coachs.filter(function (c) { return c.equipe === e; }).forEach(function (c) { lc.appendChild(ligneMembre(nomMembre(c.membre))); });
+    var lj = $('vs-joueurs'); lj.replaceChildren();
+    if (!valides.length) lj.appendChild(el('li', 'muted', coach ? 'Aucun joueur : partagez le lien de cette page à l\'équipe, chacun fait sa demande.' : 'Aucun joueur pour l\'instant.'));
+    valides.forEach(function (j) {
+      lj.appendChild(ligneMembre(j.nom, coach ? [bouton('Retirer', 'lnk', async function () {
+        if (!window.confirm('Retirer ' + j.nom + ' de l\'équipe ?')) return;
+        ok(await sb.from('vest_joueurs').delete().eq('equipe', e).eq('user_id', j.user_id));
+        await charger();
+      })] : []));
+    });
+  }
+
+  // --- Rejoindre / quitter ---
+  $('f-vs-rejoindre').onsubmit = function (x) {
+    x.preventDefault();
+    var f = x.target;
+    void action(f.querySelectorAll('button'), async function () {
+      ok(await sb.from('vest_joueurs').insert({ equipe: etat.courante, user_id: etat.session.user.id, nom: f.nom.value.trim() }));
+      f.reset();
+      await rendre();
+      msg('Demande envoyée au coach.', 'ok');
+    });
+  };
+  $('b-vs-annuler').onclick = function () {
+    void action($('b-vs-annuler'), async function () {
+      ok(await sb.from('vest_joueurs').delete().eq('equipe', etat.courante).eq('user_id', etat.session.user.id));
+      await rendre();
+    });
+  };
+  $('b-vs-quitter').onclick = function () {
+    if (!window.confirm('Quitter cette équipe ? Il faudra refaire une demande pour revenir.')) return;
+    void action($('b-vs-quitter'), async function () {
+      ok(await sb.from('vest_joueurs').delete().eq('equipe', etat.courante).eq('user_id', etat.session.user.id));
+      await rendre();
+    });
+  };
+
+  // --- Onglets ---
+  var VUES = ['planning', 'fil', 'effectif'];
+  document.querySelectorAll('.vs-tabs button').forEach(function (b) {
+    b.onclick = function () {
+      etat.vue = b.dataset.vue;
+      document.querySelectorAll('.vs-tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      VUES.forEach(function (v) { show('v-' + v, v === etat.vue); });
+    };
+  });
+  window.addEventListener('hashchange', function () {
+    if (!etat.session) return;
+    etat.passes = false;
+    fermerFormulaire();
+    void rendre().catch(function (e) { msg(traduire(e), 'err'); });
+  });
+
+  // --- Connexion ---
+  document.querySelectorAll('#vs-auth .tabs button').forEach(function (b) {
+    b.onclick = function () {
+      etat.mode = b.dataset.mode;
+      document.querySelectorAll('#vs-auth .tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $('b-vs-auth').textContent = etat.mode === 'login' ? 'Se connecter' : 'Créer mon compte';
+      $('f-vs-auth').password.autocomplete = etat.mode === 'login' ? 'current-password' : 'new-password';
+    };
+  });
+  $('f-vs-auth').onsubmit = function (x) {
+    x.preventDefault();
+    var f = x.target;
+    void action(f.querySelectorAll('button'), async function () {
+      var id = { email: f.email.value.trim(), password: f.password.value };
+      if (etat.mode === 'login') {
+        ok(await sb.auth.signInWithPassword(id));
+      } else {
+        var r = ok(await sb.auth.signUp(Object.assign(id, { options: { emailRedirectTo: location.origin + location.pathname } })));
+        if (!r.session) { msg('Compte créé ! Cliquez sur le lien reçu par e-mail pour l\'activer, puis revenez ici.', 'ok'); return; }
+      }
+      await rendre();
+    });
+  };
+  $('b-vs-logout').onclick = function () { void sb.auth.signOut().then(rendre); };
+
+  // Retour sur la page après un moment : réponses et messages à jour
+  var vu = Date.now();
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && etat.session && Date.now() - vu > 60000) {
+      vu = Date.now();
+      if (!$('vs-equipe').hidden) void charger().catch(function () { /* hors ligne : on garde l'affichage */ });
+    }
+  });
+
+  void rendre().catch(function (e) { msg(traduire(e), 'err'); });
+})();

@@ -294,15 +294,17 @@
     return etat.equipes.filter(function (q) { return !j.length || j.indexOf(q.slug) !== -1; });
   }
   function terrain(ev, slug) { return TERRAINS[(ev.terrains || {})[slug]] || ''; }
+  // Nom du stade où joue l'équipe, ou ''
+  function stade(ev, slug) { return ((ev.stades || {})[slug] || '').trim(); }
   // « Tiffauges · 15h00 · Domicile · RDV 13h45 »
   function affiche(ev, slug, avecContre) {
     var contre = adversaire(ev, slug);
-    return [competition(ev, slug), contre && avecContre ? 'contre ' + contre : contre, coupEnvoi(ev, slug), terrain(ev, slug), rdv(ev, slug) ? 'RDV ' + rdv(ev, slug) : '']
+    return [competition(ev, slug), contre && avecContre ? 'contre ' + contre : contre, coupEnvoi(ev, slug), terrain(ev, slug), stade(ev, slug), rdv(ev, slug) ? 'RDV ' + rdv(ev, slug) : '']
       .filter(Boolean).join(' · ');
   }
   function tuJoues(ev, slug) {
     var contre = adversaire(ev, slug);
-    return ['Tu joues en ' + nomEquipe(slug) + (contre ? ' contre ' + contre : ''), coupEnvoi(ev, slug), terrain(ev, slug),
+    return ['Tu joues en ' + nomEquipe(slug) + (contre ? ' contre ' + contre : ''), coupEnvoi(ev, slug), terrain(ev, slug), stade(ev, slug),
       rdv(ev, slug) ? 'RDV ' + rdv(ev, slug) : ''].filter(Boolean).join(' · ');
   }
   function court(slug) { return nomEquipe(slug).replace(/^Séniors\s+/i, ''); }
@@ -588,7 +590,7 @@
       f.date.value = d.getFullYear() + '-' + deuxChiffres(d.getMonth() + 1) + '-' + deuxChiffres(d.getDate());
       f.heure.value = deuxChiffres(d.getHours()) + ':' + deuxChiffres(d.getMinutes());
     }
-    show('vs-adversaires', f.type.value === 'match');
+    typeChoisi();
     show('f-vs-evenement', true);
     f.scrollIntoView({ behavior: 'smooth', block: 'start' });
     f.titre.focus({ preventScroll: true });
@@ -634,11 +636,21 @@
       r.type = 'time'; r.name = 'rdv-' + q.slug; r.value = (ev.rendez_vous || {})[q.slug] || '';
       corps.appendChild(champ('Rendez-vous', '', r));
       corps.appendChild(champ('Lieu', '', liste('terrain-' + q.slug, [['', '—'], ['domicile', 'Domicile'], ['exterieur', 'Extérieur']], (ev.terrains || {})[q.slug])));
+      var s = el('input');
+      s.name = 'stade-' + q.slug; s.maxLength = 120; s.placeholder = 'ex. Stade de Tiffauges';
+      s.value = (ev.stades || {})[q.slug] || '';
+      corps.appendChild(champ('Stade', 'vs-adv-nom', s));
       ligne.appendChild(corps);
       box.appendChild(ligne);
     });
   }
-  $('f-vs-evenement').type.onchange = function () { show('vs-adversaires', this.value === 'match'); };
+  // Match : le lieu est donné équipe par équipe (stade de chacune), pas pour tout l'événement
+  function typeChoisi() {
+    var match = $('f-vs-evenement').type.value === 'match';
+    show('vs-adversaires', match);
+    show('vs-lieu-general', !match);
+  }
+  $('f-vs-evenement').type.onchange = typeChoisi;
   function fermerFormulaire() { etat.edition = null; show('f-vs-evenement', false); }
   $('b-vs-nouveau').onclick = function () { ouvrirFormulaire(null); };
   $('b-vs-form-annuler').onclick = fermerFormulaire;
@@ -648,8 +660,9 @@
     void action(f.querySelectorAll('button'), async function () {
       var debut = new Date(f.date.value + 'T' + f.heure.value);
       if (Number.isNaN(debut.getTime())) throw new Error('Date ou heure invalide.');
-      var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim(), adversaires: {}, rendez_vous: {}, coups_envoi: {}, terrains: {}, competitions: {}, equipes_jouent: [] };
+      var champs = { type: f.type.value, titre: f.titre.value.trim(), lieu: f.lieu.value.trim(), details: f.details.value.trim(), adversaires: {}, rendez_vous: {}, coups_envoi: {}, terrains: {}, stades: {}, competitions: {}, equipes_jouent: [] };
       if (champs.type === 'match') {
+        champs.lieu = '';
         etat.equipes.forEach(function (q) {
           if (!f['joue-' + q.slug] || !f['joue-' + q.slug].checked) return;
           champs.equipes_jouent.push(q.slug);
@@ -662,6 +675,8 @@
           if (m) champs.coups_envoi[q.slug] = m.slice(0, 5);
           var t = f['terrain-' + q.slug] && f['terrain-' + q.slug].value;
           if (t) champs.terrains[q.slug] = t;
+          var st = f['stade-' + q.slug] && f['stade-' + q.slug].value.trim();
+          if (st) champs.stades[q.slug] = st;
         });
         if (!champs.equipes_jouent.length) throw new Error('Cochez au moins une équipe qui joue ce week-end.');
       }

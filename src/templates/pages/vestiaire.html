@@ -32,8 +32,8 @@
 <label>Type<select name="type"><option value="seance">Séance</option><option value="match">Match</option><option value="activite">Activité</option></select></label>
 <label>Titre<input name="titre" required minlength="2" maxlength="80" placeholder="Entraînement, match contre…, repas d'équipe…"></label>
 <div class="vs-2"><label>Date<input type="date" name="date" required></label><label>Heure<input type="time" name="heure" required value="19:30"></label></div>
-<label>Lieu<input name="lieu" maxlength="120" placeholder="Stade de L'Herbergement"></label>
-<fieldset class="vs-adv" id="vs-adversaires" hidden><legend>Équipes</legend><p class="muted small">Cochez les équipes qui jouent, puis leur compétition, adversaire, heure du match, rendez-vous et lieu, indiqués dans la notification envoyée à chaque joueur quand les équipes sont publiées.</p><div id="vs-adv-champs"></div></fieldset>
+<label id="vs-lieu-general">Lieu<input name="lieu" maxlength="120" placeholder="Stade de L'Herbergement"></label>
+<fieldset class="vs-adv" id="vs-adversaires" hidden><legend>Équipes</legend><p class="muted small">Cochez les équipes qui jouent, puis leur compétition, adversaire, heure du match, rendez-vous, domicile / extérieur et stade, indiqués dans la notification envoyée à chaque joueur quand les équipes sont publiées.</p><div id="vs-adv-champs"></div></fieldset>
 <label>Infos<textarea name="details" maxlength="1000" rows="3" placeholder="Rendez-vous, tenue, covoiturage…"></textarea></label>
 <label id="vs-repeter">Répéter<select name="repeter"><option value="1">Une seule fois</option><option value="4">Chaque semaine, 4 semaines</option><option value="8">Chaque semaine, 8 semaines</option><option value="12">Chaque semaine, 12 semaines</option></select></label>
 <div class="row"><button class="btn" type="submit">Enregistrer</button><button type="button" class="lnk" id="b-vs-form-annuler">Annuler</button></div></form>

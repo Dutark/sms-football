@@ -115,6 +115,15 @@ alter table public.vest_evenements add column if not exists terrains jsonb not n
 alter table public.vest_evenements drop constraint if exists vest_evenements_terrains_check;
 alter table public.vest_evenements add constraint vest_evenements_terrains_check
   check (public.vest_terrains_ok(terrains) and char_length(terrains::text) <= 400);
+-- Stade de chaque équipe pour un match : {"seniors-a": "Stade de Tiffauges"}
+create or replace function public.vest_textes_ok(j jsonb) returns boolean language sql immutable
+  as $$ select jsonb_typeof(j) = 'object'
+               and not exists (select 1 from jsonb_each(j) x
+                               where jsonb_typeof(x.value) <> 'string' or char_length(x.value #>> '{}') > 120) $$;
+alter table public.vest_evenements add column if not exists stades jsonb not null default '{}'::jsonb;
+alter table public.vest_evenements drop constraint if exists vest_evenements_stades_check;
+alter table public.vest_evenements add constraint vest_evenements_stades_check
+  check (public.vest_textes_ok(stades) and char_length(stades::text) <= 1000);
 -- Équipes qui jouent ce week-end (vide = toutes, pour les anciens matchs) et compétition de chacune
 alter table public.vest_evenements add column if not exists equipes_jouent text[] not null default '{}';
 alter table public.vest_evenements drop constraint if exists vest_evenements_equipes_jouent_check;
@@ -508,6 +517,7 @@ create or replace function public.vest_compo_notifier() returns trigger
               coalesce(public.vest_competition_nom(new.competitions ->> r.slug) || ' · ', '') || new.titre || ' · ' || jour
                 || coalesce(' · Match à ' || replace(new.coups_envoi ->> r.slug, ':', 'h'), '')
                 || coalesce(' · Rendez-vous à ' || replace(new.rendez_vous ->> r.slug, ':', 'h'), '')
+                || coalesce(' · ' || nullif(btrim(new.stades ->> r.slug), ''), '')
                 || ' · Retrouve ton équipe dans le vestiaire.', 'joueur:' || r.user_id);
     end loop;
     for r in select j.user_id from public.vest_joueurs j

@@ -21,7 +21,7 @@ self.addEventListener('fetch', function (e) {
     if (rep.ok) { var copie = rep.clone(); void caches.open(CACHE).then(function (c) { return c.put(req, copie); }); }
     return rep;
   }).catch(function () {
-    return caches.match(req).then(function (r) { return r || caches.match('pronostics.html'); });
+    return caches.match(req, { ignoreSearch: true }).then(function (r) { return r || caches.match('pronostics.html'); });
   }));
 });
 

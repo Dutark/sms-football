@@ -1,5 +1,6 @@
 """Vérifie que le site généré est complet et sans lien interne cassé."""
 import base64
+import hashlib
 import re
 from pathlib import Path
 
@@ -27,7 +28,7 @@ def test_toutes_les_pages_existent(dist):
 def test_liens_internes_valides(dist):
     for page in dist.glob("*.html"):
         html = page.read_text(encoding="utf-8")
-        for cible in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', html):
+        for cible in re.findall(r'(?:href|src)="([^"#:?]+)(?:[?#][^"]*)?"', html):
             assert (dist / cible).exists(), f"{page.name} : lien cassé vers {cible}"
 
 
@@ -253,3 +254,12 @@ def test_mode_sombre(dist):
         assert 'class="theme-btn"' in html, page
     css = (dist / "assets" / "style.css").read_text(encoding="utf-8")
     assert ":root[data-theme=dark]{" in css and "--surf:" in css
+
+
+def test_css_js_versionnes(dist):
+    """Les liens CSS/JS portent l'empreinte de leur contenu : jamais d'ancienne version gardée en cache."""
+    html = (dist / "index.html").read_text(encoding="utf-8")
+    for nom in ["assets/style.css", "assets/site.js"]:
+        v = re.search(re.escape(nom) + r'\?v=([0-9a-f]{10})"', html)
+        assert v, nom
+        assert hashlib.sha256((dist / nom).read_bytes()).hexdigest().startswith(v.group(1))

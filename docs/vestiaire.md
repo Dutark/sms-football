@@ -10,7 +10,7 @@ Les joueurs appartiennent au **groupe Séniors**, pas à une équipe. Un joueur 
 - **Présences :** chaque joueur, et chaque coach, répond présent ou absent, avec un commentaire facultatif. Les coachs apparaissent avec leur nom, comme les joueurs, et peuvent être placés dans une équipe. Pour un match, les boutons deviennent « disponible » ou « indisponible ». Tout le monde voit les réponses.
 - **Composition des équipes :** pour un match, par exemple un événement « Matchs du week-end » avec les trois rencontres dans les infos, le coach clique sur **Faire les équipes**. Il place chaque joueur en A, B ou C d'un clic, les disponibles en premier.
   - Les joueurs ne voient la composition qu'après **Publier les équipes**. Chacun voit alors « Tu joues en Séniors B » et les listes des trois équipes.
-- **Fil d'actualité :** les messages des coachs à tous les Séniors.
+- **Fil d'actualité :** les messages des coachs à tous les Séniors. Seuls les coachs publient ; tout le groupe (joueurs validés et coachs) peut commenter une publication. Chacun retire ses commentaires, un coach peut retirer n'importe lequel.
 - **Effectif :** demandes d'accès, coachs et joueurs.
 
 Rien n'est public. Il faut être connecté et membre du groupe pour voir quoi que ce soit.
@@ -45,6 +45,7 @@ Notifications envoyées :
 
 - **nouvel événement** au planning (plusieurs créés d'un coup = une seule notification) : à tout le groupe, sauf l'auteur ;
 - **nouveau message** dans le fil d'actu : à tout le groupe, sauf l'auteur ;
+- **nouveau commentaire** sous une publication : au coach qui l'a écrite (« Lucas Martin a commenté ta publication »), sauf s'il commente lui-même ;
 - **équipes publiées** (match) : chaque joueur reçoit sa propre notification, « Tu joues en Séniors A contre … » avec domicile ou extérieur, l'heure du match et du rendez-vous (saisis pour chaque équipe dans le match) ou « Pas retenu cette fois » ; ceux qui avaient répondu indisponible ne sont pas dérangés. La publication est définitive : une seule fois, puis plus de changement d'équipe ;
 - **rappel du lundi 20h** (heure de Paris) : aux joueurs qui n'ont pas répondu à un événement des 7 jours suivants.
 

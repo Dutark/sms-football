@@ -14,7 +14,7 @@
   var REPONSES = [['present', 'Présent'], ['absent', 'Absent']];
   var etat = {
     session: null, membre: null, groupes: [], equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
-    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], convocations: [], compoOuverte: null, detail: null,
+    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], commentaires: [], convocations: [], compoOuverte: null, detail: null,
     photos: {}, cheminsPhotos: {}, comptesCoachs: []
   };
 
@@ -178,6 +178,7 @@
     ]) : null;
     etat.reponses = suite ? ok(suite[0]) || [] : [];
     etat.convocations = suite ? ok(suite[1]) || [] : [];
+    await chargerCommentaires();
     rendrePlanning();
     rendreFil();
     rendreEffectif();
@@ -709,6 +710,57 @@
   $('b-vs-passes').onclick = function () { etat.passes = !etat.passes; void action([], charger); };
 
   // --- Fil d'actualité ---
+  // Commentaires des publications affichées (tous les membres du groupe peuvent commenter)
+  async function chargerCommentaires() {
+    var ids = etat.messages.map(function (m) { return m.id; });
+    etat.commentaires = ids.length
+      ? ok(await sb.from('vest_commentaires').select('*').in('message_id', ids).order('created_at')) || [] : [];
+  }
+  function blocCommentaires(m, coach) {
+    var moi = etat.session.user.id;
+    var box = el('div', 'vs-coms');
+    etat.commentaires.filter(function (c) { return c.message_id === m.id; }).forEach(function (c) {
+      var nom = nomJoueur(c.user_id);
+      var ligne = el('div', 'vs-com');
+      ligne.appendChild(avatar(c.user_id, nom, 'xs'));
+      var corps = el('div', 'vs-com-corps');
+      var tete = el('div', 'vs-com-top');
+      tete.appendChild(el('b', '', nom));
+      tete.appendChild(el('span', 'muted small', quandRep(c.created_at)));
+      if (coach || c.user_id === moi) {
+        tete.appendChild(bouton('Retirer', 'lnk vs-suppr', async function () {
+          if (!window.confirm('Retirer ce commentaire ?')) return;
+          ok(await sb.from('vest_commentaires').delete().eq('id', c.id));
+          await chargerCommentaires();
+          rendreFil();
+        }));
+      }
+      corps.appendChild(tete);
+      corps.appendChild(el('p', 'vs-com-texte', c.texte));
+      ligne.appendChild(corps);
+      box.appendChild(ligne);
+    });
+    var f = el('form', 'vs-com-form');
+    var champ = el('input');
+    champ.name = 'texte'; champ.required = true; champ.maxLength = 500; champ.autocomplete = 'off';
+    champ.placeholder = 'Écrire un commentaire…'; champ.setAttribute('aria-label', 'Commentaire');
+    f.appendChild(champ);
+    var envoyer = el('button', 'mini', 'Envoyer');
+    envoyer.type = 'submit';
+    f.appendChild(envoyer);
+    f.onsubmit = function (x) {
+      x.preventDefault();
+      var texte = champ.value.trim();
+      if (!texte) return;
+      void action([envoyer], async function () {
+        ok(await sb.from('vest_commentaires').insert({ message_id: m.id, texte: texte }));
+        await chargerCommentaires();
+        rendreFil();
+      });
+    };
+    box.appendChild(f);
+    return box;
+  }
   function rendreFil() {
     var box = $('vs-fil');
     box.replaceChildren();
@@ -721,6 +773,7 @@
       h.appendChild(el('span', 'muted small', fmt(m.created_at, { weekday: 'short', day: 'numeric', month: 'short' }) + ' à ' + fmt(m.created_at, { hour: '2-digit', minute: '2-digit' })));
       a.appendChild(h);
       a.appendChild(el('p', 'vs-texte', m.texte));
+      a.appendChild(blocCommentaires(m, coach));
       if (coach) {
         a.appendChild(bouton('Supprimer', 'lnk vs-suppr', async function () {
           if (!window.confirm('Supprimer ce message ?')) return;

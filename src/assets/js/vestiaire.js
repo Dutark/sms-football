@@ -27,6 +27,16 @@
   function ok(r) { if (r.error) throw r.error; return r.data; }
   function fmt(d, opts) { return new Intl.DateTimeFormat('fr-FR', Object.assign({ timeZone: TZ }, opts)).format(new Date(d)); }
   function quand(d) { return fmt(d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + fmt(d, { hour: '2-digit', minute: '2-digit' }); }
+  // Heure de la dernière réponse, en court : « 14:05 », « hier 14:05 », « lun. 14:05 » ou « 12/12 »
+  function quandRep(d) {
+    var jour = function (x) { return fmt(x, { year: 'numeric', month: '2-digit', day: '2-digit' }); };
+    var heure = fmt(d, { hour: '2-digit', minute: '2-digit' });
+    var maintenant = new Date(), hier = new Date(maintenant.getTime() - 864e5);
+    if (jour(d) === jour(maintenant)) return heure;
+    if (jour(d) === jour(hier)) return 'hier ' + heure;
+    if (maintenant - new Date(d) < 6 * 864e5) return fmt(d, { weekday: 'short' }) + ' ' + heure;
+    return fmt(d, { day: '2-digit', month: '2-digit' });
+  }
   function nomMembre(slug) { return (MEMBRES[slug] && MEMBRES[slug].nom) || 'Coach'; }
   function msg(text, type) {
     var m = $('vs-msg');
@@ -323,7 +333,15 @@
         if (!liste.length) return;
         d.appendChild(el('h4', r[0], libelle(ev, r[0]) + 's (' + liste.length + ')'));
         var ul = el('ul', 'vs-l ' + r[0]);
-        liste.forEach(function (x) { ul.appendChild(el('li', '', nomJoueur(x.user_id) + (x.commentaire ? ' — ' + x.commentaire : ''))); });
+        liste.forEach(function (x) {
+          var li = el('li');
+          var t = el('time', 'vs-maj', quandRep(x.maj));
+          t.dateTime = x.maj;
+          t.title = 'Réponse du ' + quand(x.maj);
+          li.appendChild(t);
+          li.appendChild(el('span', '', nomJoueur(x.user_id) + (x.commentaire ? ' — ' + x.commentaire : '')));
+          ul.appendChild(li);
+        });
         d.appendChild(ul);
       });
       if (sans.length) {

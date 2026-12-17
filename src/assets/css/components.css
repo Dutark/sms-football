@@ -399,3 +399,5 @@ body.vs-plein #vs-msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env
 .vs-l.present li::before,.vs-placer li.rep-present .vs-nom::before{content:"✓";background:#1f8a4c}
 .vs-l.absent li::before,.vs-placer li.rep-absent .vs-nom::before{content:"✕";background:var(--orange)}
 .vs-l.sans li::before,.vs-placer li.rep-sans .vs-nom::before{content:"?";background:#9aa0a8}
+.vs-maj{flex:none;min-width:5.6em;font-size:.78rem;color:var(--mut);font-variant-numeric:tabular-nums}
+

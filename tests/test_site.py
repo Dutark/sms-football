@@ -204,6 +204,9 @@ def test_vestiaire_appli_notifications(dist):
         assert f"alter table public.{table} enable row level security" in sql, table
     assert "revoke all on public.vest_notifs from anon, authenticated;" in sql
     assert "to service_role;" in sql and "'0 18,19 * * 1'" in sql
+    # Composition publiée : une notification par joueur, sans fonction à redéployer (cible « joueur:<id> »)
+    assert "after update of compo_publiee on public.vest_evenements" in sql
+    assert "p_cible = 'joueur:' || j.user_id" in sql
     fonction = (ROOT / "supabase" / "functions" / "vestiaire-push" / "index.ts").read_text(encoding="utf-8")
     assert 'env("VAPID_PRIVATE_KEY")' in fonction and "PRIVATE KEY-----" not in fonction
 

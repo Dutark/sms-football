@@ -88,6 +88,11 @@ create table if not exists public.vest_evenements (
   created_at    timestamptz not null default now()
 );
 create index if not exists vest_evenements_groupe_debut on public.vest_evenements (groupe, debut);
+-- Adversaire de chaque équipe pour un match : {"seniors-a": "Tiffauges (dom., 15h)", …}
+alter table public.vest_evenements add column if not exists adversaires jsonb not null default '{}'::jsonb;
+alter table public.vest_evenements drop constraint if exists vest_evenements_adversaires_check;
+alter table public.vest_evenements add constraint vest_evenements_adversaires_check
+  check (jsonb_typeof(adversaires) = 'object' and char_length(adversaires::text) <= 800);
 
 -- Réponses des joueurs à un événement
 create table if not exists public.vest_reponses (
@@ -377,14 +382,21 @@ grant execute on function public.vest_abonner(text, text, text) to authenticated
 create table if not exists public.vest_notifs (
   id         bigint generated always as identity primary key,
   groupe     text not null references public.vest_groupes on delete cascade,
-  type       text not null check (type in ('evenement', 'message', 'rappel')),
+  type       text not null,
   titre      text not null,
   texte      text not null,
-  cible      text not null default 'tous' check (cible in ('tous', 'sans_reponse')),
+  cible      text not null default 'tous',
   auteur     uuid,
   created_at timestamptz not null default now(),
   envoyee_le timestamptz
 );
+-- type : evenement, message, rappel, compo ; cible : tout le groupe, ceux qui n'ont pas répondu,
+-- ou une seule personne (« joueur:<user_id> », pour les compositions)
+alter table public.vest_notifs drop constraint if exists vest_notifs_type_check;
+alter table public.vest_notifs add constraint vest_notifs_type_check check (type in ('evenement', 'message', 'rappel', 'compo'));
+alter table public.vest_notifs drop constraint if exists vest_notifs_cible_check;
+alter table public.vest_notifs add constraint vest_notifs_cible_check
+  check (cible in ('tous', 'sans_reponse') or cible ~ '^joueur:[0-9a-f-]{36}$');
 alter table public.vest_notifs enable row level security;
 revoke all on public.vest_notifs from anon, authenticated;
 
@@ -434,6 +446,38 @@ create trigger vest_evenements_notif after insert on public.vest_evenements
 drop trigger if exists vest_evenements_notif_envoi on public.vest_evenements;
 create trigger vest_evenements_notif_envoi after insert on public.vest_evenements
   for each statement execute function public.vest_notifier_envoi();
+-- Équipes publiées (match) : chaque joueur reçoit SA notification, retenu (avec l'adversaire) ou non.
+-- « Non retenu » : joueurs validés non placés, sauf ceux qui avaient répondu indisponible.
+create or replace function public.vest_compo_notifier() returns trigger
+  language plpgsql security definer set search_path = public as $$
+  declare r record; jour text := to_char(new.debut at time zone 'Europe/Paris', 'DD/MM');
+  begin
+    if new.type <> 'match' or not new.compo_publiee or old.compo_publiee then return null; end if;
+    for r in select c.user_id, q.slug, q.nom from public.vest_convocations c
+             join public.vest_equipes q on q.slug = c.equipe where c.evenement_id = new.id loop
+      insert into public.vest_notifs (groupe, type, titre, texte, cible)
+      values (new.groupe, 'compo',
+              'Tu joues en ' || r.nom || coalesce(' contre ' || nullif(btrim(new.adversaires ->> r.slug), ''), ''),
+              new.titre || ' · ' || jour || ' · Retrouve ton équipe dans le vestiaire.', 'joueur:' || r.user_id);
+    end loop;
+    for r in select j.user_id from public.vest_joueurs j
+             where j.groupe = new.groupe and j.statut = 'valide'
+               and not exists (select 1 from public.vest_convocations c where c.evenement_id = new.id and c.user_id = j.user_id)
+               and not exists (select 1 from public.vest_reponses x
+                               where x.evenement_id = new.id and x.user_id = j.user_id and x.reponse = 'absent') loop
+      insert into public.vest_notifs (groupe, type, titre, texte, cible)
+      values (new.groupe, 'compo', 'Pas retenu cette fois',
+              new.titre || ' · ' || jour || ' : tu n''es pas dans les équipes. La composition est dans le vestiaire.',
+              'joueur:' || r.user_id);
+    end loop;
+    return null;
+  end $$;
+drop trigger if exists vest_evenements_compo_notif on public.vest_evenements;
+create trigger vest_evenements_compo_notif after update of compo_publiee on public.vest_evenements
+  for each row execute function public.vest_compo_notifier();
+drop trigger if exists vest_evenements_compo_envoi on public.vest_evenements;
+create trigger vest_evenements_compo_envoi after update of compo_publiee on public.vest_evenements
+  for each statement execute function public.vest_notifier_envoi();
 drop trigger if exists vest_messages_notif on public.vest_messages;
 create trigger vest_messages_notif after insert on public.vest_messages
   for each row execute function public.vest_notifier();
@@ -467,19 +511,20 @@ create or replace function public.vest_notifs_a_envoyer() returns setof public.v
   language sql security definer set search_path = public as $$
   update public.vest_notifs set envoyee_le = now() where envoyee_le is null returning * $$;
 -- … et les appareils à prévenir : membres du groupe (joueurs validés et coachs), sauf l'auteur ;
--- pour le rappel, seulement les joueurs qui n'ont pas répondu à un événement des 7 prochains jours
+-- pour le rappel, seulement les joueurs qui n'ont pas répondu à un événement des 7 prochains jours ;
+-- pour « joueur:<id> », seulement cette personne (si elle est toujours membre du groupe)
 create or replace function public.vest_destinataires(p_groupe text, p_cible text, p_exclu uuid)
   returns table (endpoint text, p256dh text, auth text)
   language sql stable security definer set search_path = public as $$
   with membres as (
     select j.user_id from public.vest_joueurs j where j.groupe = p_groupe and j.statut = 'valide'
-      and (p_cible = 'tous' or exists (
+      and (p_cible = 'tous' or p_cible = 'joueur:' || j.user_id or (p_cible = 'sans_reponse' and exists (
         select 1 from public.vest_evenements e
         where e.groupe = p_groupe and e.debut > now() and e.debut < now() + interval '7 days'
-          and not exists (select 1 from public.vest_reponses r where r.evenement_id = e.id and r.user_id = j.user_id)))
+          and not exists (select 1 from public.vest_reponses r where r.evenement_id = e.id and r.user_id = j.user_id))))
     union
     select c.user_id from public.comptes c join public.vest_coachs v on v.membre = c.membre and v.groupe = p_groupe
-    where c.statut = 'valide' and p_cible = 'tous'
+    where c.statut = 'valide' and (p_cible = 'tous' or p_cible = 'joueur:' || c.user_id)
   )
   select a.endpoint, a.p256dh, a.auth from public.vest_abonnements a join membres m on m.user_id = a.user_id
   where p_exclu is null or a.user_id <> p_exclu $$;

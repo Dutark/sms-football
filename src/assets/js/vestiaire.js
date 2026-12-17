@@ -322,13 +322,13 @@
         var liste = reps.filter(function (x) { return x.reponse === r[0]; });
         if (!liste.length) return;
         d.appendChild(el('h4', r[0], libelle(ev, r[0]) + 's (' + liste.length + ')'));
-        var ul = el('ul');
+        var ul = el('ul', 'vs-l ' + r[0]);
         liste.forEach(function (x) { ul.appendChild(el('li', '', nomJoueur(x.user_id) + (x.commentaire ? ' — ' + x.commentaire : ''))); });
         d.appendChild(ul);
       });
       if (sans.length) {
         d.appendChild(el('h4', 'sans', 'Sans réponse (' + sans.length + ')'));
-        var ul2 = el('ul');
+        var ul2 = el('ul', 'vs-l sans');
         sans.forEach(function (j) { ul2.appendChild(el('li', '', j.nom)); });
         d.appendChild(ul2);
       }

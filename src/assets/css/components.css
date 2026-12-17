@@ -392,3 +392,10 @@ body.vs-plein #vs-msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env
 .vs-appli{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:0 0 1rem;padding:.75rem 1rem;border-left:4px solid var(--orange);border-radius:var(--r);background:var(--card);box-shadow:0 2px 0 var(--line);font-size:.92rem}
 .vs-appli span{flex:1 1 16rem}
 .vs-appli[hidden],.vs-appli [hidden]{display:none}
+
+/* Repères devant chaque nom : ✓ présent (vert), ✕ absent (orange), ? sans réponse */
+.vs-l li,.vs-placer .vs-nom{display:flex;align-items:center;gap:10px}
+.vs-l li::before,.vs-placer .vs-nom::before{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:.75rem;font-weight:800;line-height:1;color:#fff}
+.vs-l.present li::before,.vs-placer li.rep-present .vs-nom::before{content:"✓";background:#1f8a4c}
+.vs-l.absent li::before,.vs-placer li.rep-absent .vs-nom::before{content:"✕";background:var(--orange)}
+.vs-l.sans li::before,.vs-placer li.rep-sans .vs-nom::before{content:"?";background:#9aa0a8}

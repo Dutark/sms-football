@@ -15,6 +15,8 @@
 --   * seuls les coachs créent les événements, composent les équipes et écrivent dans le fil ;
 --   * chaque joueur (et chaque coach) ne répond que pour lui, et seulement avant le début de l'événement ;
 --   * les joueurs ne voient la composition d'un match qu'une fois publiée par un coach ;
+--   * photos des joueurs : stockage privé (bucket « vestiaire »), visibles par le groupe seulement ;
+--     chacun met la sienne, un coach peut mettre ou retirer celle de n'importe qui du groupe ;
 --   * notifications : chaque appareil s'abonne pour son propre compte ; la liste des destinataires
 --     et l'envoi sont réservés à la fonction vestiaire-push (clé service, jamais dans le navigateur).
 
@@ -258,6 +260,57 @@ drop policy if exists "vest_messages: suppression" on public.vest_messages;
 create policy "vest_messages: suppression" on public.vest_messages for delete to authenticated
   using (public.vest_coach(groupe));
 
+-- ============================================================================================
+-- Photos des joueurs et des coachs (privées : visibles uniquement par les membres du groupe)
+-- Fichier : vestiaire/<groupe>/<user_id>/<horodatage>.jpg, dans un bucket NON public.
+-- ============================================================================================
+create table if not exists public.vest_photos (
+  groupe  text not null references public.vest_groupes on delete cascade,
+  user_id uuid not null references auth.users on delete cascade,
+  path    text not null check (path ~ '^[a-z0-9-]+/[0-9a-f-]{36}/[0-9]{1,16}\.jpg$'),
+  maj     timestamptz not null default now(),
+  primary key (groupe, user_id),
+  check (split_part(path, '/', 1) = groupe and split_part(path, '/', 2) = user_id::text)
+);
+alter table public.vest_photos enable row level security;
+
+-- Qui peut changer la photo de « uid » dans le groupe g : lui-même s'il est membre, ou un coach du groupe
+create or replace function public.vest_photo_ok(g text, uid text) returns boolean
+  language sql stable security definer set search_path = public
+  as $$ select (uid = auth.uid()::text and public.vest_membre(g)) or public.vest_coach(g) $$;
+revoke all on function public.vest_photo_ok(text, text) from public, anon;
+grant execute on function public.vest_photo_ok(text, text) to authenticated;
+
+revoke all on public.vest_photos from anon, authenticated;
+grant select, insert, delete on public.vest_photos to authenticated;
+grant update (path) on public.vest_photos to authenticated;
+drop policy if exists "vest_photos: lecture" on public.vest_photos;
+create policy "vest_photos: lecture" on public.vest_photos for select to authenticated
+  using (public.vest_membre(groupe));
+drop policy if exists "vest_photos: ajout" on public.vest_photos;
+create policy "vest_photos: ajout" on public.vest_photos for insert to authenticated
+  with check (public.vest_photo_ok(groupe, user_id::text));
+drop policy if exists "vest_photos: modification" on public.vest_photos;
+create policy "vest_photos: modification" on public.vest_photos for update to authenticated
+  using (public.vest_photo_ok(groupe, user_id::text)) with check (public.vest_photo_ok(groupe, user_id::text));
+drop policy if exists "vest_photos: retrait" on public.vest_photos;
+create policy "vest_photos: retrait" on public.vest_photos for delete to authenticated
+  using (public.vest_photo_ok(groupe, user_id::text));
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('vestiaire', 'vestiaire', false, 1048576, array['image/jpeg'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
+                               allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists "vestiaire: lecture" on storage.objects;
+create policy "vestiaire: lecture" on storage.objects for select to authenticated
+  using (bucket_id = 'vestiaire' and public.vest_membre((storage.foldername(name))[1]));
+drop policy if exists "vestiaire: depot" on storage.objects;
+create policy "vestiaire: depot" on storage.objects for insert to authenticated
+  with check (bucket_id = 'vestiaire' and public.vest_photo_ok((storage.foldername(name))[1], (storage.foldername(name))[2]));
+drop policy if exists "vestiaire: retrait" on storage.objects;
+create policy "vestiaire: retrait" on storage.objects for delete to authenticated
+  using (bucket_id = 'vestiaire' and public.vest_photo_ok((storage.foldername(name))[1], (storage.foldername(name))[2]));
+
 -- Auteur, date et heure toujours fixés par le serveur
 create or replace function public.vest_auteur() returns trigger
   language plpgsql security definer set search_path = public as $$
@@ -267,7 +320,7 @@ create or replace function public.vest_auteur() returns trigger
     elsif tg_table_name = 'vest_evenements' then
       if tg_op = 'INSERT' then new.auteur := auth.uid(); new.created_at := now();
       else new.auteur := old.auteur; new.created_at := old.created_at; end if;
-    elsif tg_table_name = 'vest_reponses' then
+    elsif tg_table_name in ('vest_reponses', 'vest_photos') then
       new.maj := now();
     end if;
     return new;
@@ -277,6 +330,9 @@ create trigger vest_messages_auteur before insert on public.vest_messages
   for each row execute function public.vest_auteur();
 drop trigger if exists vest_evenements_auteur on public.vest_evenements;
 create trigger vest_evenements_auteur before insert or update on public.vest_evenements
+  for each row execute function public.vest_auteur();
+drop trigger if exists vest_photos_maj on public.vest_photos;
+create trigger vest_photos_maj before insert or update on public.vest_photos
   for each row execute function public.vest_auteur();
 drop trigger if exists vest_reponses_maj on public.vest_reponses;
 create trigger vest_reponses_maj before insert or update on public.vest_reponses

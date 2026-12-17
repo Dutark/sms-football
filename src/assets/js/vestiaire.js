@@ -14,7 +14,7 @@
   var REPONSES = [['present', 'Présent'], ['absent', 'Absent']];
   var etat = {
     session: null, membre: null, groupes: [], equipes: [], coachs: [], mesDemandes: {}, courante: null, vue: 'planning',
-    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], convocations: [], compoOuverte: null
+    mode: 'login', passes: false, edition: null, evenements: [], reponses: [], joueurs: [], tous: [], messages: [], convocations: [], compoOuverte: null, detail: null
   };
 
   function el(tag, cls, text) {
@@ -27,6 +27,16 @@
   function ok(r) { if (r.error) throw r.error; return r.data; }
   function fmt(d, opts) { return new Intl.DateTimeFormat('fr-FR', Object.assign({ timeZone: TZ }, opts)).format(new Date(d)); }
   function quand(d) { return fmt(d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + fmt(d, { hour: '2-digit', minute: '2-digit' }); }
+  // Heure de la dernière réponse, en court : « 14:05 », « hier 14:05 », « lun. 14:05 » ou « 12/12 »
+  function quandRep(d) {
+    var jour = function (x) { return fmt(x, { year: 'numeric', month: '2-digit', day: '2-digit' }); };
+    var heure = fmt(d, { hour: '2-digit', minute: '2-digit' });
+    var maintenant = new Date(), hier = new Date(maintenant.getTime() - 864e5);
+    if (jour(d) === jour(maintenant)) return heure;
+    if (jour(d) === jour(hier)) return 'hier ' + heure;
+    if (maintenant - new Date(d) < 6 * 864e5) return fmt(d, { weekday: 'short' }) + ' ' + heure;
+    return fmt(d, { day: '2-digit', month: '2-digit' });
+  }
   function nomMembre(slug) { return (MEMBRES[slug] && MEMBRES[slug].nom) || 'Coach'; }
   function msg(text, type) {
     var m = $('vs-msg');
@@ -252,11 +262,13 @@
     return box.childNodes.length ? box : null;
   }
 
-  function carteEvenement(ev) {
+  // Carte d'un événement : résumée dans le planning (toucher = ouvrir le détail), complète dans le détail
+  function carteEvenement(ev, plein) {
     var coach = estCoach(etat.courante);
     var moi = etat.session.user.id;
     var ouvert = new Date(ev.debut) > new Date();
-    var c = el('article', 'card vs-ev vs-' + ev.type + (ouvert ? '' : ' passe'));
+    var c = el('article', 'card vs-ev vs-' + ev.type + (ouvert ? '' : ' passe') + (plein ? ' plein' : ''));
+    c.dataset.ev = ev.id;
     var top = el('div', 'vs-ev-top');
     top.appendChild(el('span', 'vs-type', TYPES[ev.type] || ev.type));
     top.appendChild(el('b', '', quand(ev.debut)));
@@ -293,7 +305,7 @@
         choix.appendChild(b);
       });
       c.appendChild(choix);
-      if (mienne) {
+      if (mienne && plein) {
         var f = el('form', 'vs-com');
         var i = el('input');
         i.name = 'commentaire'; i.maxLength = 140; i.placeholder = 'Un commentaire ? (retard, blessure…)'; i.value = mienne.commentaire || '';
@@ -314,30 +326,51 @@
     }
 
     // Détail des réponses
-    if (reps.length || sans.length) {
-      var d = el('details', 'vs-qui');
-      d.appendChild(el('summary', '', ev.type === 'match' ? 'Voir les disponibilités' : 'Voir qui vient'));
+    if (plein && (reps.length || sans.length)) {
+      var d = el('div', 'vs-qui');
       REPONSES.forEach(function (r) {
         var liste = reps.filter(function (x) { return x.reponse === r[0]; });
         if (!liste.length) return;
         d.appendChild(el('h4', r[0], libelle(ev, r[0]) + 's (' + liste.length + ')'));
-        var ul = el('ul');
-        liste.forEach(function (x) { ul.appendChild(el('li', '', nomJoueur(x.user_id) + (x.commentaire ? ' — ' + x.commentaire : ''))); });
+        var ul = el('ul', 'vs-l ' + r[0]);
+        liste.forEach(function (x) {
+          var li = el('li');
+          var t = el('time', 'vs-maj', quandRep(x.maj));
+          t.dateTime = x.maj;
+          t.title = 'Réponse du ' + quand(x.maj);
+          li.appendChild(t);
+          li.appendChild(el('span', '', nomJoueur(x.user_id) + (x.commentaire ? ' — ' + x.commentaire : '')));
+          ul.appendChild(li);
+        });
         d.appendChild(ul);
       });
       if (sans.length) {
         d.appendChild(el('h4', 'sans', 'Sans réponse (' + sans.length + ')'));
-        var ul2 = el('ul');
+        var ul2 = el('ul', 'vs-l sans');
         sans.forEach(function (j) { ul2.appendChild(el('li', '', j.nom)); });
         d.appendChild(ul2);
       }
       c.appendChild(d);
     }
 
-    var compo = blocCompo(ev, valides, reps, coach);
-    if (compo) c.appendChild(compo);
+    if (plein) {
+      var compo = blocCompo(ev, valides, reps, coach);
+      if (compo) c.appendChild(compo);
+    } else {
+      // Dans le planning : seulement « Tu joues en … » une fois les équipes publiées
+      var convoc = ev.compo_publiee && etat.convocations.find(function (x) { return x.evenement_id === ev.id && x.user_id === moi; });
+      if (convoc) c.appendChild(el('p', 'vs-convoc', 'Tu joues en ' + nomEquipe(convoc.equipe)));
+      c.appendChild(el('p', 'vs-voir', (ev.type === 'match' ? 'Voir les disponibilités' : 'Voir qui vient') + ' ›'));
+      c.classList.add('cliquable');
+      c.tabIndex = 0;
+      c.onclick = function (x) {
+        if (x.target.closest('button, a, input, select, textarea, label, form')) return;
+        ouvrirDetail(ev.id);
+      };
+      c.onkeydown = function (x) { if (x.key === 'Enter' && x.target === c) ouvrirDetail(ev.id); };
+    }
 
-    if (coach) {
+    if (coach && plein) {
       var outils = el('div', 'vs-ev-outils');
       if (ev.type === 'match') {
         var fe = el('button', 'lnk', etat.compoOuverte === ev.id ? 'Fermer la composition' : 'Faire les équipes'); fe.type = 'button';
@@ -345,7 +378,7 @@
         outils.appendChild(fe);
       }
       var m = el('button', 'lnk', 'Modifier'); m.type = 'button';
-      m.onclick = function () { ouvrirFormulaire(ev); };
+      m.onclick = function () { quitterDetail(); ouvrirFormulaire(ev); };
       outils.appendChild(m);
       outils.appendChild(bouton('Supprimer', 'lnk', async function () {
         if (!window.confirm('Supprimer « ' + ev.titre + ' » du ' + quand(ev.debut) + ' ? Les réponses seront effacées.')) return;
@@ -364,10 +397,50 @@
       box.appendChild(el('p', 'empty', etat.passes ? 'Aucun événement passé.' : estCoach(etat.courante)
         ? 'Aucun événement prévu. Ajoutez la prochaine séance avec « + Nouvel événement ».'
         : 'Aucun événement prévu pour l\'instant.'));
-      return;
     }
-    etat.evenements.forEach(function (ev) { box.appendChild(carteEvenement(ev)); });
+    etat.evenements.forEach(function (ev) { box.appendChild(carteEvenement(ev, false)); });
+    rendreDetail();
   }
+
+  // --- Détail d'un événement : plein écran (une « page » sur téléphone), fermé par Retour ---
+  // Une entrée d'historique est ajoutée : le bouton retour du téléphone ramène au planning.
+  var historique = false;
+  function ouvrirDetail(id) {
+    etat.detail = id;
+    if (!historique) { history.pushState({ vsDetail: id }, ''); historique = true; }
+    rendreDetail();
+    $('vs-detail').scrollTop = 0;
+  }
+  function rendreDetail() {
+    if (etat.detail == null) return;
+    var ev = etat.evenements.find(function (x) { return x.id === etat.detail; });
+    if (!ev) { quitterDetail(); return; }
+    $('vs-detail-titre').textContent = (TYPES[ev.type] || ev.type) + ' · ' + quand(ev.debut);
+    $('vs-detail-corps').replaceChildren(carteEvenement(ev, true));
+    show('vs-detail', true);
+    document.body.classList.add('vs-plein');
+  }
+  function fermerDetail() {
+    etat.detail = null;
+    etat.compoOuverte = null;
+    show('vs-detail', false);
+    document.body.classList.remove('vs-plein');
+  }
+  function quitterDetail() {
+    if (historique) history.back(); else fermerDetail();
+  }
+  $('b-vs-retour').onclick = quitterDetail;
+  window.addEventListener('popstate', function () {
+    if (!historique) return;
+    historique = false;
+    var id = etat.detail;
+    fermerDetail();
+    rendrePlanning();
+    // Retour au planning : on revient sur la carte qu'on vient de quitter
+    var carte = id != null && $('vs-planning').querySelector('[data-ev="' + id + '"]');
+    if (carte) carte.scrollIntoView({ block: 'center' });
+  });
+  document.addEventListener('keydown', function (x) { if (x.key === 'Escape' && etat.detail != null) quitterDetail(); });
 
   // --- Formulaire d'événement (coachs) ---
   function deuxChiffres(n) { return (n < 10 ? '0' : '') + n; }

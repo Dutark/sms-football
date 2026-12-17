@@ -243,3 +243,13 @@ def test_vestiaire(dist):
     slugs = set(collect_membres(load_data()))
     coachs = re.findall(r"\('seniors', '([a-z0-9-]+)'\)", re.search(r"insert into public\.vest_coachs .*", sql).group(0))
     assert coachs and set(coachs) <= slugs, coachs
+
+
+def test_mode_sombre(dist):
+    """Mode sombre : thème posé dans <head> avant l'affichage, bouton sur toutes les pages, palette sombre dans le CSS."""
+    for page in ["index.html", "pronostics.html", "vestiaire.html", "appli.html"]:
+        html = (dist / page).read_text(encoding="utf-8")
+        assert html.index("dataset.theme") < html.index("</head>"), page
+        assert 'class="theme-btn"' in html, page
+    css = (dist / "assets" / "style.css").read_text(encoding="utf-8")
+    assert ":root[data-theme=dark]{" in css and "--surf:" in css

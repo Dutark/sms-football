@@ -10,7 +10,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoes
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
-CSS_ORDER = ["base", "header", "hero", "components", "footer", "responsive"]
+CSS_ORDER = ["base", "header", "hero", "components", "footer", "responsive", "dark"]
 
 # page -> (fichier, template, titre, rubrique active du menu)
 PAGES = [

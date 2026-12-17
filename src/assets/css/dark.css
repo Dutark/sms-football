@@ -1,0 +1,14 @@
+/* Mode sombre : data-theme="dark" sur <html>, posé avant l'affichage (choix mémorisé, sinon réglage de l'appareil) */
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e0f12;--card:#181a1f;--surf:#181a1f;--surf2:#22252b;--line:#2d3139;--mut:#9ea4ae;--txt:#e8e9ec;--ink:#1f2228;--ink2:#191b20;--ink3:#353943;--edge:#4a4f59;--red-d:#ff7a6e}
+[data-theme=dark] .warn{background:#2e2216}
+[data-theme=dark] .vs-n.present{background:#173524;color:#7ee2a3}[data-theme=dark] .vs-n.absent{background:#3b1d1a;color:#ff9a8f}
+[data-theme=dark] .vs-placer li.rep-present .vs-etat{color:#7ee2a3}
+[data-theme=dark] .ag-carte.multi .ag-cadres{box-shadow:5px -5px 0 #3a3e46,10px -10px 0 #2a2d33}
+[data-theme=dark] .rk tr.nous{background:linear-gradient(90deg,#e21e2233,transparent 70%)}
+[data-theme=dark] .pm-step button:disabled{color:#555a64}
+/* Les logos des partenaires gardent un fond blanc (beaucoup sont des JPG sur fond blanc) */
+[data-theme=dark] .sp img{background:#fff;padding:8px;border-radius:6px}
+[data-theme=dark] .track img{background:#fff;padding:6px 10px;border-radius:6px}
+/* Bouton clair / sombre dans la barre du haut */
+.theme-btn{display:flex;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:#d6d8dc}.theme-btn:hover{color:var(--orange)}
+.theme-btn svg{width:16px;height:16px;fill:currentColor}.theme-btn .sun,[data-theme=dark] .theme-btn .moon{display:none}[data-theme=dark] .theme-btn .sun{display:block}

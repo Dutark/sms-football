@@ -1,7 +1,7 @@
 {% import "partials/icons.html" as i %}
 <div class="util"><div class="wrap util-in"><span>{{ club.nom }} · {{ club.ville }} (85)</span>
 <nav aria-label="Liens rapides"><a href="compte.html"{% if active=='compte' %} aria-current="page"{% endif %}>{{ i.user() }}<span>Mon compte</span></a><a href="vestiaire.html"{% if active=='vestiaire' %} aria-current="page"{% endif %}>{{ i.cal() }}<span>Vestiaire</span></a><a href="{{ club.scorenco }}" target="_blank" rel="noopener">{{ i.ball() }}<span>Résultats</span></a><a href="{{ club.boutique }}" target="_blank" rel="noopener">{{ i.bag() }}<span>Boutique</span></a>
-<a href="{{ club.facebook }}" target="_blank" rel="noopener" aria-label="Facebook">{{ i.fb() }}</a><a href="{{ club.instagram }}" target="_blank" rel="noopener" aria-label="Instagram">{{ i.ig() }}</a></nav></div></div>
+<a href="{{ club.facebook }}" target="_blank" rel="noopener" aria-label="Facebook">{{ i.fb() }}</a><a href="{{ club.instagram }}" target="_blank" rel="noopener" aria-label="Instagram">{{ i.ig() }}</a><button class="theme-btn" type="button" aria-label="Mode sombre" aria-pressed="false">{{ i.moon() }}{{ i.sun() }}</button></nav></div></div>
 <header class="top"><div class="wrap bar">
 <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="" width="41" height="50"><span><b>{{ club.nom }}</b><small>{{ club.ville }}</small></span></a>
 <button class="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>

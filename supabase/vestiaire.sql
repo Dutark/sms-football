@@ -517,9 +517,10 @@ create or replace function public.vest_notifier() returns trigger
     if tg_table_name = 'vest_evenements' then
       insert into public.vest_notifs (groupe, type, titre, texte, auteur)
       values (new.groupe, 'evenement', 'Nouveau au planning : ' || new.titre,
-              (types ->> new.type) || ' le ' || to_char(new.debut at time zone 'Europe/Paris', 'DD/MM à HH24"h"MI')
-                || case when new.lieu <> '' then ' · ' || new.lieu else '' end
-                || case when new.type = 'match' then ' · Dis si tu es disponible !' else ' · Mets ta présence !' end,
+              '📅 ' || (types ->> new.type) || ' · ' || public.vest_jour_court(new.debut)
+                || ' à ' || to_char(new.debut at time zone 'Europe/Paris', 'HH24"h"MI')
+                || case when new.lieu <> '' then E'\n📍 ' || new.lieu else '' end
+                || case when new.type = 'match' then E'\nDis si tu es disponible !' else E'\nMets ta présence !' end,
               new.auteur);
     else
       insert into public.vest_notifs (groupe, type, titre, texte, auteur)
@@ -538,24 +539,42 @@ create trigger vest_evenements_notif after insert on public.vest_evenements
 drop trigger if exists vest_evenements_notif_envoi on public.vest_evenements;
 create trigger vest_evenements_notif_envoi after insert on public.vest_evenements
   for each statement execute function public.vest_notifier_envoi();
+-- Mise en forme des notifications de match : jour court (« dim. 20/12 »), heure du match d'une équipe
+-- (son heure à elle, sinon celle de l'événement) et infos sur plusieurs lignes :
+--   🆚 Tiffauges · Coupe de France
+--   📅 dim. 20/12 · ⏰ Match 15h00 · RDV 13h45
+--   📍 Domicile · Stade de la Garenne
+create or replace function public.vest_jour_court(t timestamptz) returns text language sql stable
+  as $$ select (array['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'])[extract(isodow from t at time zone 'Europe/Paris')::int]
+               || ' ' || to_char(t at time zone 'Europe/Paris', 'DD/MM') $$;
+create or replace function public.vest_heure_match(e public.vest_evenements, s text) returns timestamptz language sql stable
+  as $$ select coalesce(((e.debut at time zone 'Europe/Paris')::date + (e.coups_envoi ->> s)::time) at time zone 'Europe/Paris',
+                        e.debut) $$;
+create or replace function public.vest_infos_match(e public.vest_evenements, s text, avec_jour boolean) returns text
+  language sql stable as $$
+  select concat_ws(E'\n',
+    case when adv is not null then '🆚 ' || concat_ws(' · ', adv, compet) else '🏆 ' || compet end,
+    concat_ws(' · ', case when avec_jour then '📅 ' || public.vest_jour_court(coup) end,
+              '⏰ Match ' || to_char(coup at time zone 'Europe/Paris', 'HH24"h"MI'),
+              'RDV ' || replace(e.rendez_vous ->> s, ':', 'h')),
+    '📍 ' || nullif(concat_ws(' · ', case e.terrains ->> s when 'domicile' then 'Domicile' when 'exterieur' then 'Extérieur' end,
+                             nullif(btrim(e.stades ->> s), '')), ''))
+  from (select nullif(btrim(e.adversaires ->> s), '') as adv, public.vest_competition_nom(e.competitions ->> s) as compet,
+               public.vest_heure_match(e, s) as coup) x $$;
+revoke all on function public.vest_infos_match(public.vest_evenements, text, boolean) from public, anon, authenticated;
+
 -- Équipes publiées (match) : chaque joueur reçoit SA notification, retenu (avec l'adversaire) ou non.
 -- « Non retenu » : joueurs validés non placés, sauf ceux qui avaient répondu indisponible.
 create or replace function public.vest_compo_notifier() returns trigger
   language plpgsql security definer set search_path = public as $$
-  declare r record; jour text := to_char(new.debut at time zone 'Europe/Paris', 'DD/MM');
+  declare r record; jour text := public.vest_jour_court(new.debut);
   begin
     if new.type <> 'match' or not new.compo_publiee or old.compo_publiee then return null; end if;
     for r in select c.user_id, q.slug, q.nom from public.vest_convocations c
              join public.vest_equipes q on q.slug = c.equipe where c.evenement_id = new.id loop
       insert into public.vest_notifs (groupe, type, titre, texte, cible)
-      values (new.groupe, 'compo',
-              'Tu joues en ' || r.nom || coalesce(' contre ' || nullif(btrim(new.adversaires ->> r.slug), ''), '')
-                || case new.terrains ->> r.slug when 'domicile' then ' (domicile)' when 'exterieur' then ' (extérieur)' else '' end,
-              coalesce(public.vest_competition_nom(new.competitions ->> r.slug) || ' · ', '') || new.titre || ' · ' || jour
-                || coalesce(' · Match à ' || replace(new.coups_envoi ->> r.slug, ':', 'h'), '')
-                || coalesce(' · Rendez-vous à ' || replace(new.rendez_vous ->> r.slug, ':', 'h'), '')
-                || coalesce(' · ' || nullif(btrim(new.stades ->> r.slug), ''), '')
-                || ' · Retrouve ton équipe dans le vestiaire.', 'joueur:' || r.user_id);
+      values (new.groupe, 'compo', '✅ Tu joues en ' || r.nom,
+              public.vest_infos_match(new, r.slug, true), 'joueur:' || r.user_id);
     end loop;
     for r in select j.user_id from public.vest_joueurs j
              where j.groupe = new.groupe and j.statut = 'valide'
@@ -564,7 +583,7 @@ create or replace function public.vest_compo_notifier() returns trigger
                                where x.evenement_id = new.id and x.user_id = j.user_id and x.reponse = 'absent') loop
       insert into public.vest_notifs (groupe, type, titre, texte, cible)
       values (new.groupe, 'compo', 'Pas retenu cette fois',
-              new.titre || ' · ' || jour || ' : tu n''es pas dans les équipes. La composition est dans le vestiaire.',
+              new.titre || ' · ' || jour || E'\nTu n''es pas dans les équipes. La composition est dans le vestiaire.',
               'joueur:' || r.user_id);
     end loop;
     return null;
@@ -644,28 +663,17 @@ create or replace function public.vest_rappel_match(p_maintenant timestamptz def
     -- pg_cron tourne en heure UTC : la tâche passe à 19h et 20h UTC, on ne garde que 21h à Paris
     if extract(hour from p_maintenant at time zone 'Europe/Paris') <> 21 then return; end if;
     for r in
-      select e.id, e.groupe, c.user_id, q.nom, h.coup,
-             nullif(btrim(e.adversaires ->> q.slug), '') as adv,
-             public.vest_competition_nom(e.competitions ->> q.slug) as compet,
-             case e.terrains ->> q.slug when 'domicile' then 'Domicile' when 'exterieur' then 'Extérieur' end as terrain,
-             nullif(btrim(e.stades ->> q.slug), '') as stade,
-             replace(e.rendez_vous ->> q.slug, ':', 'h') as rdv
+      select e.id, e.groupe, c.user_id, q.nom, public.vest_infos_match(e, q.slug, false) as infos
       from public.vest_evenements e
       join public.vest_convocations c on c.evenement_id = e.id
       join public.vest_equipes q on q.slug = c.equipe
-      cross join lateral (select coalesce(((e.debut at time zone 'Europe/Paris')::date
-                                           + (e.coups_envoi ->> q.slug)::time) at time zone 'Europe/Paris', e.debut) as coup) h
       where e.type = 'match' and e.compo_publiee
         and (e.debut at time zone 'Europe/Paris')::date = (p_maintenant at time zone 'Europe/Paris')::date + 1
         and not exists (select 1 from public.vest_rappels_match x where x.evenement_id = e.id and x.user_id = c.user_id)
     loop
       insert into public.vest_rappels_match (evenement_id, user_id) values (r.id, r.user_id);
       insert into public.vest_notifs (groupe, type, titre, texte, cible)
-      values (r.groupe, 'rappel_match', 'Rappel : tu joues demain en ' || r.nom,
-              concat_ws(' · ', 'contre ' || r.adv, r.compet,
-                        'Match à ' || to_char(r.coup at time zone 'Europe/Paris', 'HH24"h"MI'),
-                        r.terrain, r.stade, 'Rendez-vous à ' || r.rdv),
-              'joueur:' || r.user_id);
+      values (r.groupe, 'rappel_match', '⚽ Demain, tu joues en ' || r.nom, r.infos, 'joueur:' || r.user_id);
     end loop;
     perform public.vest_push_envoyer();
   end $$;

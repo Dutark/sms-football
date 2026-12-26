@@ -10,6 +10,7 @@ sms-football/
 │   │   ├── equipes.json         familles + équipes (niveau, widget, encadrement)
 │   │   ├── organigrammes.json   bureau, commissions, sportif (affichés en arbre, voir arbre() dans build.py)
 │   │   ├── sponsors.json        nom + fichier du logo
+│   │   ├── boutique.json        vitrine de la boutique (généré par py -m builder.boutique)
 │   │   ├── supabase.json        URL + clé publique Supabase (vide = comptes désactivés)
 │   │   └── benevoles.json
 │   ├── templates/       # Jinja2
@@ -45,6 +46,7 @@ sms-football/
 |---|---|
 | une équipe | `src/data/equipes.json` (la page `equipe-<slug>.html` est créée automatiquement) |
 | un sponsor | logo dans `src/assets/sponsors/` + entrée dans `src/data/sponsors.json` |
+| les articles de la boutique | `py -m builder.boutique` relit la boutique en ligne (noms, prix, photos) et réécrit `src/data/boutique.json` + `src/assets/img/boutique/` ; les 4 articles de l'accueil sont choisis dans `src/templates/pages/index.html` |
 | une page | template dans `src/templates/pages/` + ligne dans `PAGES` de `builder/build.py` |
 
 ## Dépendances

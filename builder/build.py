@@ -19,6 +19,7 @@ PAGES = [
     ("equipes.html", "equipes.html", "Équipes — SMS Football L'Herbergement", "teams"),
     ("organigrammes.html", "organigrammes.html", "Organigrammes — SMS Football L'Herbergement", "org"),
     ("sponsors.html", "sponsors.html", "Nos sponsors — SMS Football L'Herbergement", "sponsors"),
+    ("boutique.html", "boutique.html", "Boutique officielle — SMS Football L'Herbergement", "boutique"),
     ("benevoles.html", "benevoles.html", "Bénévoles — SMS Football L'Herbergement", "ben"),
     ("compte.html", "compte.html", "Mon compte — SMS Football L'Herbergement", "compte"),
     ("pronostics.html", "pronostics.html", "Pronos Séniors A — SMS Football L'Herbergement", "pronos"),
@@ -107,6 +108,16 @@ def scorenco_equipes(data):
     return carte
 
 
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+        "septembre", "octobre", "novembre", "décembre"]
+
+
+def date_fr(iso):
+    """« 2026-12-26 » -> « 26 décembre 2026 »."""
+    a, m, j = (int(x) for x in iso.split("-"))
+    return f"{j} {MOIS[m - 1]} {a}"
+
+
 def load_data():
     def read(name):
         return json.loads((SRC / "data" / f"{name}.json").read_text(encoding="utf-8"))
@@ -120,6 +131,7 @@ def load_data():
         "sponsors": read("sponsors"),
         "benevoles": read("benevoles"),
         "supabase": read("supabase"),
+        "boutique": read("boutique"),
     }
 
 
@@ -134,6 +146,7 @@ def build():
     env.filters["slug"] = slug
     env.filters["initiales"] = initiales
     env.filters["arbre"] = arbre
+    env.filters["date_fr"] = date_fr
     # JSON placé dans un attribut data-json : l'échappement automatique de Jinja suffit
     data["membres_json"] = json.dumps(collect_membres(data), ensure_ascii=False)
     data["scorenco_json"] = json.dumps(scorenco_equipes(data), ensure_ascii=False)

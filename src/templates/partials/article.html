@@ -1,0 +1,2 @@
+<a class="art" href="{{ a.lien }}" target="_blank" rel="noopener"><span class="art-img"><img src="assets/img/{{ a.image }}" alt="" loading="lazy" width="452" height="452"></span>
+<span class="art-bd"><span class="art-nom">{{ a.nom }}</span><span class="art-prix">{% if a.prix %}<b>{{ a.prix }}</b>{% endif %}{% if a.prix_barre %}<s>{{ a.prix_barre }}</s>{% endif %}</span><span class="art-cta">Commander</span></span></a>

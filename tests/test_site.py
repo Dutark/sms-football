@@ -20,7 +20,7 @@ def dist():
 
 def test_toutes_les_pages_existent(dist):
     data = load_data()
-    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "appli", "vestiaire", "404"}
+    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "appli", "vestiaire", "boutique", "404"}
     attendues |= {f'equipe-{t["slug"]}' for t in data["equipes"]}
     assert attendues <= {p.stem for p in dist.glob("*.html")}
 
@@ -263,3 +263,14 @@ def test_css_js_versionnes(dist):
         v = re.search(re.escape(nom) + r'\?v=([0-9a-f]{10})"', html)
         assert v, nom
         assert hashlib.sha256((dist / nom).read_bytes()).hexdigest().startswith(v.group(1))
+
+
+def test_vitrine_boutique(dist):
+    articles = load_data()["boutique"]["articles"]
+    assert articles
+    page = (dist / "boutique.html").read_text(encoding="utf-8")
+    for a in articles:
+        assert (SRC / "assets" / "img" / a["image"]).is_file()
+        assert a["lien"].startswith("https://") and f'href="{a["lien"]}"' in page
+    accueil = (dist / "index.html").read_text(encoding="utf-8")
+    assert accueil.count('class="art"') == 4 and 'href="boutique.html"' in accueil

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "partials/icons.html" as i %}{% block content %}<div class="wrap">
+<header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Boutique</p><h1>Boutique officielle</h1><p>Maillots, survêtements et accessoires aux couleurs de la SMS. Cliquez sur un article pour le commander sur la boutique en ligne du club.</p></header>
+{% for cat in ['Hauts', 'Bas', 'Accessoires'] %}{% set liste = boutique.articles|selectattr('categorie','equalto',cat)|list %}{% if liste %}
+<section class="sec art-sec">{% with sh_titre=cat, sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="art-grid">{% for a in liste %}{% include "partials/article.html" %}{% endfor %}</div></section>{% endif %}{% endfor %}
+<div class="art-fin"><p class="note">Prix relevés sur la boutique en ligne le {{ boutique.maj|date_fr }}. Le prix affiché lors de la commande fait foi.</p>
+<a class="btn" href="{{ club.boutique }}" target="_blank" rel="noopener">{{ i.bag() }} Aller sur la boutique en ligne</a></div></div>{% endblock %}

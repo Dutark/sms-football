@@ -1,0 +1,158 @@
+{
+  "maj": "2026-12-26",
+  "articles": [
+    {
+      "id": "607",
+      "nom": "Polo noir Joma Bali II",
+      "categorie": "Hauts",
+      "prix": "26,00 €",
+      "prix_barre": "32,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/607-3913-sms-polo-noir.html",
+      "image": "boutique/607.png"
+    },
+    {
+      "id": "608",
+      "nom": "Polo femme noir Joma Bali II",
+      "categorie": "Hauts",
+      "prix": "26,00 €",
+      "prix_barre": "32,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/608-3926-sms-polo-femme-noir.html",
+      "image": "boutique/608.png"
+    },
+    {
+      "id": "4886",
+      "nom": "Maillot rouge Joma Championship 20",
+      "categorie": "Hauts",
+      "prix": "20,50 €",
+      "prix_barre": "25,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4886-28125-maillot-rouge-joma-championship-20.html",
+      "image": "boutique/4886.png"
+    },
+    {
+      "id": "4888",
+      "nom": "Maillot femme rouge Joma Championship 20",
+      "categorie": "Hauts",
+      "prix": "20,50 €",
+      "prix_barre": "25,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4888-28144-maillot-rouge-joma-championship-20.html",
+      "image": "boutique/4888.png"
+    },
+    {
+      "id": "4889",
+      "nom": "Sweat 1/2 zip rouge Joma Championship 20",
+      "categorie": "Hauts",
+      "prix": "31,50 €",
+      "prix_barre": "39,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4889-28151-sweat-12-zip-rouge-joma-championship-20.html",
+      "image": "boutique/4889.png"
+    },
+    {
+      "id": "4891",
+      "nom": "Veste zip rouge Joma Championship 20",
+      "categorie": "Hauts",
+      "prix": "34,00 €",
+      "prix_barre": "42,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4891-28177-veste-zip-rouge-joma-championship-20.html",
+      "image": "boutique/4891.png"
+    },
+    {
+      "id": "4892",
+      "nom": "Veste zip femme rouge Joma Championship 20",
+      "categorie": "Hauts",
+      "prix": "34,00 €",
+      "prix_barre": "42,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4892-28196-veste-zip-rouge-joma-championship-20.html",
+      "image": "boutique/4892.png"
+    },
+    {
+      "id": "4900",
+      "nom": "Coupe-vent noir/rouge Joma Trivor II",
+      "categorie": "Hauts",
+      "prix": "39,50 €",
+      "prix_barre": "49,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4900-28262-coupe-vent-noirrouge-joma-trivor-ii.html",
+      "image": "boutique/4900.png"
+    },
+    {
+      "id": "4898",
+      "nom": "Blouson noir/rouge Joma Trivor II",
+      "categorie": "Hauts",
+      "prix": "62,00 €",
+      "prix_barre": "77,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4898-28248-blouson-noirrouge-joma-trivor-ii.html",
+      "image": "boutique/4898.png"
+    },
+    {
+      "id": "616",
+      "nom": "Short noir Joma Drive",
+      "categorie": "Bas",
+      "prix": "16,00 €",
+      "prix_barre": "19,90 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/616-3991-sms-short-noir.html",
+      "image": "boutique/616.png"
+    },
+    {
+      "id": "4896",
+      "nom": "Pantalon noir Joma Championship 20",
+      "categorie": "Bas",
+      "prix": "28,00 €",
+      "prix_barre": "35,00 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4896-28222-pantalon-noir-joma-championship-20.html",
+      "image": "boutique/4896.png"
+    },
+    {
+      "id": "4897",
+      "nom": "Pantalon femme noir Joma Championship 20",
+      "categorie": "Bas",
+      "prix": "28,00 €",
+      "prix_barre": "35,00 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4897-28241-pantalon-noir-joma-championship-20.html",
+      "image": "boutique/4897.png"
+    },
+    {
+      "id": "4901",
+      "nom": "Legging femme noir Joma Olimpia",
+      "categorie": "Bas",
+      "prix": "38,50 €",
+      "prix_barre": "48,00 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4901-28271-legging-femme-noir-joma-olimpia.html",
+      "image": "boutique/4901.png"
+    },
+    {
+      "id": "621",
+      "nom": "Sous-maillot rouge Joma Academy",
+      "categorie": "Hauts",
+      "prix": "21,00 €",
+      "prix_barre": "26,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/621-4036-sms-sous-maillot-rouge.html",
+      "image": "boutique/621.png"
+    },
+    {
+      "id": "4899",
+      "nom": "Sac à dos noir/rouge Joma Diamond II",
+      "categorie": "Accessoires",
+      "prix": "26,50 €",
+      "prix_barre": "33,00 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/4899-28255-sac-a-dos-royal-diamond-ii.html",
+      "image": "boutique/4899.png"
+    },
+    {
+      "id": "622",
+      "nom": "Sac à chaussures noir Joma",
+      "categorie": "Accessoires",
+      "prix": "7,50 €",
+      "prix_barre": "9,50 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/622-4040-sms-sac-a-chaussures.html",
+      "image": "boutique/622.png"
+    },
+    {
+      "id": "3152",
+      "nom": "Casquette noir",
+      "categorie": "Accessoires",
+      "prix": "8,00 €",
+      "prix_barre": "10,00 €",
+      "lien": "https://www.espace-des-marques-clubs.com/sms-football-l-herbergement/3152-18219-rvf-casquette-noir-.html",
+      "image": "boutique/3152.png"
+    }
+  ]
+}

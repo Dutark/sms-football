@@ -345,7 +345,7 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 .vs-vue[hidden]{display:none}
 .vs-outils{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .vs-form{max-width:640px;margin-bottom:16px;scroll-margin-top:110px}
-.vs-form textarea,#f-vs-message textarea{font:inherit;padding:12px 14px;border:2px solid var(--line);background:var(--surf);color:inherit;border-radius:var(--r);resize:vertical}
+.vs-form textarea,#f-vs-message textarea,#f-actu textarea{font:inherit;padding:12px 14px;border:2px solid var(--line);background:var(--surf);color:inherit;border-radius:var(--r);resize:vertical}
 .vs-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .vs-2 label,.vs-form label,#f-vs-message label{display:flex;flex-direction:column;gap:6px}
 .vs-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
@@ -475,3 +475,14 @@ body.vs-plein #vs-msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env
 .vs-pres-barre{height:6px;background:var(--surf2);overflow:hidden}.vs-pres-barre span{display:block;height:100%}
 .vs-pres-barre .bon{background:#1f9d55}.vs-pres-barre .moyen{background:#e0a100}.vs-pres-barre .faible{background:var(--red)}
 .vs-pres-d{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.86rem;color:var(--mut)}.vs-pres-d .abs{color:#d9480f}.vs-pres-d .sans{font-style:italic}
+/* Actualités : cartes de l'accueil, page Actualités et liste des admins (Mon compte) */
+.actus-sec{padding-top:0}.nc .img.actu-sans{display:grid;place-items:center;background:var(--grad)}
+.nc .img.actu-sans img{width:auto;height:58%;object-fit:contain}.nc:hover .img.actu-sans img{transform:none}
+.actus{display:flex;flex-direction:column;gap:28px;max-width:820px;padding:36px 0 64px}
+.actu{background:var(--surf);scroll-margin-top:110px}.actu-photo{display:block;background:var(--ink)}
+.actu-photo img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
+.actu-bd{padding:22px 26px 26px;border-top:4px solid;border-image:var(--grad) 1}
+.actu-date{display:block;font:700 .85rem var(--fd);text-transform:uppercase;letter-spacing:.08em;color:var(--red);margin-bottom:8px}
+.actu-bd h2{font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:.4em}.actu-txt p{margin:0 0 1em;line-height:1.65}.actu-txt p:last-child{margin-bottom:0}
+.actu-liste li{justify-content:flex-start}.actu-liste li>span:not(.acts){flex:1;display:flex;flex-direction:column;min-width:0}.actu-liste .aff-mini{width:62px;height:46px}
+@media(max-width:600px){.actu-bd{padding:18px 16px 20px}.actu-liste li{flex-wrap:wrap}}

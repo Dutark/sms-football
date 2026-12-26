@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}<div class="wrap">
+<header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Actualités</p><h1>Actualités</h1><p>Résultats, événements et nouvelles de la SMS Football.</p></header>
+{% if supabase.url and supabase.cle_publique %}<div class="actus" id="actus-page"><p class="mw-msg">Chargement des actualités…</p></div>
+{% else %}<p class="empty">Les actualités ne sont pas encore activées sur ce site.</p>{% endif %}
+</div>{% endblock %}
+{% block scripts %}{% if supabase.url and supabase.cle_publique %}<script src="assets/actualites.js"></script>{% endif %}{% endblock %}

@@ -68,7 +68,8 @@
     if (statut === 'valide') await renderProfil(compte.membre);
     show('v-admin', admin);
     show('v-agenda', admin);
-    if (admin) await Promise.all([renderAdmin(), renderAffiches()]);
+    show('v-actus', admin);
+    if (admin) await Promise.all([renderAdmin(), renderAffiches(), renderActus()]);
   }
 
   async function renderProfil(slug) {
@@ -190,6 +191,77 @@
       f.reset();
       msg(fichiers.length > 1 ? fichiers.length + ' affiches publiées sur la page d\'accueil.' : 'Affiche publiée sur la page d\'accueil.', 'ok');
       await renderAffiches();
+    });
+  };
+
+  // --- Actualités (admins) ---
+  var actuEdition = null; // actualité en cours de modification
+  function actuUrl(path) { return SB_URL + '/storage/v1/object/public/actualites/' + encodeURI(path); }
+  function finEdition() {
+    actuEdition = null;
+    $('f-actu').reset();
+    $('b-actu').textContent = 'Publier';
+    show('b-actu-annuler', false);
+    show('actu-photo-actuelle', false);
+  }
+  $('b-actu-annuler').onclick = finEdition;
+  async function renderActus() {
+    var rows = ok(await sb.from('actualites').select('id,titre,texte,path,largeur,hauteur,created_at').order('created_at', { ascending: false }));
+    var ul = $('actu-liste');
+    ul.replaceChildren();
+    if (!rows.length) ul.appendChild(el('li', 'Aucune actualité pour l\'instant.', 'muted'));
+    rows.forEach(function (a, i) {
+      var li = el('li');
+      if (a.path) { var img = new Image(); img.src = actuUrl(a.path); img.alt = ''; img.loading = 'lazy'; img.className = 'aff-mini'; li.appendChild(img); }
+      var txt = el('span');
+      txt.appendChild(el('b', a.titre));
+      txt.appendChild(el('small', new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(a.created_at)) + (i < 3 ? ' · sur la page d\'accueil' : '')));
+      li.appendChild(txt);
+      var actions = el('span', '', 'acts');
+      var modif = el('button', 'Modifier', 'mini ghost'); modif.type = 'button';
+      modif.onclick = function () {
+        actuEdition = a;
+        var f = $('f-actu');
+        f.titre.value = a.titre; f.texte.value = a.texte; f.photo.value = '';
+        $('b-actu').textContent = 'Enregistrer';
+        show('b-actu-annuler', true);
+        $('actu-photo-actuelle').textContent = a.path ? 'Photo actuelle conservée, sauf si vous en choisissez une autre.' : 'Pas de photo : vous pouvez en ajouter une.';
+        show('actu-photo-actuelle', true);
+        f.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      };
+      var suppr = el('button', 'Supprimer', 'mini ghost'); suppr.type = 'button';
+      suppr.onclick = function () {
+        if (!window.confirm('Supprimer l\'actualité « ' + a.titre + ' » ?')) return;
+        void action(null, async function () {
+          ok(await sb.from('actualites').delete().eq('id', a.id));
+          if (a.path) await sb.storage.from('actualites').remove([a.path]);
+          if (actuEdition && actuEdition.id === a.id) finEdition();
+          msg('Actualité supprimée.', 'ok'); await renderActus();
+        });
+      };
+      actions.appendChild(modif); actions.appendChild(suppr);
+      li.appendChild(actions);
+      ul.appendChild(li);
+    });
+  }
+  $('f-actu').onsubmit = function (ev) {
+    ev.preventDefault();
+    var f = ev.target, fichier = f.photo.files[0], edition = actuEdition;
+    void action(f, async function () {
+      var champs = { titre: f.titre.value.trim(), texte: f.texte.value.trim() }, nouveau = null;
+      if (fichier) {
+        msg('Envoi de la photo…');
+        var r = await reduireJpeg(fichier, 1600);
+        nouveau = new Date().getFullYear() + '/' + Date.now() + '.jpg';
+        ok(await sb.storage.from('actualites').upload(nouveau, r.blob, { contentType: 'image/jpeg', cacheControl: '31536000' }));
+        Object.assign(champs, { path: nouveau, largeur: r.largeur, hauteur: r.hauteur });
+      }
+      var res = edition ? await sb.from('actualites').update(champs).eq('id', edition.id) : await sb.from('actualites').insert(champs);
+      if (res.error) { if (nouveau) await sb.storage.from('actualites').remove([nouveau]); throw res.error; }
+      if (edition && nouveau && edition.path) await sb.storage.from('actualites').remove([edition.path]);
+      finEdition();
+      msg(edition ? 'Actualité modifiée.' : 'Actualité publiée.', 'ok');
+      await renderActus();
     });
   };
 

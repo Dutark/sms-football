@@ -20,7 +20,7 @@ def dist():
 
 def test_toutes_les_pages_existent(dist):
     data = load_data()
-    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "appli", "vestiaire", "boutique", "404"}
+    attendues = {"index", "equipes", "organigrammes", "sponsors", "benevoles", "compte", "pronostics", "appli", "vestiaire", "boutique", "actualites", "404"}
     attendues |= {f'equipe-{t["slug"]}' for t in data["equipes"]}
     assert attendues <= {p.stem for p in dist.glob("*.html")}
 
@@ -284,3 +284,13 @@ def test_apercus_de_partage(dist):
         assert image.startswith(site) and (dist / image[len(site):]).is_file(), page.name
         assert 'name="twitter:card" content="summary_large_image"' in html
     assert "partage/equipe-seniors-a.jpg" in (dist / "equipe-seniors-a.html").read_text(encoding="utf-8")
+
+
+def test_actualites(dist):
+    accueil = (dist / "index.html").read_text(encoding="utf-8")
+    assert 'id="actus"' in accueil and "assets/actualites.js" in accueil
+    page = (dist / "actualites.html").read_text(encoding="utf-8")
+    assert 'id="actus-page"' in page and "assets/actualites.js" in page
+    assert 'id="f-actu"' in (dist / "compte.html").read_text(encoding="utf-8")
+    sql = (ROOT / "supabase" / "actualites.sql").read_text(encoding="utf-8")
+    assert "enable row level security" in sql and "public.est_admin()" in sql

@@ -29,6 +29,26 @@ PAGES = [
 ]
 
 
+# Description de chaque page (Google et aperçus de partage) ; sinon celle du club
+DESCRIPTIONS = {
+    "equipes.html": "Séniors, groupement jeunes et école de foot : toutes les équipes de la SMS Football L'Herbergement.",
+    "organigrammes.html": "Bureau, commissions et encadrement sportif : qui fait quoi à la SMS Football L'Herbergement, avec les contacts.",
+    "sponsors.html": "Les commerçants et entreprises partenaires qui soutiennent la SMS Football L'Herbergement toute la saison.",
+    "boutique.html": "Maillots, survêtements et accessoires aux couleurs de la SMS Football L'Herbergement.",
+    "benevoles.html": "Les bénévoles qui entretiennent le terrain et font vivre la SMS Football L'Herbergement.",
+    "pronostics.html": "Le jeu de pronostics des Séniors A de la SMS Football : pronostiquez chaque match et grimpez au classement.",
+    "appli.html": "Installez l'appli Pronos de la SMS Football sur votre téléphone ou votre ordinateur.",
+    "vestiaire.html": "Le vestiaire des séniors de la SMS Football : événements, présences et fil d'actu.",
+}
+PARTAGE = SRC / "assets" / "img" / "partage"
+
+
+def apercu(fichier):
+    """Image d'aperçu de partage de la page : la sienne si elle existe (py -m builder.partage), sinon celle du site."""
+    nom = Path(fichier).stem
+    return f"assets/img/partage/{nom if (PARTAGE / f'{nom}.jpg').exists() else 'site'}.jpg"
+
+
 def slug(nom):
     """Identifiant stable d'une personne : « Émilie DAHERON » -> « emilie-daheron »."""
     ascii_ = unicodedata.normalize("NFKD", nom).encode("ascii", "ignore").decode().lower()
@@ -176,8 +196,11 @@ def build():
             empreintes[chemin] = hashlib.sha256((DIST / chemin).read_bytes()).hexdigest()[:10]
         return f'"{chemin}?v={empreintes[chemin]}"'
 
-    def render(fichier, template, title, active, **extra):
-        html = env.get_template(template).render(title=title, active=active, description=None, **data, **extra)
+    def render(fichier, template, title, active, description=None, **extra):
+        html = env.get_template(template).render(
+            title=title, active=active, description=description or DESCRIPTIONS.get(fichier),
+            page_url=data["club"]["site_url"] + ("" if fichier == "index.html" else fichier),
+            apercu=data["club"]["site_url"] + apercu(fichier), **data, **extra)
         html = re.sub(r'"(assets/[\w/.-]+\.(?:css|js))"', versionne, html)
         (DIST / fichier).write_text(html, encoding="utf-8")
 
@@ -187,7 +210,9 @@ def build():
     familles = {f["id"]: f for f in data["familles"]}
     for t in data["equipes"]:
         titre = f'{t["nom"]} {t["niveau"]}'.strip() + " — SMS Football L'Herbergement"
+        nom = f'{t["nom"]} {t["niveau"]}'.strip()
         render(f'equipe-{t["slug"]}.html', "equipe.html", titre, "teams",
+               description=f"{nom} de la SMS Football L'Herbergement : photo, encadrement, matchs et classement.",
                equipe=t, famille=familles[t["famille"]])
 
     (DIST / ".nojekyll").touch()

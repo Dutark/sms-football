@@ -274,3 +274,13 @@ def test_vitrine_boutique(dist):
         assert a["lien"].startswith("https://") and f'href="{a["lien"]}"' in page
     accueil = (dist / "index.html").read_text(encoding="utf-8")
     assert accueil.count('class="art"') == 4 and 'href="boutique.html"' in accueil
+
+
+def test_apercus_de_partage(dist):
+    site = load_data()["club"]["site_url"]
+    for page in dist.glob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        image = re.search(r'<meta property="og:image" content="([^"]+)"', html).group(1)
+        assert image.startswith(site) and (dist / image[len(site):]).is_file(), page.name
+        assert 'name="twitter:card" content="summary_large_image"' in html
+    assert "partage/equipe-seniors-a.jpg" in (dist / "equipe-seniors-a.html").read_text(encoding="utf-8")

@@ -294,3 +294,12 @@ def test_actualites(dist):
     assert 'id="f-actu"' in (dist / "compte.html").read_text(encoding="utf-8")
     sql = (ROOT / "supabase" / "actualites.sql").read_text(encoding="utf-8")
     assert "enable row level security" in sql and "public.est_admin()" in sql
+
+
+def test_images_legeres():
+    # Logos affichés en 90 px de haut au plus : un fichier lourd ralentit l'accueil et chaque page d'équipe
+    for f in (SRC / "assets" / "sponsors").iterdir():
+        assert f.stat().st_size < 200_000, f"logo trop lourd : {f.name} (le réduire à 400×200 px)"
+    # Chaque photo d'équipe a sa version légère pour téléphone (photos/800/)
+    for f in (SRC / "assets" / "img" / "photos").glob("*.jpg"):
+        assert (f.parent / "800" / f.name).is_file(), f"version 800 px manquante : photos/800/{f.name}"

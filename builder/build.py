@@ -7,6 +7,7 @@ import unicodedata
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
+from markupsafe import Markup
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
@@ -49,6 +50,15 @@ def apercu(fichier):
     """Image d'aperçu de partage de la page : la sienne si elle existe (py -m builder.partage), sinon celle du site."""
     nom = Path(fichier).stem
     return f"assets/img/partage/{nom if (PARTAGE / f'{nom}.jpg').exists() else 'site'}.jpg"
+
+
+def srcset(src):
+    """Attribut srcset d'une photo (« photos/x.jpg ») si sa version 800 px existe (photos/800/x.jpg) :
+    les téléphones chargent la version légère, les grands écrans l'originale."""
+    mini = SRC / "assets" / "img" / "photos" / "800" / Path(src).name
+    if not src.startswith("photos/") or not mini.exists():
+        return ""
+    return Markup(f' srcset="assets/img/photos/800/{Path(src).name} 800w, assets/img/{src} 1400w"')
 
 
 def slug(nom):
@@ -169,6 +179,7 @@ def build():
     env.filters["initiales"] = initiales
     env.filters["arbre"] = arbre
     env.filters["date_fr"] = date_fr
+    env.filters["srcset"] = srcset
     # JSON placé dans un attribut data-json : l'échappement automatique de Jinja suffit
     data["membres_json"] = json.dumps(collect_membres(data), ensure_ascii=False)
     data["scorenco_json"] = json.dumps(scorenco_equipes(data), ensure_ascii=False)

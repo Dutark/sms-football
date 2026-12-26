@@ -66,19 +66,27 @@ def articles(url_liste):
 
 def main():
     club = json.loads((ROOT / "src" / "data" / "club.json").read_text(encoding="utf-8"))
-    IMG.mkdir(parents=True, exist_ok=True)
-    liste = []
+    # Tout est lu avant d'écrire quoi que ce soit : en cas d'erreur, rien n'est modifié
+    liste, photos = [], {}
     for a in articles(club["boutique"]):
         octets = lire(a.pop("photo_url"))
         fichier = a["id"] + (".png" if octets.startswith(b"\x89PNG") else ".jpg")
-        (IMG / fichier).write_bytes(octets)
+        photos[fichier] = octets
         a["image"] = f"boutique/{fichier}"
         liste.append(a)
         print(f'  {a["nom"]} — {a["prix"]}')
+    if not liste:
+        raise SystemExit("Aucun article trouvé (boutique indisponible ou page modifiée) : rien n'est changé.")
+    IMG.mkdir(parents=True, exist_ok=True)
+    for fichier, octets in photos.items():
+        (IMG / fichier).write_bytes(octets)
     for vieux in IMG.iterdir():
-        if vieux.name not in {Path(a["image"]).name for a in liste}:
+        if vieux.name not in photos:
             vieux.unlink()
-    contenu = {"maj": date.today().isoformat(), "articles": liste}
+    # La date de relevé ne change que si les articles ont changé
+    ancien = json.loads(DATA.read_text(encoding="utf-8")) if DATA.exists() else {}
+    maj = ancien["maj"] if ancien.get("articles") == liste else date.today().isoformat()
+    contenu = {"maj": maj, "articles": liste}
     DATA.write_text(json.dumps(contenu, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(liste)} articles enregistrés dans {DATA.relative_to(ROOT)}")
 

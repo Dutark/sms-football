@@ -46,7 +46,7 @@ sms-football/
 |---|---|
 | une équipe | `src/data/equipes.json` (la page `equipe-<slug>.html` est créée automatiquement) |
 | un sponsor | logo dans `src/assets/sponsors/` + entrée dans `src/data/sponsors.json` |
-| les articles de la boutique | `py -m builder.boutique` relit la boutique en ligne (noms, prix, photos) et réécrit `src/data/boutique.json` + `src/assets/img/boutique/` ; les 4 articles de l'accueil sont choisis dans `src/templates/pages/index.html` |
+| les articles de la boutique | automatique chaque lundi (`.github/workflows/boutique.yml`, publié directement sur main si quelque chose a changé) ; à la main : `py -m builder.boutique` relit la boutique en ligne (noms, prix, photos) et réécrit `src/data/boutique.json` + `src/assets/img/boutique/` ; les 4 articles de l'accueil sont choisis dans `src/templates/pages/index.html` |
 | une page | template dans `src/templates/pages/` + ligne dans `PAGES` de `builder/build.py` |
 
 ## Dépendances

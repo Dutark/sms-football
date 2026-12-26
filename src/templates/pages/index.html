@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% import "partials/icons.html" as i %}{% block content %}
-<section class="hero"><img class="hero-bg" src="assets/img/accueil-equipe.jpg" alt="" width="1709" height="651">
+<section class="hero"><img class="hero-bg" src="assets/img/accueil-equipe.jpg" alt="" width="1709" height="651" fetchpriority="high">
 <div class="wrap hero-in"><div><p class="kicker">Club de football · {{ club.ville }}</p><h1>Ensemble,<br><em>pour le maillot</em></h1>
 <p class="lead">Séniors, jeunes, école de foot et bénévoles : retrouvez les matchs, les résultats et les visages de la SMS.</p>
 <div class="actions"><a class="btn" href="equipes.html">Nos équipes</a><a class="btn ghost" href="#matchs">Matchs de la semaine</a></div></div>
@@ -27,7 +27,7 @@
 <section class="vie"><div class="wrap sec">{% with sh_titre="La vie du club", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
 <div class="news">
 <a class="nc" href="benevoles.html"><span class="img"><img src="assets/img/2-1024x709.jpg" alt="" loading="lazy" width="1024" height="709"></span><span class="tag">Bénévoles</span><span class="bd"><h3>{{ benevoles.titre }}</h3><p>Les travailleurs de l'ombre qui entretiennent le terrain et font vivre le club.</p><b>Lire la suite</b></span></a>
-<a class="nc" href="organigrammes.html"><span class="img"><img class="haut" src="assets/img/photos/bureau.jpg" alt="Le bureau de la SMS Football" loading="lazy" width="1400" height="1050"></span><span class="tag">Le club</span><span class="bd"><h3>Qui fait quoi à la SMS ?</h3><p>Bureau, commissions et encadrement sportif : tous les contacts du club.</p><b>Voir les organigrammes</b></span></a>
+<a class="nc" href="organigrammes.html"><span class="img"><img class="haut" src="assets/img/photos/bureau.jpg"{{ 'photos/bureau.jpg'|srcset }} sizes="(max-width: 900px) 100vw, 400px" alt="Le bureau de la SMS Football" loading="lazy" decoding="async" width="1400" height="1050"></span><span class="tag">Le club</span><span class="bd"><h3>Qui fait quoi à la SMS ?</h3><p>Bureau, commissions et encadrement sportif : tous les contacts du club.</p><b>Voir les organigrammes</b></span></a>
 <a class="nc" href="sponsors.html"><span class="img logos">{% for s in sponsors[:6] %}<img src="assets/sponsors/{{ s.fichier }}" alt="" loading="lazy">{% endfor %}</span><span class="tag">Partenaires</span><span class="bd"><h3>{{ sponsors|length }} partenaires à nos côtés</h3><p>Commerçants et entreprises qui soutiennent le club toute la saison.</p><b>Découvrir nos partenaires</b></span></a>
 </div></div></section>
 

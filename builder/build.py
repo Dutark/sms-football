@@ -27,6 +27,7 @@ PAGES = [
     ("pronostics.html", "pronostics.html", "Pronos Séniors A — SMS Football L'Herbergement", "pronos"),
     ("vestiaire.html", "vestiaire.html", "Vestiaire — SMS Football L'Herbergement", "vestiaire"),
     ("appli.html", "appli.html", "L'appli Pronos SMS — à installer sur téléphone ou ordinateur", "pronos"),
+    ("mentions-legales.html", "mentions.html", "Mentions légales — SMS Football L'Herbergement", ""),
     ("404.html", "404.html", "Page introuvable — SMS Football", ""),
 ]
 
@@ -41,6 +42,7 @@ DESCRIPTIONS = {
     "benevoles.html": "Les bénévoles qui entretiennent le terrain et font vivre la SMS Football L'Herbergement.",
     "pronostics.html": "Le jeu de pronostics des Séniors A de la SMS Football : pronostiquez chaque match et grimpez au classement.",
     "appli.html": "Installez l'appli Pronos de la SMS Football sur votre téléphone ou votre ordinateur.",
+    "mentions-legales.html": "Mentions légales et données personnelles du site de la SMS Football L'Herbergement.",
     "vestiaire.html": "Le vestiaire des séniors de la SMS Football : événements, présences et fil d'actu.",
 }
 PARTAGE = SRC / "assets" / "img" / "partage"

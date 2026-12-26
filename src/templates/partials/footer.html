@@ -7,4 +7,4 @@
 <div><h4>Les équipes</h4>{% for f in familles %}<a href="equipes.html#{{ f.id }}">{{ f.nom }}</a>{% endfor %}</div>
 <div><h4>En ligne</h4>{% if club.modules.pronos %}<a href="appli.html">L'appli Pronos</a>{% endif %}<a href="{{ club.scorenco }}" target="_blank" rel="noopener">Résultats Score'n'co</a><a href="boutique.html">Boutique officielle</a><a href="{{ club.facebook }}" target="_blank" rel="noopener">Facebook</a><a href="{{ club.instagram }}" target="_blank" rel="noopener">Instagram</a></div>
 </div>
-<div class="wrap foot-bot"><span>© {{ club.nom }} {{ club.ville }}</span><a href="#top">Haut de page ↑</a></div></footer>
+<div class="wrap foot-bot"><span>© {{ club.nom }} {{ club.ville }} · <a href="mentions-legales.html">Mentions légales</a></span><a href="#top">Haut de page ↑</a></div></footer>

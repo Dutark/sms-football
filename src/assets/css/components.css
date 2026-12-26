@@ -106,7 +106,7 @@
 .track img{height:64px;width:auto;max-width:150px;object-fit:contain;transition:transform .2s}.track img:hover{transform:scale(1.05)}
 @keyframes scroll{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.track{animation:none}.marquee{overflow-x:auto}*{transition:none!important}}
-.prose{max-width:68ch;font-size:1.1rem;padding-top:40px}.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:32px 0 56px}
+.prose{max-width:68ch;font-size:1.1rem;padding-top:40px}.legal{padding-bottom:56px;font-size:1rem}.legal h2{font-size:1.3rem;margin:32px 0 10px}.legal h2:first-child{margin-top:0}.legal a{color:var(--orange)}.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:32px 0 56px}
 .photos img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3;display:block;transition:transform .3s}.photos a{overflow:hidden;display:block}.photos a:hover img{transform:scale(1.05)}
 
 /* Photos de profil : initiales par défaut, remplacées par la photo du membre */

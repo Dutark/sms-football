@@ -303,3 +303,18 @@ def test_images_legeres():
     # Chaque photo d'équipe a sa version légère pour téléphone (photos/800/)
     for f in (SRC / "assets" / "img" / "photos").glob("*.jpg"):
         assert (f.parent / "800" / f.name).is_file(), f"version 800 px manquante : photos/800/{f.name}"
+
+
+def test_referencement(dist):
+    site = load_data()["club"]["site_url"]
+    plan = (dist / "sitemap.xml").read_text(encoding="utf-8")
+    assert f"<loc>{site}</loc>" in plan and f"<loc>{site}equipe-seniors-a.html</loc>" in plan
+    assert "compte.html" not in plan and "vestiaire.html" not in plan and "404.html" not in plan
+    assert f"Sitemap: {site}sitemap.xml" in (dist / "robots.txt").read_text(encoding="utf-8")
+    assert '<meta name="robots" content="noindex">' in (dist / "compte.html").read_text(encoding="utf-8")
+    accueil = (dist / "index.html").read_text(encoding="utf-8")
+    assert 'name="robots"' not in accueil
+    ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', accueil).group(1))
+    assert ld["@type"] == "SportsOrganization" and ld["address"]["postalCode"] == "85260"
+    equipe = (dist / "equipe-seniors-a.html").read_text(encoding="utf-8")
+    assert json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', equipe).group(1))["@type"] == "SportsTeam"

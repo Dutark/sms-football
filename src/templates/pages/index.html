@@ -21,6 +21,9 @@
 <section class="wrap sec ag-sec" id="agenda-sec" hidden><div class="sh"><h2>À l'affiche</h2><span class="ag-n" id="agenda-n"></span></div>
 <div class="agenda" id="agenda"></div></section>
 
+<section class="wrap sec actus-sec" id="actus-sec" hidden>{% with sh_titre="Actualités", sh_lien="actualites.html", sh_texte="Toutes les actualités" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="news" id="actus"></div></section>
+
 <section class="vie"><div class="wrap sec">{% with sh_titre="La vie du club", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
 <div class="news">
 <a class="nc" href="benevoles.html"><span class="img"><img src="assets/img/2-1024x709.jpg" alt="" loading="lazy" width="1024" height="709"></span><span class="tag">Bénévoles</span><span class="bd"><h3>{{ benevoles.titre }}</h3><p>Les travailleurs de l'ombre qui entretiennent le terrain et font vivre le club.</p><b>Lire la suite</b></span></a>
@@ -39,4 +42,4 @@
 <section class="partners"><div class="wrap sec">{% with sh_titre="Merci à nos partenaires", sh_lien="sponsors.html", sh_texte="+ de partenaires" %}{% include "partials/sh.html" %}{% endwith %}
 {% include "partials/sponsors_strip.html" %}</div></section>
 {% endblock %}
-{% block scripts %}<script src="assets/matchs.js"></script>{% if supabase.url and supabase.cle_publique %}<script src="assets/agenda.js"></script>{% endif %}{% endblock %}
+{% block scripts %}<script src="assets/matchs.js"></script>{% if supabase.url and supabase.cle_publique %}<script src="assets/agenda.js"></script><script src="assets/actualites.js"></script>{% endif %}{% endblock %}

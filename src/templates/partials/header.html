@@ -11,7 +11,7 @@
 {% for f in familles %}<div class="mm-col"><h4>{{ f.nom }}</h4>{% for t in equipes if t.famille==f.id %}<a href="equipe-{{ t.slug }}.html">{{ t.nom }}{% if t.niveau %} <span class="lvl">{{ t.niveau }}</span>{% endif %}</a>{% endfor %}</div>{% endfor %}
 </div></div>
 <div class="dd"><a href="organigrammes.html"{% if active=='org' %} aria-current="page"{% endif %}>Le club</a><div class="mm small"><div class="mm-col"><h4>Organigrammes</h4>
-{% for k, o in organigrammes.items() if k != 'saison' %}<a href="organigrammes.html#{{ k }}">{{ o.titre }}</a>{% endfor %}<a href="benevoles.html">Bénévoles</a></div></div></div>
+{% for k, o in organigrammes.items() if k != 'saison' %}<a href="organigrammes.html#{{ k }}">{{ o.titre }}</a>{% endfor %}<a href="benevoles.html">Bénévoles</a></div><div class="mm-col"><h4>La vie du club</h4><a href="actualites.html">Actualités</a></div></div></div>
 <a class="nav-pr" href="pronostics.html"{% if active=='pronos' %} aria-current="page"{% endif %}>Pronos</a>
 <a href="sponsors.html"{% if active=='sponsors' %} aria-current="page"{% endif %}>Partenaires</a>
 <a href="benevoles.html"{% if active=='ben' %} aria-current="page"{% endif %}>Bénévoles</a>

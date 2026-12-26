@@ -141,6 +141,8 @@
     show('b-vs-nouveau', coach);
     show('f-vs-message', coach);
     show('b-vs-quitter', !coach && statut === 'valide');
+    show('b-vs-tab-presences', coach);
+    if (!coach && etat.vue === 'presences') choisirVue('planning');
     if (!coach) fermerFormulaire();
     void majAppli();
     await charger();
@@ -897,6 +899,71 @@
     });
   }
 
+  // --- Présences de la saison (coachs) ---
+  // Saison : du 1er août au 31 juillet. Seuls les événements passés comptent (séances et matchs),
+  // et pour chaque joueur seulement ceux qui ont eu lieu après son arrivée au vestiaire.
+  function debutSaison() {
+    var auj = new Intl.DateTimeFormat('fr-CA', { timeZone: TZ }).format(new Date()).split('-');
+    var annee = +auj[0] - (+auj[1] < 8 ? 1 : 0);
+    return new Date(annee + '-08-01T00:00:00Z').toISOString();
+  }
+  async function rendrePresences() {
+    var box = $('vs-presences'), e = etat.courante;
+    box.replaceChildren(el('p', 'mw-msg', 'Chargement…'));
+    var evs = ok(await sb.from('vest_evenements').select('id,type,debut').eq('groupe', e).in('type', ['seance', 'match'])
+      .gte('debut', debutSaison()).lt('debut', new Date().toISOString()).order('debut')) || [];
+    var ids = evs.map(function (x) { return x.id; }), reps = [], conv = [];
+    if (ids.length) {
+      var r = await Promise.all([
+        sb.from('vest_reponses').select('evenement_id,user_id,reponse').in('evenement_id', ids),
+        sb.from('vest_convocations').select('evenement_id,user_id,equipe').in('evenement_id', ids)
+      ]);
+      reps = ok(r[0]) || []; conv = ok(r[1]) || [];
+    }
+    box.replaceChildren();
+    if (!evs.length) { box.appendChild(el('p', 'muted', 'Aucune séance ni aucun match passé cette saison pour l\'instant.')); return; }
+    var nbS = evs.filter(function (x) { return x.type === 'seance'; }).length;
+    box.appendChild(el('p', 'vs-pres-total', nbS + ' séance' + (nbS > 1 ? 's' : '') + ' et ' + (evs.length - nbS) + ' match' + (evs.length - nbS > 1 ? 's' : '') + ' passés cette saison'));
+    var lignes = concernes().map(function (j) {
+      var depuis = j.created_at || '';
+      var s = { j: j, seance: [0, 0], match: [0, 0], absent: 0, sans: 0, equipes: {} }, comptes = {};
+      evs.forEach(function (ev) {
+        if (depuis && ev.debut < depuis) return;
+        comptes[ev.id] = true;
+        var rep = reps.find(function (x) { return x.evenement_id === ev.id && x.user_id === j.user_id; });
+        s[ev.type][1]++;
+        if (!rep) s.sans++;
+        else if (rep.reponse === 'present') s[ev.type][0]++;
+        else s.absent++;
+      });
+      conv.forEach(function (c) { if (c.user_id === j.user_id && comptes[c.evenement_id]) s.equipes[c.equipe] = (s.equipes[c.equipe] || 0) + 1; });
+      s.taux = s.seance[1] ? s.seance[0] / s.seance[1] : -1;
+      return s;
+    }).sort(function (a, b) { return b.taux - a.taux || b.match[0] - a.match[0] || a.j.nom.localeCompare(b.j.nom, 'fr'); });
+    var ul = el('ul', 'vs-pres-liste');
+    lignes.forEach(function (s) {
+      var li = el('li', 'vs-pres-l');
+      li.appendChild(avatar(s.j.user_id, s.j.nom));
+      var c = el('div', 'vs-pres-c');
+      c.appendChild(el('b', '', s.j.nom));
+      var barre = el('div', 'vs-pres-barre');
+      var pct = s.taux < 0 ? 0 : Math.round(s.taux * 100);
+      var jauge = el('span', pct >= 75 ? 'bon' : pct >= 50 ? 'moyen' : 'faible'); jauge.style.width = pct + '%';
+      barre.appendChild(jauge);
+      c.appendChild(barre);
+      var det = el('div', 'vs-pres-d');
+      det.appendChild(el('span', '', 'Séances ' + s.seance[0] + '/' + s.seance[1] + (s.taux < 0 ? '' : ' · ' + pct + ' %')));
+      var convs = etat.equipes.filter(function (q) { return s.equipes[q.slug]; }).map(function (q) { return court(q.slug) + ' ×' + s.equipes[q.slug]; });
+      det.appendChild(el('span', '', 'Matchs ' + s.match[0] + '/' + s.match[1] + (convs.length ? ' · convoqué ' + convs.join(', ') : '')));
+      if (s.absent) det.appendChild(el('span', 'abs', s.absent + ' absence' + (s.absent > 1 ? 's' : '')));
+      if (s.sans) det.appendChild(el('span', 'sans', s.sans + ' sans réponse'));
+      c.appendChild(det);
+      li.appendChild(c);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+
   // --- Rejoindre / quitter ---
   $('f-vs-rejoindre').onsubmit = function (x) {
     x.preventDefault();
@@ -923,13 +990,15 @@
   };
 
   // --- Onglets ---
-  var VUES = ['planning', 'fil', 'effectif'];
+  var VUES = ['planning', 'fil', 'effectif', 'presences'];
+  function choisirVue(vue) {
+    etat.vue = vue;
+    document.querySelectorAll('.vs-tabs button').forEach(function (x) { x.classList.toggle('on', x.dataset.vue === vue); });
+    VUES.forEach(function (v) { show('v-' + v, v === vue); });
+    if (vue === 'presences') void rendrePresences().catch(function (err) { msg(traduire(err), 'err'); });
+  }
   document.querySelectorAll('.vs-tabs button').forEach(function (b) {
-    b.onclick = function () {
-      etat.vue = b.dataset.vue;
-      document.querySelectorAll('.vs-tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
-      VUES.forEach(function (v) { show('v-' + v, v === etat.vue); });
-    };
+    b.onclick = function () { choisirVue(b.dataset.vue); };
   });
   window.addEventListener('hashchange', function () {
     if (!etat.session) return;

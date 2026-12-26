@@ -24,7 +24,7 @@
 
 <div id="vs-equipe" hidden>
 <div class="vs-appli" id="vs-appli" hidden><span id="vs-appli-texte"></span><button type="button" class="btn" id="b-vs-installer" hidden>Installer l'appli</button><button type="button" class="btn" id="b-vs-notifs" hidden>🔔 Activer les notifications</button><button type="button" class="lnk" id="b-vs-notifs-off" hidden>Couper les notifications</button></div>
-<div class="tabs pr-tabs vs-tabs" role="tablist"><button type="button" class="on" data-vue="planning" role="tab">Planning</button><button type="button" data-vue="fil" role="tab">Fil d'actu</button><button type="button" data-vue="effectif" role="tab">Effectif <span class="vs-badge" id="vs-badge" hidden></span></button></div>
+<div class="tabs pr-tabs vs-tabs" role="tablist"><button type="button" class="on" data-vue="planning" role="tab">Planning</button><button type="button" data-vue="fil" role="tab">Fil d'actu</button><button type="button" data-vue="effectif" role="tab">Effectif <span class="vs-badge" id="vs-badge" hidden></span></button><button type="button" data-vue="presences" role="tab" id="b-vs-tab-presences" hidden>Présences</button></div>
 
 <section id="v-planning" class="vs-vue">
 <div class="vs-outils"><button type="button" class="btn" id="b-vs-nouveau" hidden>+ Nouvel événement</button></div>
@@ -51,6 +51,10 @@
 <h3 class="vs-h">Coachs</h3><ul class="vs-membres" id="vs-coachs"></ul>
 <h3 class="vs-h">Joueurs</h3><ul class="vs-membres" id="vs-joueurs"></ul>
 <div class="row"><button type="button" class="lnk" id="b-vs-quitter" hidden>Quitter le vestiaire</button></div>
+</section>
+<section id="v-presences" class="vs-vue" hidden>
+<p class="muted small">Réponses de chaque joueur aux séances et matchs passés depuis le début de la saison (1<sup>er</sup> août), comptées à partir de son arrivée au vestiaire. Visible des coachs seulement.</p>
+<div class="vs-pres" id="vs-presences"></div>
 </section>
 <label for="vs-photo-fichier" hidden>Choisir une photo</label><input type="file" id="vs-photo-fichier" accept="image/*" hidden>
 <div class="vs-detail" id="vs-detail" role="dialog" aria-modal="true" aria-labelledby="vs-detail-titre" hidden>

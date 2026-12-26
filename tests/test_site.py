@@ -351,3 +351,13 @@ def test_anciennes_adresses(dist):
         ancre = cible.partition("#")[2]
         if ancre:
             assert f'id="{ancre}"' in (dist / cible.split("#")[0]).read_text(encoding="utf-8"), (ancien, cible)
+
+
+def test_mentions_legales(dist):
+    """Page mentions légales complète et liée depuis le pied de page de chaque page."""
+    page = (dist / "mentions-legales.html").read_text(encoding="utf-8")
+    m = json.loads((SRC / "data" / "club.json").read_text(encoding="utf-8"))["mentions"]
+    for champ in ("raison_sociale", "adresse", "siret", "directeur"):
+        assert m[champ] and m[champ] in page.replace("&#39;", "'"), champ
+    assert "Hébergement" in page and "RGPD" in page
+    assert 'href="mentions-legales.html"' in (dist / "index.html").read_text(encoding="utf-8")

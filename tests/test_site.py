@@ -336,3 +336,18 @@ def test_modules_masques(dist):
             for page in ("index.html", "equipes.html", "equipe-seniors-a.html", "boutique.html"):
                 html = (dist / page).read_text(encoding="utf-8")
                 assert not any(f'href="{f}"' in html for f in fichiers), (module, page)
+
+
+def test_anciennes_adresses(dist):
+    """Chaque ancienne adresse WordPress (/seniors-a-d1/…) renvoie vers une page qui existe."""
+    redirections = json.loads((SRC / "data" / "redirections.json").read_text(encoding="utf-8"))
+    for ancien, cible in redirections.items():
+        if ancien.startswith("_"):
+            continue
+        page = (dist / ancien / "index.html").read_text(encoding="utf-8")
+        url = re.search(r'http-equiv="refresh" content="0; url=([^"]*)"', page).group(1)
+        fichier = (dist / ancien / url.split("#")[0]).resolve()
+        assert (fichier / "index.html" if fichier.is_dir() else fichier).is_file(), (ancien, url)
+        ancre = cible.partition("#")[2]
+        if ancre:
+            assert f'id="{ancre}"' in (dist / cible.split("#")[0]).read_text(encoding="utf-8"), (ancien, cible)

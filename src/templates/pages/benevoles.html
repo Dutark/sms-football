@@ -8,7 +8,7 @@
 </div>
 
 <section class="promo bv-cta" id="devenir"><div class="wrap promo-in"><div><p class="kicker dark">Devenir bénévole</p><h2>Rejoignez<br>l'équipe</h2><p>{{ b.contact.texte }}</p></div>
-<div class="bv-cta-btns"><a class="btn dark" href="tel:{{ b.contact.tel|replace(' ', '') }}">{{ b.contact.tel }}<small>{{ b.contact.nom }}</small></a><a class="btn ghost" href="{{ club.facebook }}" target="_blank" rel="noopener">{{ i.fb() }} Écrire sur Facebook</a></div></div></section>
+<div class="bv-cta-btns"><a class="btn dark" href="https://ig.me/m/{{ club.instagram.rstrip('/').rsplit('/', 1)[1] }}" target="_blank" rel="noopener">{{ i.ig() }} Message sur Instagram</a><a class="btn ghost" href="{{ club.facebook }}" target="_blank" rel="noopener">{{ i.fb() }} Écrire sur Facebook</a></div></div></section>
 
 <div class="wrap"><section class="sec bv-histoire"><div class="sh"><h2>{{ b.histoire.titre }}</h2></div>
 <div class="prose">{% for p in b.histoire.paragraphes %}<p>{{ p }}</p>{% endfor %}</div>

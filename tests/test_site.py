@@ -138,7 +138,8 @@ def test_pronos_appli_installable(dist):
     assert 'rel="manifest"' in html and "assets/pronos.js" in html
     club = load_data()["club"]
     assert f'data-equipe="{club["pronos"]["team_id"]}"' in html
-    assert 'href="pronostics.html"' in (dist / f'equipe-{club["pronos"]["equipe"]}.html').read_text(encoding="utf-8")
+    equipe = (dist / f'equipe-{club["pronos"]["equipe"]}.html').read_text(encoding="utf-8")
+    assert ('href="pronostics.html"' in equipe) == club["modules"]["pronos"]
 
 
 def test_pronos_forme_des_equipes(dist):
@@ -174,7 +175,8 @@ def test_page_appli(dist):
     manifeste = json.loads((dist / "manifest.webmanifest").read_text(encoding="utf-8"))
     for raccourci in manifeste.get("shortcuts", []):
         assert (dist / raccourci["url"].split("#")[0]).exists()
-    assert 'href="appli.html"' in (dist / "index.html").read_text(encoding="utf-8")  # lien dans le pied de page
+    # Lien dans le pied de page, sauf si le module Pronos est masqué
+    assert ('href="appli.html"' in (dist / "index.html").read_text(encoding="utf-8")) == club["modules"]["pronos"]
 
 
 def test_pas_de_debordement_horizontal(dist):
@@ -227,8 +229,8 @@ def test_vestiaire(dist):
     club = load_data()["club"]
     html = (dist / "vestiaire.html").read_text(encoding="utf-8")
     assert "assets/vestiaire.js" in html and 'id="vest-app"' in html
-    for e in club["vestiaire"]:
-        assert 'href="vestiaire.html"' in (dist / f"equipe-{e}.html").read_text(encoding="utf-8")
+    for e in club["vestiaire"]:  # lien depuis les pages équipe, sauf si le module est masqué
+        assert ('href="vestiaire.html"' in (dist / f"equipe-{e}.html").read_text(encoding="utf-8")) == club["modules"]["vestiaire"]
     sql = (ROOT / "supabase" / "vestiaire.sql").read_text(encoding="utf-8")
     tables = ("vest_groupes", "vest_equipes", "vest_coachs", "vest_joueurs", "vest_evenements", "vest_reponses",
               "vest_convocations", "vest_messages")
@@ -318,3 +320,19 @@ def test_referencement(dist):
     assert ld["@type"] == "SportsOrganization" and ld["address"]["postalCode"] == "85260"
     equipe = (dist / "equipe-seniors-a.html").read_text(encoding="utf-8")
     assert json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', equipe).group(1))["@type"] == "SportsTeam"
+
+
+def test_modules_masques(dist):
+    """Pronos / Vestiaire masqués (club.json → modules) : pages en ligne, mais sans lien ni référencement."""
+    modules = load_data()["club"]["modules"]
+    plan = (dist / "sitemap.xml").read_text(encoding="utf-8")
+    pages = {"pronos": ["pronostics.html", "appli.html"], "vestiaire": ["vestiaire.html"]}
+    for module, fichiers in pages.items():
+        for f in fichiers:
+            assert (dist / f).is_file()  # l'appli installée et les liens des notifications marchent toujours
+            if not modules[module]:
+                assert f"/{f}<" not in plan and '<meta name="robots" content="noindex">' in (dist / f).read_text(encoding="utf-8")
+        if not modules[module]:
+            for page in ("index.html", "equipes.html", "equipe-seniors-a.html", "boutique.html"):
+                html = (dist / page).read_text(encoding="utf-8")
+                assert not any(f'href="{f}"' in html for f in fichiers), (module, page)

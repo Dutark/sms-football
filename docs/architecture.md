@@ -45,6 +45,7 @@ sms-football/
 | Quoi | Où |
 |---|---|
 | une équipe | `src/data/equipes.json` (la page `equipe-<slug>.html` est créée automatiquement) |
+| afficher ou masquer Pronos / Vestiaire | `src/data/club.json` → `"modules": {"pronos": …, "vestiaire": …}` (`true` = liens dans le menu, les pages équipe et le pied de page ; `false` = pages toujours en ligne pour qui a le lien ou l'appli, mais sans lien et hors de Google) |
 | un sponsor | logo dans `src/assets/sponsors/` (réduit à 400×200 px au plus, moins de 200 Ko : vérifié par les tests) + entrée dans `src/data/sponsors.json` |
 | une photo d'équipe | `src/assets/img/photos/x.jpg` (1400×1050) + sa version téléphone `photos/800/x.jpg` (800×600) : les pages proposent l'une ou l'autre selon l'écran |
 | les images d'aperçu de partage (Facebook, WhatsApp…) | `py -m builder.partage` (Windows, avec Edge) régénère `src/assets/img/partage/` : à relancer quand une photo d'équipe change ; une page sans image utilise `site.jpg` |

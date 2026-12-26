@@ -44,6 +44,26 @@ DESCRIPTIONS = {
     "vestiaire.html": "Le vestiaire des séniors de la SMS Football : événements, présences et fil d'actu.",
 }
 PARTAGE = SRC / "assets" / "img" / "partage"
+# Pages privées ou sans intérêt pour Google : exclues de l'index et du plan du site
+NOINDEX = {"compte.html", "vestiaire.html", "404.html"}
+
+
+def json_ld(objet):
+    """Données structurées (schema.org) à placer dans une balise <script> : « </ » échappé."""
+    return Markup(json.dumps(objet, ensure_ascii=False).replace("</", "<\\/"))
+
+
+def club_ld(club):
+    """Le club pour Google (schema.org SportsOrganization) : nom, logo, ville, réseaux."""
+    return {
+        "@context": "https://schema.org", "@type": "SportsOrganization", "@id": club["site_url"] + "#club",
+        "name": f'{club["nom"]} {club["ville"]}', "alternateName": "SMS Football", "sport": "Football",
+        "url": club["site_url"], "logo": club["site_url"] + "assets/img/logo.png",
+        "image": club["site_url"] + "assets/img/partage/site.jpg", "description": club["description"],
+        "address": {"@type": "PostalAddress", "addressLocality": club["ville"], "postalCode": "85260",
+                    "addressRegion": "Vendée", "addressCountry": "FR"},
+        "sameAs": [club["facebook"], club["instagram"]],
+    }
 
 
 def apercu(fichier):
@@ -209,16 +229,21 @@ def build():
             empreintes[chemin] = hashlib.sha256((DIST / chemin).read_bytes()).hexdigest()[:10]
         return f'"{chemin}?v={empreintes[chemin]}"'
 
-    def render(fichier, template, title, active, description=None, **extra):
+    pages_publiques = []
+
+    def render(fichier, template, title, active, description=None, jsonld=None, **extra):
+        if fichier not in NOINDEX:
+            pages_publiques.append(fichier)
         html = env.get_template(template).render(
             title=title, active=active, description=description or DESCRIPTIONS.get(fichier),
+            noindex=fichier in NOINDEX, jsonld=json_ld(jsonld) if jsonld else None,
             page_url=data["club"]["site_url"] + ("" if fichier == "index.html" else fichier),
             apercu=data["club"]["site_url"] + apercu(fichier), **data, **extra)
         html = re.sub(r'"(assets/[\w/.-]+\.(?:css|js))"', versionne, html)
         (DIST / fichier).write_text(html, encoding="utf-8")
 
     for fichier, template, title, active in PAGES:
-        render(fichier, template, title, active)
+        render(fichier, template, title, active, jsonld=club_ld(data["club"]) if fichier == "index.html" else None)
 
     familles = {f["id"]: f for f in data["familles"]}
     for t in data["equipes"]:
@@ -226,8 +251,19 @@ def build():
         nom = f'{t["nom"]} {t["niveau"]}'.strip()
         render(f'equipe-{t["slug"]}.html', "equipe.html", titre, "teams",
                description=f"{nom} de la SMS Football L'Herbergement : photo, encadrement, matchs et classement.",
+               jsonld={"@context": "https://schema.org", "@type": "SportsTeam", "sport": "Football",
+                       "name": f"SMS Football L'Herbergement — {nom}",
+                       "url": f'{data["club"]["site_url"]}equipe-{t["slug"]}.html',
+                       "memberOf": {"@id": data["club"]["site_url"] + "#club"}},
                equipe=t, famille=familles[t["famille"]])
 
+    # Plan du site et robots.txt pour les moteurs de recherche
+    site = data["club"]["site_url"]
+    urls = "".join(f"  <url><loc>{site}{'' if f == 'index.html' else f}</loc></url>\n" for f in pages_publiques)
+    (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n",
+                                      encoding="utf-8")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {site}sitemap.xml\n", encoding="utf-8")
     (DIST / ".nojekyll").touch()
     return DIST
 

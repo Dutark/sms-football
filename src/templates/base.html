@@ -5,7 +5,8 @@
 <meta property="og:url" content="{{ page_url }}"><meta property="og:site_name" content="{{ club.nom }} {{ club.ville }}"><meta property="og:locale" content="fr_FR">
 <meta property="og:image" content="{{ apercu }}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{{ title }}">
 <meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="{{ page_url }}">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#101114">{% if noindex %}<meta name="robots" content="noindex">{% endif %}
+{% if jsonld %}<script type="application/ld+json">{{ jsonld }}</script>{% endif %}
 <script>try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 {% if supabase.url and supabase.cle_publique %}<meta name="sb-url" content="{{ supabase.url }}"><meta name="sb-key" content="{{ supabase.cle_publique }}">{% endif %}
 <link rel="icon" href="assets/img/favicon.png"><link rel="stylesheet" href="assets/style.css">{% block head %}{% endblock %}</head>

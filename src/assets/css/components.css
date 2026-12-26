@@ -268,8 +268,9 @@ a.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0002}
 @media(max-width:860px){.ap-os{grid-template-columns:1fr}.ap-partage{flex-direction:column;align-items:flex-start;padding:24px}}
 @media(max-width:600px){.ap-top{flex-direction:column;align-items:flex-start;gap:18px}.ap-icon{width:84px;height:84px;border-radius:19px}}
 /* Agenda : affiches des événements à venir (accueil) */
-.agenda{margin-bottom:28px}
-.ag-h{display:flex;align-items:baseline;gap:14px;margin-bottom:14px}.ag-h h3{font-size:1.6rem;margin:0}.ag-h span{color:var(--mut);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+/* Accueil : « À l'affiche » puis « La vie du club » sur une bande de fond distincte */
+.ag-sec{padding-bottom:48px}.ag-n{padding-bottom:16px;color:var(--mut);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.vie{background:#e8e6e2;padding-block:8px}:root[data-theme=dark] .vie{background:var(--surf2)}
 .ag-une,.ag-carte{text-align:left;cursor:zoom-in;background:var(--surf)}
 .ag-cadre,.ag-voir{font:inherit;border:0;padding:0;cursor:zoom-in;background:none;text-align:left}
 .ag-une{display:grid;grid-template-columns:minmax(220px,380px) 1fr;width:100%;transition:box-shadow .2s}.ag-une.multi{grid-template-columns:minmax(320px,640px) 1fr}

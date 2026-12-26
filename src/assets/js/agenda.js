@@ -112,10 +112,8 @@
       evenements = regrouper(Array.isArray(rows) ? rows : []);
       if (!evenements.length) return;
       root.textContent = '';
-      var h = el('div', 'ag-h');
-      h.appendChild(el('h3', '', 'À l\'affiche'));
-      h.appendChild(el('span', '', evenements.length > 1 ? evenements.length + ' événements à venir' : '1 événement à venir'));
-      root.appendChild(h);
+      var n = document.getElementById('agenda-n');
+      if (n) n.textContent = evenements.length > 1 ? evenements.length + ' événements à venir' : '1 événement à venir';
       if (evenements.length === 1) {
         root.appendChild(carte(evenements[0], true));
       } else {
@@ -123,7 +121,7 @@
         evenements.forEach(function (ev) { rail.appendChild(carte(ev, false)); });
         root.appendChild(rail);
       }
-      root.hidden = false;
+      (document.getElementById('agenda-sec') || root).hidden = false;
     })
     .catch(function () { /* hors ligne : pas d'agenda */ });
 })();

@@ -1,0 +1,45 @@
+name: Mise à jour de la boutique
+
+# Chaque lundi, relit la boutique en ligne (articles, prix, photos).
+# Si quelque chose a changé, les tests sont relancés puis le changement est publié sur main
+# et le site redéployé. Sinon, rien n'est fait.
+on:
+  schedule:
+    - cron: "0 5 * * 1" # lundi 5 h UTC (6 h ou 7 h à Paris)
+  workflow_dispatch:
+
+permissions:
+  contents: write # publier la mise à jour sur main
+  actions: write # relancer le déploiement du site
+
+concurrency:
+  group: boutique
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: "pip install --require-hashes --only-binary :all: -r requirements.txt"
+      - run: python -m builder.boutique
+      - id: diff
+        run: |
+          git add -A src/data/boutique.json src/assets/img/boutique
+          if git diff --cached --quiet; then echo "change=non" >> "$GITHUB_OUTPUT"; else echo "change=oui" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.diff.outputs.change == 'oui'
+        run: python -m pytest -q
+      - if: steps.diff.outputs.change == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Boutique : mise à jour automatique des articles et des prix"
+          git push origin HEAD:main
+          # Un push fait par cette tâche ne relance pas les autres workflows : on demande le déploiement
+          gh workflow run deploy.yml --ref main

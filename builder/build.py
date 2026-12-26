@@ -39,7 +39,7 @@ DESCRIPTIONS = {
     "sponsors.html": "Les commerçants et entreprises partenaires qui soutiennent la SMS Football L'Herbergement toute la saison.",
     "actualites.html": "Résultats, événements et nouvelles de la SMS Football L'Herbergement.",
     "boutique.html": "Maillots, survêtements et accessoires aux couleurs de la SMS Football L'Herbergement.",
-    "benevoles.html": "Les bénévoles qui entretiennent le terrain et font vivre la SMS Football L'Herbergement.",
+    "benevoles.html": "Terrain, buvette, arbitrage, encadrement des jeunes… Toutes les façons de devenir bénévole à la SMS Football L'Herbergement.",
     "pronostics.html": "Le jeu de pronostics des Séniors A de la SMS Football : pronostiquez chaque match et grimpez au classement.",
     "appli.html": "Installez l'appli Pronos de la SMS Football sur votre téléphone ou votre ordinateur.",
     "mentions-legales.html": "Mentions légales et données personnelles du site de la SMS Football L'Herbergement.",

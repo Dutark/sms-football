@@ -1,15 +1,32 @@
 {
-  "titre": "Un terrain aux petits oignons",
-  "paragraphes": [
-    "Au-delà de l'entretien régulier effectué par la mairie (tonte, sablage, entretien des abords, des vestiaires…), nos traceurs ne se limitent pas à tirer les cordeaux.",
-    "Non, ils ne ramassent pas les champignons, mais arrachent une à une les mauvaises herbes, notamment le plantain qui, avec ses larges feuilles, étouffe la pelouse.",
-    "Un travail précieux qui permet de maintenir une belle pelouse sur notre terrain A.",
-    "Merci aux travailleurs de l'ombre !"
+  "titre": "Sans bénévoles, pas de club",
+  "intro": "Tracer les lignes, tenir la buvette, arbitrer, emmener les jeunes au match, organiser la fête du club… Chaque week-end, la SMS tourne grâce à des dizaines de bénévoles. Une heure par mois ou tous les samedis : chaque coup de main compte.",
+  "missions": [
+    {"icone": "terrain", "titre": "Terrain et traçage", "texte": "Tracer les lignes avant les matchs, entretenir la pelouse et les abords du stade avec l'équipe des traceurs."},
+    {"icone": "fete", "titre": "Buvette et événements", "texte": "Tenir le bar les jours de match, préparer la fête du club, les tournois et le Festifoot avec la commission Fête."},
+    {"icone": "sifflet", "titre": "Arbitrage", "texte": "Arbitrer ou être arbitre assistant, ou devenir délégué : la commission Arbitrage vous accompagne, même pour débuter."},
+    {"icone": "jeunes", "titre": "Encadrement des jeunes", "texte": "Accompagner une équipe de l'école de foot ou du groupement : entraînements, matchs, goûters."},
+    {"icone": "voiture", "titre": "Transport", "texte": "Conduire les jeunes aux matchs à l'extérieur, de temps en temps, quand votre emploi du temps le permet."},
+    {"icone": "photo", "titre": "Communication", "texte": "Prendre des photos, écrire les résumés de match, animer Facebook et Instagram avec la commission Communication."},
+    {"icone": "main", "titre": "Partenaires", "texte": "Aller à la rencontre des commerçants et entreprises qui soutiennent le club avec la commission Partenaires."}
   ],
-  "photos": [
-    "1-1024x743.jpg",
-    "2-1024x709.jpg",
-    "3-1024x734.jpg",
-    "4-906x1024.jpg"
-  ]
+  "contact": {
+    "texte": "Envie de donner un coup de main, même ponctuellement ? Parlez-en à un éducateur ou à un dirigeant au bord du terrain, ou contactez le club directement.",
+    "nom": "Ronan Blain, président",
+    "tel": "06 46 11 63 00"
+  },
+  "histoire": {
+    "titre": "En coulisses : un terrain aux petits oignons",
+    "paragraphes": [
+      "Au-delà de l'entretien régulier effectué par la mairie (tonte, sablage, entretien des abords, des vestiaires…), nos traceurs ne se limitent pas à tirer les cordeaux.",
+      "Non, ils ne ramassent pas les champignons, mais arrachent une à une les mauvaises herbes, notamment le plantain qui, avec ses larges feuilles, étouffe la pelouse.",
+      "Un travail précieux qui permet de maintenir une belle pelouse sur notre terrain A. Merci aux travailleurs de l'ombre !"
+    ],
+    "photos": [
+      {"fichier": "1-1024x743.jpg", "legende": "Les traceurs au désherbage sur le terrain A"},
+      {"fichier": "2-1024x709.jpg", "legende": "Préparation des plaques de gazon"},
+      {"fichier": "3-1024x734.jpg", "legende": "La récolte de mauvaises herbes"},
+      {"fichier": "4-906x1024.jpg", "legende": "De quoi regarnir la pelouse"}
+    ]
+  }
 }

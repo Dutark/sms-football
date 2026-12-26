@@ -18,11 +18,6 @@
 <div class="grid3">{% for f in familles %}{% set n = equipes|selectattr('famille','equalto',f.id)|list|length %}<a class="fam" href="equipes.html#{{ f.id }}"><span class="num" aria-hidden="true">{{ '%02d'|format(n) }}</span>
 <small>{{ n }} équipe{{ 's' if n > 1 }}</small><h3>{{ f.nom }}</h3><p>{{ f.description }}</p><span class="chips">{% for t in equipes if t.famille==f.id %}<i>{{ t.nom }}</i>{% endfor %}</span></a>{% endfor %}</div></section>
 
-<section class="promo"><div class="wrap"><div class="promo-in"><div><p class="kicker dark">Boutique officielle</p><h2>Portez les couleurs<br>de la SMS</h2><p>Maillots, survêtements et accessoires aux couleurs du club, à commander sur la boutique en ligne.</p></div>
-<a class="btn dark" href="boutique.html">{{ i.bag() }} Voir toute la boutique</a></div>
-{% set vedettes = boutique.articles|selectattr('id','in',['4886','4889','4891','4898'])|list %}
-<div class="art-grid promo-arts">{% for a in (vedettes or boutique.articles[:4]) %}{% include "partials/article.html" %}{% endfor %}</div></div></section>
-
 <section class="wrap sec">{% with sh_titre="La vie du club", sh_lien="", sh_texte="" %}{% include "partials/sh.html" %}{% endwith %}
 <div class="agenda" id="agenda" hidden></div>
 <div class="news">
@@ -30,6 +25,11 @@
 <a class="nc" href="organigrammes.html"><span class="img"><img class="haut" src="assets/img/photos/bureau.jpg" alt="Le bureau de la SMS Football" loading="lazy" width="1400" height="1050"></span><span class="tag">Le club</span><span class="bd"><h3>Qui fait quoi à la SMS ?</h3><p>Bureau, commissions et encadrement sportif : tous les contacts du club.</p><b>Voir les organigrammes</b></span></a>
 <a class="nc" href="sponsors.html"><span class="img logos">{% for s in sponsors[:6] %}<img src="assets/sponsors/{{ s.fichier }}" alt="" loading="lazy">{% endfor %}</span><span class="tag">Partenaires</span><span class="bd"><h3>{{ sponsors|length }} partenaires à nos côtés</h3><p>Commerçants et entreprises qui soutiennent le club toute la saison.</p><b>Découvrir nos partenaires</b></span></a>
 </div></section>
+
+<section class="promo"><div class="wrap"><div class="promo-in"><div><p class="kicker dark">Boutique officielle</p><h2>Portez les couleurs<br>de la SMS</h2><p>Maillots, survêtements et accessoires aux couleurs du club, à commander sur la boutique en ligne.</p></div>
+<a class="btn dark" href="boutique.html">{{ i.bag() }} Voir toute la boutique</a></div>
+{% set vedettes = boutique.articles|selectattr('id','in',['4886','4889','4891','4898'])|list %}
+<div class="art-grid promo-arts">{% for a in (vedettes or boutique.articles[:4]) %}{% include "partials/article.html" %}{% endfor %}</div></div></section>
 
 <section class="social"><div class="wrap social-in"><div><p class="kicker">Restez connectés</p><h2>Suivez la SMS<br>au quotidien</h2><p>Résultats, photos et coulisses du club sur nos réseaux.</p></div>
 <div class="social-btns"><a href="{{ club.facebook }}" target="_blank" rel="noopener">{{ i.fb() }}<span><b>Facebook</b>SMSFOOTBALL85</span></a><a href="{{ club.instagram }}" target="_blank" rel="noopener">{{ i.ig() }}<span><b>Instagram</b>@smsfootball85</span></a></div></div></section>

@@ -230,13 +230,18 @@ def build():
         return f'"{chemin}?v={empreintes[chemin]}"'
 
     pages_publiques = []
+    # Module masqué (club.json → modules) : ses pages restent en ligne pour qui a le lien ou l'appli,
+    # mais ne sont plus liées depuis le site ni proposées à Google
+    masquees = set(NOINDEX)
+    if not data["club"]["modules"]["pronos"]:
+        masquees |= {"pronostics.html", "appli.html"}
 
     def render(fichier, template, title, active, description=None, jsonld=None, **extra):
-        if fichier not in NOINDEX:
+        if fichier not in masquees:
             pages_publiques.append(fichier)
         html = env.get_template(template).render(
             title=title, active=active, description=description or DESCRIPTIONS.get(fichier),
-            noindex=fichier in NOINDEX, jsonld=json_ld(jsonld) if jsonld else None,
+            noindex=fichier in masquees, jsonld=json_ld(jsonld) if jsonld else None,
             page_url=data["club"]["site_url"] + ("" if fichier == "index.html" else fichier),
             apercu=data["club"]["site_url"] + apercu(fichier), **data, **extra)
         html = re.sub(r'"(assets/[\w/.-]+\.(?:css|js))"', versionne, html)

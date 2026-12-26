@@ -262,6 +262,22 @@ def build():
                        "memberOf": {"@id": data["club"]["site_url"] + "#club"}},
                equipe=t, famille=familles[t["famille"]])
 
+    # Anciennes adresses du site WordPress (« /seniors-a-d1/ ») : une page qui renvoie aussitôt vers la nouvelle.
+    # GitHub Pages ne fait pas de redirection serveur ; Google traite un meta refresh immédiat comme une redirection.
+    redirections = {k: v for k, v in json.loads((SRC / "data" / "redirections.json").read_text(encoding="utf-8")).items()
+                    if not k.startswith("_")}
+    for ancien, cible in redirections.items():
+        dossier = DIST / ancien
+        dossier.mkdir(parents=True, exist_ok=True)
+        relatif = "../" * (ancien.count("/") + 1) + ("" if cible == "index.html" else cible)
+        absolu = data["club"]["site_url"] + ("" if cible == "index.html" else cible.split("#")[0])
+        (dossier / "index.html").write_text(
+            f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Page déplacée — SMS Football</title>'
+            f'<link rel="canonical" href="{absolu}">'
+            f'<meta http-equiv="refresh" content="0; url={relatif}"></head>'
+            f'<body><p>Cette page a déménagé : <a href="{relatif}">continuer vers le nouveau site</a>.</p></body></html>',
+            encoding="utf-8")
+
     # Plan du site et robots.txt pour les moteurs de recherche
     site = data["club"]["site_url"]
     urls = "".join(f"  <url><loc>{site}{'' if f == 'index.html' else f}</loc></url>\n" for f in pages_publiques)

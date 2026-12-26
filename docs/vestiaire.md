@@ -12,6 +12,7 @@ Les joueurs appartiennent au **groupe Séniors**, pas à une équipe. Un joueur 
   - Les joueurs ne voient la composition qu'après **Publier les équipes**. Chacun voit alors « Tu joues en Séniors B » et les listes des trois équipes.
 - **Fil d'actualité :** les messages des coachs à tous les Séniors. Seuls les coachs publient ; tout le groupe (joueurs validés et coachs) peut commenter une publication. Chacun retire ses commentaires, un coach peut retirer n'importe lequel. Sous chaque publication, seuls les 2 premiers commentaires s'affichent ; « Voir toute la conversation » ouvre une fenêtre avec tous les commentaires, où l'on peut aussi répondre.
 - **Effectif :** demandes d'accès, coachs et joueurs.
+- **Présences de la saison (coachs seulement) :** onglet Présences. Pour chaque joueur, ses réponses aux séances et matchs passés depuis le 1er août (comptées à partir de son arrivée au vestiaire) : séances présent / total avec une jauge, matchs, convocations par équipe, absences et sans réponse. Calculé à partir des réponses : aucun réglage SQL.
 
 Rien n'est public. Il faut être connecté et membre du groupe pour voir quoi que ce soit.
 

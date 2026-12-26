@@ -467,3 +467,11 @@ body.vs-plein #vs-msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env
 .promo-arts{grid-template-columns:repeat(4,1fr);margin-top:40px}.promo .art{color:var(--txt)}
 @media (max-width:900px){.promo-arts{grid-template-columns:repeat(2,1fr);gap:14px}}
 @media (max-width:600px){.art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.art-bd{padding:10px 12px 12px}.art-nom{font-size:.92rem}.art-prix b{font-size:1.1rem}.art-prix s{font-size:.8rem}.art-cta{font-size:.8rem}}
+/* Vestiaire : présences de la saison (coachs) */
+.vs-pres-total{font:700 1rem var(--fd);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 12px}
+.vs-pres-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:720px}
+.vs-pres-l{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;background:var(--surf)}.vs-pres-l .vs-av{margin-top:2px}
+.vs-pres-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.vs-pres-barre{height:6px;background:var(--surf2);overflow:hidden}.vs-pres-barre span{display:block;height:100%}
+.vs-pres-barre .bon{background:#1f9d55}.vs-pres-barre .moyen{background:#e0a100}.vs-pres-barre .faible{background:var(--red)}
+.vs-pres-d{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.86rem;color:var(--mut)}.vs-pres-d .abs{color:#d9480f}.vs-pres-d .sans{font-style:italic}

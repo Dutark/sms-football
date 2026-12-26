@@ -1,4 +1,18 @@
-{% extends "base.html" %}{% block content %}<div class="wrap">
-<header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Bénévoles</p><h1>{{ benevoles.titre }}</h1></header>
-<div class="prose">{% for p in benevoles.paragraphes %}<p>{{ p }}</p>{% endfor %}</div>
-<div class="photos">{% for f in benevoles.photos %}<a href="assets/img/{{ f }}" target="_blank" rel="noopener"><img src="assets/img/{{ f }}" alt="Bénévoles au travail sur le terrain" loading="lazy"></a>{% endfor %}</div></div>{% endblock %}
+{% extends "base.html" %}{% import "partials/icons.html" as i %}{% block content %}{% set b = benevoles %}
+{% macro icone(nom) %}<svg viewBox="0 0 24 24" aria-hidden="true">{% if nom == "terrain" %}<path d="M3 5h18v14H3z"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/><path d="M3 9h3v6H3M21 9h-3v6h3"/>{% elif nom == "fete" %}<path d="M8 21h8M12 15v6M6 3h12l-1 7a5 5 0 0 1-10 0z"/>{% elif nom == "sifflet" %}<circle cx="9" cy="14" r="5"/><path d="M12 10.5 21 7v4l-7 2M6 5l1.5 2M10 3v3M14 5l-1.5 2"/>{% elif nom == "jeunes" %}<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M2 21v-2a5 5 0 0 1 10 0v2M13 21v-1.5a4 4 0 0 1 8 0V21"/>{% elif nom == "voiture" %}<path d="M5 17H3v-5l2-5h14l2 5v5h-2M5 12h14"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5"/>{% elif nom == "photo" %}<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/>{% elif nom == "main" %}<path d="M2 11l5-5 4 3 3-2 4 3 4-1M7 6l-3 9 5 5h6l4-6M10 13l3 3M12 11l3 3"/>{% endif %}</svg>{% endmacro %}
+<div class="wrap">
+<header class="ph"><p class="crumb"><a href="index.html">Accueil</a> / Bénévoles</p><h1>{{ b.titre }}</h1><p>{{ b.intro }}</p></header>
+
+<section class="sec">{% with sh_titre="Comment aider ?", sh_lien="organigrammes.html#commissions", sh_texte="Les commissions" %}{% include "partials/sh.html" %}{% endwith %}
+<div class="bv-missions">{% for m in b.missions %}<article class="bv-mission">{{ icone(m.icone) }}<h3>{{ m.titre }}</h3><p>{{ m.texte }}</p></article>{% endfor %}<a class="bv-mission bv-autre" href="#devenir"><h3>Une autre idée ?</h3><p>Bricolage, compétences pro, idées d'animations… Toutes les envies sont les bienvenues.</p><span>Proposer mon aide →</span></a></div></section>
+</div>
+
+<section class="promo bv-cta" id="devenir"><div class="wrap promo-in"><div><p class="kicker dark">Devenir bénévole</p><h2>Rejoignez<br>l'équipe</h2><p>{{ b.contact.texte }}</p></div>
+<div class="bv-cta-btns"><a class="btn dark" href="https://ig.me/m/{{ club.instagram.rstrip('/').rsplit('/', 1)[1] }}" target="_blank" rel="noopener">{{ i.ig() }} Message sur Instagram</a><a class="btn ghost" href="{{ club.facebook }}" target="_blank" rel="noopener">{{ i.fb() }} Écrire sur Facebook</a></div></div></section>
+
+<div class="wrap"><section class="sec bv-histoire"><div class="sh"><h2>{{ b.histoire.titre }}</h2></div>
+<div class="prose">{% for p in b.histoire.paragraphes %}<p>{{ p }}</p>{% endfor %}</div>
+<div class="bv-photos">{% for f in b.histoire.photos %}<a href="assets/img/{{ f.fichier }}" data-legende="{{ f.legende }}"><img src="assets/img/{{ f.fichier }}" alt="{{ f.legende }}" loading="lazy"></a>{% endfor %}</div></section></div>
+<dialog class="bv-dlg" id="bv-dlg" aria-label="Photo"><button class="bv-x" type="button" aria-label="Fermer">×</button><button class="bv-nav bv-prev" type="button" aria-label="Photo précédente">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="bv-nav bv-next" type="button" aria-label="Photo suivante">›</button></dialog>
+{% endblock %}
+{% block scripts %}<script src="assets/benevoles.js"></script>{% endblock %}
